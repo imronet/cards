@@ -24,13 +24,17 @@
   html[data-cards-canvas="fluid"] > body,
   .cards-canvas {
     width: 100%;
-    max-width: none;
+    inline-size: 100%;
+    max-inline-size: 100%;
     min-width: 0;
-    margin-inline: 0;
+    margin-inline: auto;
     padding: var(--cards-canvas-pad, var(--cards-space-3));
     display: flex;
     flex-direction: column;
     gap: var(--cards-density-gap);
+    transition:
+      max-inline-size var(--cards-duration-slow) var(--cards-ease-standard),
+      padding-inline var(--cards-duration-slow) var(--cards-ease-standard);
   }
 
   /* Contained canvas (opt-in editorial mode) */
@@ -38,34 +42,42 @@
   html[data-cards-canvas="contained"] > body,
   html[data-cards-canvas="contained"] .cards-canvas {
     width: 100%;
-    max-width: var(--cards-container-max, 74rem);
+    inline-size: 100%;
+    max-inline-size: min(100%, var(--cards-container-max, 74rem));
     min-width: 0;
     margin-inline: auto;
     padding: var(--cards-canvas-pad, var(--cards-space-4));
     display: flex;
     flex-direction: column;
     gap: var(--cards-density-gap);
+    transition:
+      max-inline-size var(--cards-duration-slow) var(--cards-ease-standard),
+      padding-inline var(--cards-duration-slow) var(--cards-ease-standard);
   }
 
-  /* Viewport canvas (cockpit / tiling mode): relaxes to natural flow < 1024px */
+  /* Viewport canvas (cockpit / tiling mode): full-height canvas without clipping multi-row cards */
   [data-cards-canvas="viewport"]:not(html),
   html[data-cards-canvas="viewport"] > body,
   html[data-cards-canvas="viewport"] .cards-canvas {
     width: 100%;
-    max-width: none;
+    inline-size: 100%;
+    max-inline-size: 100%;
     min-width: 0;
     min-height: 100dvh;
-    margin-inline: 0;
+    margin-inline: auto;
     padding: var(--cards-canvas-pad, var(--cards-space-3));
     display: flex;
     flex-direction: column;
     gap: var(--cards-density-gap);
+    transition:
+      max-inline-size var(--cards-duration-slow) var(--cards-ease-standard),
+      padding-inline var(--cards-duration-slow) var(--cards-ease-standard);
   }
 
   /* Prevent double padding when html[data-cards-canvas] wraps an explicit canvas root */
   html[data-cards-canvas] > body:has(> .cards-canvas),
   html[data-cards-canvas] > body:has(> [data-cards-canvas]) {
-    max-width: none;
+    max-inline-size: 100%;
     margin-inline: 0;
     padding: 0;
     gap: 0;
@@ -74,17 +86,14 @@
   @media (min-width: 1024px) {
     html[data-cards-canvas="viewport"],
     html[data-cards-canvas="viewport"] > body {
-      height: 100dvh;
       min-height: 100dvh;
-      overflow: hidden;
     }
 
     [data-cards-canvas="viewport"]:not(html),
     html[data-cards-canvas="viewport"] > body:not(:has(> .cards-canvas)):not(:has(> [data-cards-canvas])),
     html[data-cards-canvas="viewport"] .cards-canvas {
-      height: 100dvh;
       min-height: 100dvh;
-      overflow: hidden;
+      padding: var(--cards-space-3);
     }
 
     [data-cards-canvas="viewport"] > .cards-bento,
@@ -97,18 +106,12 @@
 
     [data-cards-canvas="viewport"] > .cards-bento,
     [data-cards-canvas="viewport"] .cards-canvas > .cards-bento {
-      grid-auto-rows: minmax(0, 1fr);
+      grid-auto-rows: minmax(min-content, auto);
     }
 
     [data-cards-canvas="viewport"] .cards-bento > .cards-card,
     [data-cards-canvas="viewport"] .cards-bento > .cards-surface {
       min-height: 0;
-      overflow: hidden;
-    }
-
-    [data-cards-canvas="viewport"] .cards-card__body {
-      overflow-y: auto;
-      scrollbar-gutter: stable;
     }
   }
 
@@ -548,11 +551,59 @@
     max-inline-size: 68ch;
   }
 
-  .cards-scroll {
+  .cards-scroll,
+  [data-cards-scroll="internal"] {
     min-width: 0;
     min-height: 0;
     overflow: auto;
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cards-border-strong) transparent;
+  }
+
+  [data-cards-scroll="internal"] {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* ==========================================================================
+     6. Mobile Density Rules (< 640px)
+     ========================================================================== */
+
+  @media (max-width: 639px) {
+    [data-cards-canvas] {
+      --cards-canvas-pad: var(--cards-space-2);
+    }
+
+    .cards-container {
+      padding-inline: var(--cards-space-3);
+    }
+
+    .cards-bento {
+      gap: var(--cards-space-3);
+    }
+
+    .cards-surface,
+    .cards-card {
+      padding: var(--cards-space-3);
+      gap: var(--cards-space-3);
+    }
+
+    .cards-shell__sidebar {
+      max-height: 45dvh;
+      padding: var(--cards-space-3);
+    }
+
+    .cards-shell__horizon,
+    .cards-shell__composer {
+      padding: var(--cards-space-2) var(--cards-space-3);
+      gap: var(--cards-space-2);
+    }
+
+    .cards-shell__body {
+      padding: var(--cards-space-3);
+      gap: var(--cards-space-3);
+    }
   }
 
   .cards-truncate {

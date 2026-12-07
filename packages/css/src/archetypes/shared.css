@@ -127,6 +127,56 @@
     }
   }
 
+  .cards-card__header-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-space-2);
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .cards-card__expand {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0;
+    flex: 0 0 auto;
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    color: var(--cards-text-secondary);
+    cursor: pointer;
+    transition:
+      background-color var(--cards-duration-fast) var(--cards-ease-standard),
+      border-color var(--cards-duration-fast) var(--cards-ease-standard),
+      color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-card__expand svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: square;
+    fill: none;
+  }
+
+  .cards-card__expand:hover {
+    color: var(--cards-text-primary);
+    border-color: var(--cards-border-strong);
+    background-color: var(--cards-bg-surface-elevated);
+  }
+
+  .cards-card__expand:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
   .cards-card__actions {
     display: flex;
     flex-wrap: wrap;
@@ -351,11 +401,153 @@
     margin-top: var(--cards-space-1);
   }
 
+  /* ==========================================================================
+     Expandable Card Overlay (CERBERONI-Style Focused Inspection Modal)
+     ========================================================================== */
+
+  .cards-overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--cards-z-overlay);
+    display: grid;
+    place-items: center;
+    padding: var(--cards-space-4);
+    background-color: color-mix(in srgb, var(--cards-bg-canvas) 82%, transparent);
+    backdrop-filter: blur(4px);
+    animation: cards-overlay-fade var(--cards-duration-base) var(--cards-ease-decelerate);
+  }
+
+  .cards-overlay-backdrop[hidden] {
+    display: none;
+  }
+
+  .cards-overlay-dialog,
+  [data-cards-expanded="true"].cards-overlay-dialog {
+    position: relative;
+    z-index: var(--cards-z-modal);
+    container-type: inline-size;
+    container-name: cards-surface;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    width: min(92vw, 72rem);
+    max-width: 92vw;
+    max-height: 88dvh;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--cards-density-pad);
+    border: var(--cards-border-width-thin) solid var(--cards-border-strong);
+    border-radius: var(--cards-radius-md);
+    background-color: var(--cards-bg-surface-elevated);
+    color: var(--cards-text-primary);
+    overflow: hidden;
+    animation: cards-overlay-enter var(--cards-duration-base) var(--cards-ease-decelerate);
+  }
+
+  .cards-overlay-dialog:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .cards-overlay-dialog__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    padding-bottom: var(--cards-space-3);
+    border-bottom: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .cards-overlay-dialog__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .cards-overlay-dialog__footer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    padding-top: var(--cards-space-3);
+    border-top: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    color: var(--cards-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes cards-overlay-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cards-overlay-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* ==========================================================================
+     Touch Target & Mobile Density Safeguards (>= 44px on touch / < 640px)
+     ========================================================================== */
+
+  @media (max-width: 639px), (pointer: coarse) {
+    .cards-button,
+    .cards-button--sm {
+      min-height: 44px;
+      padding-inline: var(--cards-space-3);
+    }
+
+    .cards-card__expand {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .cards-overlay-backdrop {
+      padding: var(--cards-space-2);
+    }
+
+    .cards-overlay-dialog,
+    [data-cards-expanded="true"].cards-overlay-dialog {
+      width: 96vw;
+      max-width: 96vw;
+      max-height: 92dvh;
+      padding: var(--cards-space-3);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .cards-status-dot--pulse,
     .cards-skeleton__line,
-    .cards-skeleton__block {
+    .cards-skeleton__block,
+    .cards-overlay-backdrop,
+    .cards-overlay-dialog {
       animation: none;
+      transition: none;
     }
 
     .cards-skeleton__line,

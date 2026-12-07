@@ -4,7 +4,17 @@
      ========================================================================== */
 
   .cards-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     min-width: 0;
+    min-height: 0;
+  }
+
+  .cards-list > .cards-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
     min-height: 0;
   }
 
@@ -14,6 +24,7 @@
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
+    max-height: 24rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -22,6 +33,56 @@
     border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
     border-radius: var(--cards-radius-sm);
     background-color: var(--cards-bg-inset);
+  }
+
+  .cards-bento .cards-list > .cards-card__body,
+  .cards-shell .cards-list > .cards-card__body {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cards-bento .cards-list__items,
+  .cards-shell .cards-list__items {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .cards-overlay-dialog .cards-list > .cards-card__body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .cards-overlay-dialog .cards-list__items {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  @container cards-bento (max-width: 37.999rem) {
+    .cards-bento .cards-list > .cards-card__body {
+      flex: 1 1 auto;
+    }
+
+    .cards-bento .cards-list__items {
+      flex: 1 1 auto;
+      max-height: 24rem;
+    }
+  }
+
+  @media (max-width: 39.999rem) {
+    .cards-bento .cards-list > .cards-card__body {
+      flex: 1 1 auto;
+    }
+
+    .cards-bento .cards-list__items {
+      flex: 1 1 auto;
+      max-height: 24rem;
+    }
   }
 
   .cards-list__row {
@@ -119,6 +180,12 @@
     color: var(--cards-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  @media (max-width: 639px), (pointer: coarse) {
+    .cards-list__row--interactive {
+      min-height: 44px;
+    }
   }
 
   @container cards-surface (max-width: 21rem) {
