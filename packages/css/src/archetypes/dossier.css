@@ -1,0 +1,102 @@
+@layer cards.components {
+  /* ==========================================================================
+     Archetype 3: Dossier Key-Value Card (.cards-dossier)
+     ========================================================================== */
+
+  .cards-dossier {
+    min-width: 0;
+  }
+
+  .cards-dossier__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cards-border-width-thin);
+    margin: 0;
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-border-subtle);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .cards-dossier__cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-1);
+    padding: var(--cards-space-2) var(--cards-space-3);
+    background-color: var(--cards-bg-inset);
+    min-width: 0;
+  }
+
+  .cards-dossier__key {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-medium);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    color: var(--cards-text-muted);
+  }
+
+  .cards-dossier__value {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-sm);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-snug);
+    color: var(--cards-text-primary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .cards-dossier__bio {
+    margin: 0;
+    font-size: var(--cards-text-sm);
+    line-height: var(--cards-leading-normal);
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cards-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .cards-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--cards-space-1) var(--cards-space-2);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-surface-subtle);
+    color: var(--cards-text-secondary);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-chip--accent {
+    color: var(--cards-accent-text);
+    background-color: var(--cards-accent-bg);
+    border-color: var(--cards-accent-border);
+  }
+
+  @container cards-surface (min-width: 20rem) {
+    .cards-dossier__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container cards-surface (min-width: 40rem) {
+    .cards-dossier__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

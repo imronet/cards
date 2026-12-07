@@ -1,0 +1,197 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const pkgRoot = resolve(__dirname, "..");
+const distCardsPath = resolve(pkgRoot, "dist", "cards.css");
+const archetypesDir = resolve(pkgRoot, "src", "archetypes");
+
+function extractLayerBlocks(css, layerName) {
+  const blocks = [];
+  const headerRe = new RegExp(`@layer\\s+${layerName.replace(".", "\\.")}\\s*\\{`, "g");
+  let match;
+
+  while ((match = headerRe.exec(css)) !== null) {
+    let depth = 1;
+    let index = match.index + match[0].length;
+    const start = index;
+
+    while (index < css.length && depth > 0) {
+      const ch = css[index];
+      if (ch === "{") {
+        depth += 1;
+      } else if (ch === "}") {
+        depth -= 1;
+      }
+      index += 1;
+    }
+
+    assert.equal(depth, 0, `Unbalanced braces in @layer ${layerName}`);
+    blocks.push(css.slice(start, index - 1));
+    headerRe.lastIndex = index;
+  }
+
+  return blocks;
+}
+
+test("dist/cards.css places @layer cards.components after @layer cards.layout with zero @import", () => {
+  const css = readFileSync(distCardsPath, "utf8");
+
+  assert.equal(
+    /@import\s+/i.test(css),
+    false,
+    "dist/cards.css must not contain unresolved @import statements",
+  );
+
+  const layoutIndex = css.indexOf("@layer cards.layout {");
+  const componentsIndex = css.indexOf("@layer cards.components {");
+  assert.ok(layoutIndex !== -1, "dist/cards.css must include @layer cards.layout");
+  assert.ok(componentsIndex !== -1, "dist/cards.css must include @layer cards.components");
+  assert.ok(
+    componentsIndex > layoutIndex,
+    "@layer cards.components must appear after @layer cards.layout in dist/cards.css",
+  );
+});
+
+test("dist/cards.css defines shared anatomy, all 5 core archetypes, and operational states", () => {
+  const css = readFileSync(distCardsPath, "utf8");
+  const componentBlocks = extractLayerBlocks(css, "cards.components");
+
+  assert.ok(
+    componentBlocks.length >= 1,
+    "dist/cards.css must contain @layer cards.components blocks",
+  );
+
+  const componentsCss = componentBlocks.join("\n");
+
+  const requiredSelectors = [
+    // Shared anatomy
+    ".cards-card__header",
+    ".cards-card__kicker",
+    ".cards-card__title",
+    ".cards-card__subtitle",
+    ".cards-card__badge",
+    ".cards-card__status",
+    ".cards-card__actions",
+    ".cards-card__footer",
+    ".cards-divider",
+    // 1. Hero
+    ".cards-hero",
+    ".cards-hero__emblem",
+    // 2. Telemetry / KPI
+    ".cards-telemetry",
+    ".cards-kpi-row",
+    ".cards-kpi",
+    ".cards-meter",
+    "--cards-meter-value",
+    ".cards-telemetry__grid",
+    ".cards-node",
+    // 3. Dossier
+    ".cards-dossier",
+    ".cards-dossier__grid",
+    ".cards-dossier__cell",
+    ".cards-chip-list",
+    ".cards-chip",
+    // 4. List / Activity
+    ".cards-list",
+    ".cards-list__items",
+    ".cards-list__row",
+    ".cards-list__lead",
+    ".cards-list__trail",
+    // 5. Step / Form Section
+    ".cards-step",
+    ".cards-step__header",
+    ".cards-field",
+    ".cards-label",
+    ".cards-input",
+    ".cards-choice-grid",
+    ".cards-choice",
+    '[aria-pressed="true"]',
+    '[data-selected="true"]',
+    ".cards-step__nested",
+    // Operational states
+    ".cards-skeleton",
+    ".cards-skeleton__line",
+    ".cards-skeleton__block",
+    ".cards-empty",
+    '[aria-disabled="true"]',
+    ".is-disabled",
+    ":focus-visible",
+  ];
+
+  for (const selector of requiredSelectors) {
+    assert.ok(
+      componentsCss.includes(selector),
+      `Expected "${selector}" inside @layer cards.components`,
+    );
+  }
+});
+
+test("dist/cards.css enforces tabular-nums, container queries, reduced motion, and focus ring in components", () => {
+  const css = readFileSync(distCardsPath, "utf8");
+  const baseCss = extractLayerBlocks(css, "cards.base").join("\n");
+  const componentsCss = extractLayerBlocks(css, "cards.components").join("\n");
+
+  assert.match(
+    baseCss,
+    /font-variant-numeric\s*:\s*tabular-nums\s*;/,
+    "@layer cards.base must enforce font-variant-numeric: tabular-nums",
+  );
+  assert.match(
+    componentsCss,
+    /font-variant-numeric\s*:\s*tabular-nums\s*;/,
+    "@layer cards.components must enforce font-variant-numeric: tabular-nums",
+  );
+  assert.match(
+    componentsCss,
+    /@container\s+cards-surface\s*\(/,
+    "@layer cards.components must use @container cards-surface rules",
+  );
+  assert.match(
+    componentsCss,
+    /@media\s*\(prefers-reduced-motion\s*:\s*reduce\)/,
+    "@layer cards.components must neutralize motion under prefers-reduced-motion: reduce",
+  );
+  assert.match(
+    componentsCss,
+    /var\(--cards-focus-ring\)/,
+    "@layer cards.components must bind focus outlines to var(--cards-focus-ring)",
+  );
+});
+
+test("@layer cards.layout and @layer cards.components contain zero hardcoded hex colors", () => {
+  const distCss = readFileSync(distCardsPath, "utf8");
+  const layoutCss = extractLayerBlocks(distCss, "cards.layout").join("\n");
+  const componentsCss = extractLayerBlocks(distCss, "cards.components").join("\n");
+  const hexColorRe = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
+
+  const layoutMatches = layoutCss.match(hexColorRe);
+  assert.equal(
+    layoutMatches,
+    null,
+    `Hardcoded hex color(s) found in dist @layer cards.layout: ${layoutMatches?.join(", ")}`,
+  );
+
+  const componentMatches = componentsCss.match(hexColorRe);
+  assert.equal(
+    componentMatches,
+    null,
+    `Hardcoded hex color(s) found in dist @layer cards.components: ${componentMatches?.join(", ")}`,
+  );
+
+  const archetypeFiles = readdirSync(archetypesDir).filter((f) => f.endsWith(".css"));
+  assert.ok(archetypeFiles.length >= 5, "Expected modular CSS files under src/archetypes/");
+
+  for (const file of archetypeFiles) {
+    const src = readFileSync(resolve(archetypesDir, file), "utf8");
+    const matches = src.match(hexColorRe);
+    assert.equal(
+      matches,
+      null,
+      `Hardcoded hex color(s) found in src/archetypes/${file}: ${matches?.join(", ")}`,
+    );
+  }
+});

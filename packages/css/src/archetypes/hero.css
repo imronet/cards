@@ -1,0 +1,91 @@
+@layer cards.components {
+  /* ==========================================================================
+     Archetype 1: Hero Card (.cards-hero — Horizon Law)
+     ========================================================================== */
+
+  .cards-hero {
+    position: relative;
+    background-color: var(--cards-bg-surface-elevated);
+    border-color: var(--cards-border-strong);
+  }
+
+  .cards-hero__top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cards-space-4);
+    min-width: 0;
+  }
+
+  .cards-hero__emblem {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 auto;
+    border: var(--cards-border-width-thin) solid var(--cards-accent-border);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-accent-bg);
+    color: var(--cards-accent-text);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-sm);
+    font-weight: var(--cards-weight-bold);
+    letter-spacing: var(--cards-tracking-wide);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-2);
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .cards-hero__title {
+    margin: 0;
+    font-size: clamp(var(--cards-text-xl), 3.2cqi, var(--cards-text-2xl));
+    font-weight: var(--cards-weight-bold);
+    line-height: var(--cards-leading-tight);
+    letter-spacing: var(--cards-tracking-tight);
+    color: var(--cards-text-primary);
+  }
+
+  .cards-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-space-2);
+    min-width: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    color: var(--cards-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-space-2);
+    min-width: 0;
+  }
+
+  @container cards-surface (min-width: 30rem) {
+    .cards-hero__top {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .cards-hero__emblem {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+  }
+
+  @container cards-surface (min-width: 48rem) {
+    .cards-hero__top {
+      align-items: center;
+    }
+  }
+}

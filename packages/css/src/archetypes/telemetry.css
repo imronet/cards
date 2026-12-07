@@ -1,0 +1,228 @@
+@layer cards.components {
+  /* ==========================================================================
+     Archetype 2: Telemetry / KPI Card (.cards-telemetry)
+     ========================================================================== */
+
+  .cards-telemetry {
+    min-width: 0;
+  }
+
+  .cards-kpi-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cards-space-2);
+    min-width: 0;
+  }
+
+  .cards-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-1);
+    padding: var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    min-width: 0;
+  }
+
+  .cards-kpi__label {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    color: var(--cards-text-muted);
+  }
+
+  .cards-kpi__value {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xl);
+    font-weight: var(--cards-weight-bold);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-tight);
+    color: var(--cards-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-kpi__value--accent {
+    color: var(--cards-accent-text);
+  }
+
+  .cards-kpi__delta {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    line-height: var(--cards-leading-tight);
+    color: var(--cards-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-kpi__delta[data-cards-status="success"] {
+    color: var(--cards-status-success);
+  }
+
+  .cards-kpi__delta[data-cards-status="warning"] {
+    color: var(--cards-status-warning);
+  }
+
+  .cards-kpi__delta[data-cards-status="danger"] {
+    color: var(--cards-status-danger);
+  }
+
+  .cards-kpi__delta[data-cards-status="info"] {
+    color: var(--cards-status-info);
+  }
+
+  .cards-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-2);
+    min-width: 0;
+  }
+
+  .cards-meter__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--cards-space-2);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-meter__label {
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-meter__readout {
+    color: var(--cards-text-primary);
+    font-weight: var(--cards-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-meter__track {
+    width: 100%;
+    height: 0.5rem;
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    overflow: hidden;
+  }
+
+  .cards-meter__fill {
+    width: clamp(0%, var(--cards-meter-value, 0%), 100%);
+    height: 100%;
+    background-color: var(--cards-meter-color, var(--cards-accent-solid));
+    transition: width var(--cards-duration-base) var(--cards-ease-standard);
+  }
+
+  .cards-meter[data-cards-status="success"] {
+    --cards-meter-color: var(--cards-status-success);
+  }
+
+  .cards-meter[data-cards-status="warning"] {
+    --cards-meter-color: var(--cards-status-warning);
+  }
+
+  .cards-meter[data-cards-status="danger"] {
+    --cards-meter-color: var(--cards-status-danger);
+  }
+
+  .cards-meter[data-cards-status="info"] {
+    --cards-meter-color: var(--cards-status-info);
+  }
+
+  .cards-telemetry__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cards-space-2);
+    min-width: 0;
+  }
+
+  .cards-node {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-1);
+    padding: var(--cards-space-2) var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-surface-subtle);
+    min-width: 0;
+  }
+
+  .cards-node__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cards-space-2);
+    min-width: 0;
+  }
+
+  .cards-node__label {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--cards-tracking-wide);
+    color: var(--cards-text-muted);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cards-node__value {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-sm);
+    font-weight: var(--cards-weight-semibold);
+    color: var(--cards-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-node__meta {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    color: var(--cards-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-node[data-cards-status="success"] {
+    border-color: var(--cards-status-success-border);
+  }
+
+  .cards-node[data-cards-status="warning"] {
+    border-color: var(--cards-status-warning-border);
+  }
+
+  .cards-node[data-cards-status="danger"] {
+    border-color: var(--cards-status-danger-border);
+  }
+
+  .cards-node[data-cards-status="info"] {
+    border-color: var(--cards-status-info-border);
+  }
+
+  @container cards-surface (min-width: 18rem) {
+    .cards-telemetry__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container cards-surface (min-width: 24rem) {
+    .cards-kpi-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container cards-surface (min-width: 38rem) {
+    .cards-kpi-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container cards-surface (min-width: 48rem) {
+    .cards-telemetry__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

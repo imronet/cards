@@ -1,13 +1,122 @@
 @layer cards.layout {
   /* ==========================================================================
-     1. Standalone Editorial Container
+     1. Viewport-First Canvas Modes & Standalone Editorial Container
      ========================================================================== */
+
+  [data-cards-canvas] {
+    --cards-canvas-pad: var(--cards-space-3);
+  }
+
+  @media (min-width: 48rem) {
+    [data-cards-canvas] {
+      --cards-canvas-pad: var(--cards-space-4);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    [data-cards-canvas] {
+      --cards-canvas-pad: var(--cards-space-5);
+    }
+  }
+
+  /* Fluid canvas (default for dashboards and catalogs): 100% edge-to-edge */
+  [data-cards-canvas="fluid"]:not(html),
+  html[data-cards-canvas="fluid"] > body,
+  .cards-canvas {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-inline: 0;
+    padding: var(--cards-canvas-pad, var(--cards-space-3));
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+  }
+
+  /* Contained canvas (opt-in editorial mode) */
+  [data-cards-canvas="contained"]:not(html),
+  html[data-cards-canvas="contained"] > body,
+  html[data-cards-canvas="contained"] .cards-canvas {
+    width: 100%;
+    max-width: var(--cards-container-max, 74rem);
+    min-width: 0;
+    margin-inline: auto;
+    padding: var(--cards-canvas-pad, var(--cards-space-4));
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+  }
+
+  /* Viewport canvas (cockpit / tiling mode): relaxes to natural flow < 1024px */
+  [data-cards-canvas="viewport"]:not(html),
+  html[data-cards-canvas="viewport"] > body,
+  html[data-cards-canvas="viewport"] .cards-canvas {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 100dvh;
+    margin-inline: 0;
+    padding: var(--cards-canvas-pad, var(--cards-space-3));
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+  }
+
+  /* Prevent double padding when html[data-cards-canvas] wraps an explicit canvas root */
+  html[data-cards-canvas] > body:has(> .cards-canvas),
+  html[data-cards-canvas] > body:has(> [data-cards-canvas]) {
+    max-width: none;
+    margin-inline: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  @media (min-width: 1024px) {
+    html[data-cards-canvas="viewport"],
+    html[data-cards-canvas="viewport"] > body {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    [data-cards-canvas="viewport"]:not(html),
+    html[data-cards-canvas="viewport"] > body:not(:has(> .cards-canvas)):not(:has(> [data-cards-canvas])),
+    html[data-cards-canvas="viewport"] .cards-canvas {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    [data-cards-canvas="viewport"] > .cards-bento,
+    [data-cards-canvas="viewport"] .cards-canvas > .cards-bento,
+    [data-cards-canvas="viewport"] > .cards-shell,
+    [data-cards-canvas="viewport"] .cards-canvas > .cards-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    [data-cards-canvas="viewport"] > .cards-bento,
+    [data-cards-canvas="viewport"] .cards-canvas > .cards-bento {
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    [data-cards-canvas="viewport"] .cards-bento > .cards-card,
+    [data-cards-canvas="viewport"] .cards-bento > .cards-surface {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    [data-cards-canvas="viewport"] .cards-card__body {
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+  }
 
   .cards-container {
     container-type: inline-size;
     container-name: cards-container;
     width: 100%;
-    max-width: var(--cards-container-max, 78rem);
+    max-width: var(--cards-container-max, 74rem);
     margin-inline: auto;
     padding-inline: clamp(var(--cards-space-4), 4vw, var(--cards-space-8));
     min-width: 0;
@@ -147,6 +256,7 @@
     flex-direction: column;
     gap: var(--cards-density-gap);
     min-width: 0;
+    min-height: 0;
     background-color: var(--cards-bg-surface);
     color: var(--cards-text-primary);
     border: var(--cards-border-width-thin) solid var(--cards-border-default);
@@ -157,6 +267,24 @@
 
   .cards-surface > *,
   .cards-card > * {
+    min-width: 0;
+  }
+
+  .cards-card__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .cards-card__body > * {
+    min-width: 0;
+  }
+
+  .cards-card__footer {
+    margin-block-start: auto;
     min-width: 0;
   }
 
@@ -252,7 +380,7 @@
   }
 
   /* ==========================================================================
-     4. Bento Grid & Safe Span Clamping
+     4. Bento Grid, Dense Live-Tile Packing & Safe Span Clamping
      ========================================================================== */
 
   .cards-bento {
@@ -268,19 +396,33 @@
     min-width: 0;
   }
 
+  .cards-bento--dense,
+  .cards-bento[data-cards-packing="dense"] {
+    grid-auto-flow: dense;
+  }
+
   .cards-bento > * {
     min-width: 0;
   }
 
+  .cards-bento > .cards-card,
+  .cards-bento > .cards-surface {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
   .cards-bento[data-cards-cols="2"],
   .cards-bento[data-cards-cols="3"],
+  .cards-bento[data-cards-cols="4"],
   .cards-bento[data-cards-cols="12"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
   @media (min-width: 40rem) {
     .cards-bento[data-cards-cols="2"],
-    .cards-bento[data-cards-cols="3"] {
+    .cards-bento[data-cards-cols="3"],
+    .cards-bento[data-cards-cols="4"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -290,7 +432,8 @@
   }
 
   @media (min-width: 60rem) {
-    .cards-bento[data-cards-cols="3"] {
+    .cards-bento[data-cards-cols="3"],
+    .cards-bento[data-cards-cols="4"] {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
@@ -299,23 +442,42 @@
     }
   }
 
+  @media (min-width: 78rem) {
+    .cards-bento[data-cards-cols="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
   @container (max-width: 36rem) {
     .cards-bento[data-cards-cols="2"],
     .cards-bento[data-cards-cols="3"],
+    .cards-bento[data-cards-cols="4"],
     .cards-bento[data-cards-cols="12"] {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  /* Safe default span clamping on narrow containers */
+  /* Safe default span and tile preset clamping on narrow containers */
   .cards-span-2,
   .cards-span-3,
   .cards-span-4,
-  .cards-span-6 {
+  .cards-span-6,
+  [data-cards-tile="1x1"],
+  [data-cards-tile="2x1"],
+  [data-cards-tile="wide"],
+  [data-cards-tile="1x2"],
+  [data-cards-tile="2x2"] {
     grid-column: span 1;
+    grid-row: auto;
   }
 
-  .cards-span-full {
+  .cards-row-2,
+  .cards-row-3 {
+    grid-row: auto;
+  }
+
+  .cards-span-full,
+  [data-cards-tile="full"] {
     grid-column: 1 / -1;
   }
 
@@ -323,6 +485,35 @@
     .cards-span-2,
     .cards-span-3 {
       grid-column: span 2;
+    }
+
+    .cards-row-2 {
+      grid-row: span 2;
+    }
+
+    .cards-row-3 {
+      grid-row: span 3;
+    }
+
+    [data-cards-tile="1x1"] {
+      grid-column: span 1;
+      grid-row: span 1;
+    }
+
+    [data-cards-tile="2x1"],
+    [data-cards-tile="wide"] {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+
+    [data-cards-tile="1x2"] {
+      grid-column: span 1;
+      grid-row: span 2;
+    }
+
+    [data-cards-tile="2x2"] {
+      grid-column: span 2;
+      grid-row: span 2;
     }
 
     .cards-bento[data-cards-cols="12"] > .cards-span-4,
@@ -350,8 +541,12 @@
   }
 
   /* ==========================================================================
-     5. Overflow Protection & Scrollable Primitives
+     5. Overflow Protection, Prose Safeguard & Scrollable Primitives
      ========================================================================== */
+
+  .cards-prose {
+    max-inline-size: 68ch;
+  }
 
   .cards-scroll {
     min-width: 0;
