@@ -36,7 +36,8 @@
   }
 
   .cards-bento .cards-list > .cards-card__body,
-  .cards-shell .cards-list > .cards-card__body {
+  .cards-shell .cards-list > .cards-card__body,
+  .cards-stack > .cards-list > .cards-card__body {
     flex: 1 1 0;
     min-height: 0;
     display: flex;
@@ -44,7 +45,8 @@
   }
 
   .cards-bento .cards-list__items,
-  .cards-shell .cards-list__items {
+  .cards-shell .cards-list__items,
+  .cards-stack > .cards-list .cards-list__items {
     flex: 1 1 0;
     min-height: 0;
     max-height: none;

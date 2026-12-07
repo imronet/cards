@@ -139,7 +139,19 @@ test("dist/cards.css defines focus-visible, prefers-reduced-motion, a11y utiliti
     "@layer cards.components must enforce >= 44px touch target min-height",
   );
 
-  // 5. CERBERONI-style expandable card overlay primitives
+  // 5. 3-state spatial lifecycle: Collapsible cards & CERBERONI-style expandable overlay
+  assert.ok(
+    componentsCss.includes('[data-cards-collapsed="true"]'),
+    'Expected [data-cards-collapsed="true"] inside @layer cards.components',
+  );
+  assert.ok(
+    componentsCss.includes(".cards-card__collapse"),
+    "Expected .cards-card__collapse inside @layer cards.components",
+  );
+  assert.ok(
+    componentsCss.includes(".cards-card__summary"),
+    "Expected .cards-card__summary inside @layer cards.components",
+  );
   assert.ok(
     componentsCss.includes(".cards-card__expand"),
     "Expected .cards-card__expand inside @layer cards.components",
@@ -200,7 +212,7 @@ test("@layer cards.layout, @layer cards.components, and @layer cards.utilities c
   const srcUtilities = readFileSync(srcUtilitiesPath, "utf8");
   const hexColorRe = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
 
-  for (const layerName of ["cards.layout", "cards.components", "cards.utilities"]) {
+  for (const layerName of ["cards.base", "cards.layout", "cards.components", "cards.utilities"]) {
     const layerCss = extractLayerBlocks(distCss, layerName).join("\n");
     assert.ok(layerCss.length > 0, `Expected non-empty @layer ${layerName} in dist/cards.css`);
     const matches = layerCss.match(hexColorRe);

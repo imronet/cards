@@ -55,7 +55,7 @@
       padding-inline var(--cards-duration-slow) var(--cards-ease-standard);
   }
 
-  /* Viewport canvas (cockpit / tiling mode): full-height canvas without clipping multi-row cards */
+  /* Viewport canvas (cockpit / tiling mode): relaxes to natural scroll below desktop guard */
   [data-cards-canvas="viewport"]:not(html),
   html[data-cards-canvas="viewport"] > body,
   html[data-cards-canvas="viewport"] .cards-canvas {
@@ -63,7 +63,10 @@
     inline-size: 100%;
     max-inline-size: 100%;
     min-width: 0;
+    height: auto;
+    max-height: none;
     min-height: 100dvh;
+    overflow: visible;
     margin-inline: auto;
     padding: var(--cards-canvas-pad, var(--cards-space-3));
     display: flex;
@@ -83,30 +86,48 @@
     gap: 0;
   }
 
-  @media (min-width: 1024px) {
+  /* True zero-scroll Viewport lock guarded for desktop cockpit screens */
+  @media (min-width: 1024px) and (min-height: 760px) {
     html[data-cards-canvas="viewport"],
     html[data-cards-canvas="viewport"] > body {
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     [data-cards-canvas="viewport"]:not(html),
     html[data-cards-canvas="viewport"] > body:not(:has(> .cards-canvas)):not(:has(> [data-cards-canvas])),
     html[data-cards-canvas="viewport"] .cards-canvas {
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       padding: var(--cards-space-3);
     }
 
+    [data-cards-canvas="viewport"] .cards-viewport-workspace,
     [data-cards-canvas="viewport"] > .cards-bento,
     [data-cards-canvas="viewport"] .cards-canvas > .cards-bento,
     [data-cards-canvas="viewport"] > .cards-shell,
     [data-cards-canvas="viewport"] .cards-canvas > .cards-shell {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
+      overflow: hidden;
     }
 
     [data-cards-canvas="viewport"] > .cards-bento,
     [data-cards-canvas="viewport"] .cards-canvas > .cards-bento {
       grid-auto-rows: minmax(min-content, auto);
+    }
+
+    [data-cards-canvas="viewport"] .cards-bento > .cards-stack,
+    [data-cards-canvas="viewport"] .cards-viewport-workspace .cards-stack {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
     }
 
     [data-cards-canvas="viewport"] .cards-bento > .cards-card,
@@ -380,6 +401,29 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: clamp(var(--cards-space-3), 2.5cqi, var(--cards-space-5));
     }
+  }
+
+  /* Vertical Flex Stack (.cards-stack) for zero-void space reclamation */
+  .cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .cards-stack > * {
+    min-width: 0;
+  }
+
+  .cards-stack__fill {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .cards-stack__fit {
+    flex: 0 0 auto;
   }
 
   /* ==========================================================================
