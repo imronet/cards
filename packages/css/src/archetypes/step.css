@@ -188,6 +188,13 @@
     min-width: 0;
   }
 
+  @media (max-width: 639px), (pointer: coarse) {
+    .cards-input,
+    .cards-choice {
+      min-height: 44px;
+    }
+  }
+
   @container cards-surface (min-width: 24rem) {
     .cards-choice-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

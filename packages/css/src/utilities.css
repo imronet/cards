@@ -1,0 +1,66 @@
+@layer cards.utilities {
+  /* Visually hidden, accessible to screen readers */
+  .cards-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Skip link: visually hidden until keyboard focus */
+  .cards-skip-link {
+    position: fixed;
+    top: var(--cards-space-2);
+    left: var(--cards-space-2);
+    z-index: var(--cards-z-tooltip);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--cards-space-2) var(--cards-space-4);
+    border: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-accent-solid);
+    color: var(--cards-accent-ink);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    text-decoration: none;
+    transform: translateY(-200%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--cards-duration-fast) var(--cards-ease-standard),
+      opacity var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-skip-link:focus,
+  .cards-skip-link:focus-visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Explicit accessible touch target helper */
+  .cards-touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards-skip-link {
+      transition: none;
+    }
+  }
+}

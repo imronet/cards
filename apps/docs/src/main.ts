@@ -11,6 +11,24 @@ type WidthPreset = "320px" | "480px" | "768px" | "100%";
 type StatePreviewMode = "ready" | "loading" | "empty" | "disabled";
 type StatusTone = "accent" | "success" | "warning" | "danger" | "info";
 
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (updateCallback: () => void) => {
+    finished: Promise<void>;
+  };
+};
+
+interface ExpandedCardSpec {
+  kicker: string;
+  title: string;
+  badge?: HTMLElement;
+  footerLeft: string;
+  buildContent: () => HTMLElement;
+}
+
+type ExpandHandler = (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 const CANVAS_MODES: readonly CanvasMode[] = ["fluid", "viewport", "contained"];
 const THEMES: readonly ThemeName[] = ["dark", "light"];
 const ACCENTS: readonly AccentName[] = ["signal", "transit", "monochrome"];
@@ -68,7 +86,7 @@ const ACTIVITY_ITEMS: readonly ActivityItem[] = [
   {
     index: "05",
     title: "Cascade Layer Contract Pass",
-    meta: "@cards/css // tokens->base->layout->components",
+    meta: "@cards/css // tokens->base->layout->components->utilities",
     status: "OK",
     tone: "success",
     time: "14:31:12",
@@ -115,9 +133,204 @@ const ACTIVITY_ITEMS: readonly ActivityItem[] = [
   },
 ];
 
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function runAnimatedLayoutUpdate(updateDom: () => void): void {
+  const doc = document as DocumentWithViewTransition;
+  if (typeof doc.startViewTransition === "function" && !prefersReducedMotion()) {
+    doc.startViewTransition(() => {
+      updateDom();
+    });
+    return;
+  }
+  updateDom();
+}
+
+function createIconSvg(kind: "plus" | "close"): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  const lines: readonly [string, string, string, string][] =
+    kind === "plus"
+      ? [
+          ["3", "8", "13", "8"],
+          ["8", "3", "8", "13"],
+        ]
+      : [
+          ["3.5", "3.5", "12.5", "12.5"],
+          ["12.5", "3.5", "3.5", "12.5"],
+        ];
+
+  for (const [x1, y1, x2, y2] of lines) {
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    svg.appendChild(line);
+  }
+
+  return svg;
+}
+
+function createExpandTrigger(
+  label: string,
+  onExpand: () => void,
+): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "cards-card__expand";
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("title", label);
+  btn.appendChild(createIconSvg("plus"));
+  btn.addEventListener("click", onExpand);
+  return btn;
+}
+
+function createHeaderTools(...items: HTMLElement[]): HTMLDivElement {
+  const wrap = document.createElement("div");
+  wrap.className = "cards-card__header-tools";
+  for (const item of items) {
+    wrap.appendChild(item);
+  }
+  return wrap;
+}
+
+interface OverlayController {
+  open: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void;
+  close: () => void;
+}
+
+function createOverlayController(
+  appRoot: HTMLElement,
+  overlayRoot: HTMLElement,
+  skipLink: HTMLElement | null,
+): OverlayController {
+  let activeTrigger: HTMLButtonElement | null = null;
+  let escapeHandler: ((event: KeyboardEvent) => void) | null = null;
+
+  const close = () => {
+    if (escapeHandler) {
+      document.removeEventListener("keydown", escapeHandler);
+      escapeHandler = null;
+    }
+
+    overlayRoot.replaceChildren();
+    appRoot.inert = false;
+    if (skipLink) {
+      skipLink.inert = false;
+    }
+    document.body.classList.remove("docs-overlay-open");
+
+    if (activeTrigger) {
+      const target = activeTrigger;
+      activeTrigger = null;
+      target.focus();
+    }
+  };
+
+  const open = (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => {
+    close();
+    activeTrigger = trigger;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "cards-overlay-backdrop";
+
+    const dialog = document.createElement("div");
+    dialog.className = "cards-overlay-dialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "cards-overlay-title");
+    dialog.setAttribute("data-cards-expanded", "true");
+    dialog.tabIndex = -1;
+
+    const header = document.createElement("header");
+    header.className = "cards-overlay-dialog__header";
+
+    const heading = document.createElement("div");
+    heading.className = "cards-card__heading";
+
+    const kicker = document.createElement("p");
+    kicker.className = "cards-card__kicker";
+    kicker.textContent = spec.kicker;
+
+    const title = document.createElement("h2");
+    title.id = "cards-overlay-title";
+    title.className = "cards-card__title";
+    title.textContent = spec.title;
+
+    heading.appendChild(kicker);
+    heading.appendChild(title);
+    header.appendChild(heading);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "cards-card__expand";
+    closeBtn.setAttribute("aria-label", `Close expanded ${spec.title}`);
+    closeBtn.setAttribute("title", "Close (Esc)");
+    closeBtn.appendChild(createIconSvg("close"));
+    closeBtn.addEventListener("click", close);
+
+    const tools = spec.badge
+      ? createHeaderTools(spec.badge, closeBtn)
+      : createHeaderTools(closeBtn);
+    header.appendChild(tools);
+
+    const body = document.createElement("div");
+    body.className = "cards-overlay-dialog__body";
+    body.appendChild(spec.buildContent());
+
+    const footer = document.createElement("footer");
+    footer.className = "cards-overlay-dialog__footer";
+
+    const footerLeft = document.createElement("span");
+    footerLeft.textContent = spec.footerLeft;
+
+    const footerRight = document.createElement("span");
+    footerRight.textContent = "ESC OR BACKDROP TO CLOSE";
+
+    footer.appendChild(footerLeft);
+    footer.appendChild(footerRight);
+
+    dialog.appendChild(header);
+    dialog.appendChild(body);
+    dialog.appendChild(footer);
+    backdrop.appendChild(dialog);
+
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) {
+        close();
+      }
+    });
+
+    escapeHandler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    };
+    document.addEventListener("keydown", escapeHandler);
+
+    overlayRoot.replaceChildren(backdrop);
+    appRoot.inert = true;
+    if (skipLink) {
+      skipLink.inert = true;
+    }
+    document.body.classList.add("docs-overlay-open");
+
+    closeBtn.focus();
+  };
+
+  return { open, close };
+}
+
 interface ToggleGroupHandle<T extends string> {
   element: HTMLDivElement;
-  setValue: (next: T) => void;
+  setValue: (next: T, emit?: boolean) => void;
 }
 
 function createToggleGroup<T extends string>(
@@ -162,7 +375,7 @@ function createToggleGroup<T extends string>(
   group.appendChild(row);
   return {
     element: group,
-    setValue: (next: T) => apply(next, true),
+    setValue: (next: T, emit = true) => apply(next, emit),
   };
 }
 
@@ -250,6 +463,7 @@ function buildHeroTile(onResetDefaults: () => void): HTMLElement {
   const card = document.createElement("article");
   card.className = "cards-card cards-hero";
   card.setAttribute("data-cards-tile", "wide");
+  card.setAttribute("data-docs-tile-id", "hero");
 
   const body = document.createElement("div");
   body.className = "cards-card__body";
@@ -276,14 +490,14 @@ function buildHeroTile(onResetDefaults: () => void): HTMLElement {
   const subtitle = document.createElement("p");
   subtitle.className = "cards-card__subtitle cards-prose";
   subtitle.textContent =
-    "Zero-bloat CSS-first design system with Viewport-First Canvas Modes, dense Live-Tile packing, Container Queries, and five operational card archetypes.";
+    "Zero-bloat CSS-first design system with Viewport-First Canvas Modes, dense Live-Tile packing, Container Queries, WCAG AA accessibility, and five operational card archetypes.";
 
   const meta = document.createElement("div");
   meta.className = "cards-hero__meta";
   meta.appendChild(createStatusPill("ONLINE", "success", true));
   meta.appendChild(createBadge(`v${CARDS_VERSION}`, "accent"));
-  meta.appendChild(createBadge("5 ARCHETYPES"));
-  meta.appendChild(createBadge("ZERO HEX IN COMPONENTS"));
+  meta.appendChild(createBadge("5 LAYERS"));
+  meta.appendChild(createBadge("WCAG AA"));
 
   content.appendChild(kicker);
   content.appendChild(title);
@@ -316,25 +530,11 @@ function buildHeroTile(onResetDefaults: () => void): HTMLElement {
   return card;
 }
 
-function buildListTile(): HTMLElement {
-  const card = document.createElement("article");
-  card.className = "cards-card cards-list";
-  card.setAttribute("data-cards-tile", "1x2");
-
-  const header = createCardHeader(
-    "ARCHETYPE 04 // LIST & ACTIVITY",
-    "Recent Activity & Transit Stops",
-    createBadge(`${ACTIVITY_ITEMS.length} EVENTS`, "info"),
-  );
-
-  const body = document.createElement("div");
-  body.className = "cards-card__body";
-
+function buildActivityFeedElement(
+  selectedReadout: HTMLSpanElement,
+): HTMLUListElement {
   const list = document.createElement("ul");
-  list.className = "cards-list__items docs-list-scroll";
-
-  const selectedReadout = document.createElement("span");
-  selectedReadout.textContent = "SELECTED // 01";
+  list.className = "cards-list__items";
 
   for (const item of ACTIVITY_ITEMS) {
     const row = document.createElement("li");
@@ -389,7 +589,58 @@ function buildListTile(): HTMLElement {
     list.appendChild(row);
   }
 
-  body.appendChild(list);
+  return list;
+}
+
+function buildListTile(onExpand: ExpandHandler): HTMLElement {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-list";
+  card.setAttribute("data-cards-tile", "1x2");
+  card.setAttribute("data-docs-tile-id", "list");
+
+  const selectedReadout = document.createElement("span");
+  selectedReadout.textContent = "SELECTED // 01";
+
+  const expandBtn = createExpandTrigger(
+    "Expand Recent Activity & Transit Stops",
+    () => {
+      onExpand(
+        {
+          kicker: "ARCHETYPE 04 // LIST & ACTIVITY // EXPANDED",
+          title: "Recent Activity & Transit Stops",
+          badge: createBadge(`${ACTIVITY_ITEMS.length} EVENTS`, "info"),
+          footerLeft: "INTERNAL SCROLL FEED // TABULAR TIMESTAMPS",
+          buildContent: () => {
+            const wrap = document.createElement("div");
+            wrap.className = "cards-list";
+            const modalBody = document.createElement("div");
+            modalBody.className = "cards-card__body";
+            const modalSelection = document.createElement("p");
+            modalSelection.className = "docs-nested-summary";
+            modalSelection.textContent = selectedReadout.textContent;
+            modalBody.appendChild(modalSelection);
+            modalBody.appendChild(buildActivityFeedElement(modalSelection));
+            wrap.appendChild(modalBody);
+            return wrap;
+          },
+        },
+        expandBtn,
+      );
+    },
+  );
+
+  const header = createCardHeader(
+    "ARCHETYPE 04 // LIST & ACTIVITY",
+    "Recent Activity & Transit Stops",
+    createHeaderTools(
+      createBadge(`${ACTIVITY_ITEMS.length} EVENTS`, "info"),
+      expandBtn,
+    ),
+  );
+
+  const body = document.createElement("div");
+  body.className = "cards-card__body";
+  body.appendChild(buildActivityFeedElement(selectedReadout));
 
   const footer = createFooter("SCROLL-SAFE // INTERNAL OVERFLOW", selectedReadout);
 
@@ -399,24 +650,14 @@ function buildListTile(): HTMLElement {
   return card;
 }
 
-function buildTelemetryTile(): HTMLElement {
-  const card = document.createElement("article");
-  card.className = "cards-card cards-telemetry";
-  card.setAttribute("data-cards-tile", "1x1");
-
-  const header = createCardHeader(
-    "ARCHETYPE 02 // TELEMETRY",
-    "Host Node: The Beast",
-    createStatusPill("NOMINAL", "success", true),
-  );
-
+function buildTelemetryContent(expanded: boolean): HTMLDivElement {
   const body = document.createElement("div");
   body.className = "cards-card__body";
 
   const kpiRow = document.createElement("div");
   kpiRow.className = "cards-kpi-row";
 
-  const kpis: readonly {
+  const kpis: {
     label: string;
     value: string;
     delta: string;
@@ -437,6 +678,15 @@ function buildTelemetryTile(): HTMLElement {
       tone: "info",
     },
   ];
+
+  if (expanded) {
+    kpis.push({
+      label: "P99 LATENCY",
+      value: "14.2 ms",
+      delta: "SLO TARGET < 25ms",
+      tone: "success",
+    });
+  }
 
   for (const item of kpis) {
     const kpi = document.createElement("div");
@@ -543,7 +793,35 @@ function buildTelemetryTile(): HTMLElement {
   body.appendChild(kpiRow);
   body.appendChild(meter);
   body.appendChild(subgrid);
+  return body;
+}
 
+function buildTelemetryTile(onExpand: ExpandHandler): HTMLElement {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-telemetry";
+  card.setAttribute("data-cards-tile", "1x1");
+  card.setAttribute("data-docs-tile-id", "telemetry");
+
+  const expandBtn = createExpandTrigger("Expand Host Node: The Beast", () => {
+    onExpand(
+      {
+        kicker: "ARCHETYPE 02 // TELEMETRY // EXPANDED",
+        title: "Host Node: The Beast",
+        badge: createStatusPill("NOMINAL", "success", true),
+        footerLeft: "POLL 5000MS // UPTIME 42D 11H // CQI 4-COL GRID",
+        buildContent: () => buildTelemetryContent(true),
+      },
+      expandBtn,
+    );
+  });
+
+  const header = createCardHeader(
+    "ARCHETYPE 02 // TELEMETRY",
+    "Host Node: The Beast",
+    createHeaderTools(createStatusPill("NOMINAL", "success", true), expandBtn),
+  );
+
+  const body = buildTelemetryContent(false);
   const footer = createFooter("POLL 5000MS", "UPTIME 42D 11H");
 
   card.appendChild(header);
@@ -552,24 +830,14 @@ function buildTelemetryTile(): HTMLElement {
   return card;
 }
 
-function buildDossierTile(): HTMLElement {
-  const card = document.createElement("article");
-  card.className = "cards-card cards-dossier";
-  card.setAttribute("data-cards-tile", "1x1");
-
-  const header = createCardHeader(
-    "ARCHETYPE 03 // DOSSIER",
-    "SUBJECT // SYSTEM",
-    createBadge("FILE 04", "accent"),
-  );
-
+function buildDossierContent(expanded: boolean): HTMLDivElement {
   const body = document.createElement("div");
   body.className = "cards-card__body";
 
   const grid = document.createElement("dl");
   grid.className = "cards-dossier__grid";
 
-  const entries: readonly { key: string; value: string }[] = [
+  const entries: { key: string; value: string }[] = [
     { key: "PACKAGE", value: "@cards/css" },
     { key: "RELEASE", value: CARDS_VERSION },
     { key: "LAYOUT", value: "CQI + DENSE" },
@@ -577,6 +845,14 @@ function buildDossierTile(): HTMLElement {
     { key: "DEPS", value: "0 RUNTIME" },
     { key: "RADIUS", value: "2PX - 4PX" },
   ];
+
+  if (expanded) {
+    entries.push(
+      { key: "LAYERS", value: "5 EXPLICIT" },
+      { key: "TOUCH MIN", value: "44PX COARSE" },
+      { key: "MOTION", value: "REDUCE-SAFE" },
+    );
+  }
 
   for (const entry of entries) {
     const cell = document.createElement("div");
@@ -597,8 +873,9 @@ function buildDossierTile(): HTMLElement {
 
   const bio = document.createElement("p");
   bio.className = "cards-dossier__bio cards-prose";
-  bio.textContent =
-    "Hairline key-value matrix scaling from 1 to 3 columns via @container cards-surface without viewport media hacks.";
+  bio.textContent = expanded
+    ? "Hairline key-value matrix scaling from 1 to 3 columns via @container cards-surface without viewport media hacks. Inside this expanded overlay, cards-surface automatically upgrades to its 3-column desktop matrix."
+    : "Hairline key-value matrix scaling from 1 to 3 columns via @container cards-surface without viewport media hacks.";
 
   const chips = document.createElement("ul");
   chips.className = "cards-chip-list";
@@ -619,7 +896,35 @@ function buildDossierTile(): HTMLElement {
   body.appendChild(grid);
   body.appendChild(bio);
   body.appendChild(chips);
+  return body;
+}
 
+function buildDossierTile(onExpand: ExpandHandler): HTMLElement {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-dossier";
+  card.setAttribute("data-cards-tile", "1x1");
+  card.setAttribute("data-docs-tile-id", "dossier");
+
+  const expandBtn = createExpandTrigger("Expand SUBJECT // SYSTEM", () => {
+    onExpand(
+      {
+        kicker: "ARCHETYPE 03 // DOSSIER // EXPANDED",
+        title: "SUBJECT // SYSTEM",
+        badge: createBadge("FILE 04", "accent"),
+        footerLeft: "MATRIX // HAIRLINE 1PX // VERIFIED",
+        buildContent: () => buildDossierContent(true),
+      },
+      expandBtn,
+    );
+  });
+
+  const header = createCardHeader(
+    "ARCHETYPE 03 // DOSSIER",
+    "SUBJECT // SYSTEM",
+    createHeaderTools(createBadge("FILE 04", "accent"), expandBtn),
+  );
+
+  const body = buildDossierContent(false);
   const footer = createFooter("MATRIX // HAIRLINE 1PX", "VERIFIED");
 
   card.appendChild(header);
@@ -628,11 +933,14 @@ function buildDossierTile(): HTMLElement {
   return card;
 }
 
-function buildStepTile(): HTMLElement {
-  const card = document.createElement("article");
-  card.className = "cards-card cards-step";
-  card.setAttribute("data-cards-tile", "2x1");
-
+function buildStepInteractiveSection(
+  idPrefix: string,
+  onExpand?: (trigger: HTMLButtonElement) => void,
+): {
+  header: HTMLElement;
+  body: HTMLDivElement;
+  footerStep: HTMLSpanElement;
+} {
   let stepOrder = 1;
   let selectedMode = "DIRECT EXPRESS";
 
@@ -678,6 +986,13 @@ function buildStepTile(): HTMLElement {
   controls.appendChild(downBtn);
   controls.appendChild(resetBtn);
 
+  if (onExpand) {
+    const expandBtn = createExpandTrigger("Expand Commute Segment Builder", () => {
+      onExpand(expandBtn);
+    });
+    controls.appendChild(expandBtn);
+  }
+
   stepHeader.appendChild(heading);
   stepHeader.appendChild(controls);
 
@@ -691,10 +1006,10 @@ function buildStepTile(): HTMLElement {
   originField.className = "cards-field";
   const originLabel = document.createElement("label");
   originLabel.className = "cards-label";
-  originLabel.htmlFor = "docs-origin-input";
+  originLabel.htmlFor = `${idPrefix}-origin-input`;
   originLabel.textContent = "ORIGIN STATION";
   const originInput = document.createElement("input");
-  originInput.id = "docs-origin-input";
+  originInput.id = `${idPrefix}-origin-input`;
   originInput.type = "text";
   originInput.className = "cards-input";
   originInput.value = "Portal Norte";
@@ -706,10 +1021,10 @@ function buildStepTile(): HTMLElement {
   routeField.className = "cards-field";
   const routeLabel = document.createElement("label");
   routeLabel.className = "cards-label";
-  routeLabel.htmlFor = "docs-route-input";
+  routeLabel.htmlFor = `${idPrefix}-route-input`;
   routeLabel.textContent = "ROUTE CODE";
   const routeInput = document.createElement("input");
-  routeInput.id = "docs-route-input";
+  routeInput.id = `${idPrefix}-route-input`;
   routeInput.type = "text";
   routeInput.className = "cards-input";
   routeInput.value = "B18-EXP";
@@ -830,10 +1145,39 @@ function buildStepTile(): HTMLElement {
 
   syncSummary();
 
-  const footer = createFooter("FORM PRIMITIVES // ACTIVE ACCENT", footerStep);
+  return { header: stepHeader, body, footerStep };
+}
 
-  card.appendChild(stepHeader);
-  card.appendChild(body);
+function buildStepTile(onExpand: ExpandHandler): HTMLElement {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-step";
+  card.setAttribute("data-cards-tile", "2x1");
+  card.setAttribute("data-docs-tile-id", "step");
+
+  const section = buildStepInteractiveSection("docs", (trigger) => {
+    onExpand(
+      {
+        kicker: "ARCHETYPE 05 // STEP // EXPANDED",
+        title: "Commute Segment Builder",
+        badge: createBadge("INTERACTIVE FORM", "accent"),
+        footerLeft: "FORM PRIMITIVES // TOUCH-SAFE >= 44PX",
+        buildContent: () => {
+          const wrap = document.createElement("div");
+          wrap.className = "cards-card__body";
+          const expandedStep = buildStepInteractiveSection("docs-expanded");
+          wrap.appendChild(expandedStep.header);
+          wrap.appendChild(expandedStep.body);
+          return wrap;
+        },
+      },
+      trigger,
+    );
+  });
+
+  const footer = createFooter("FORM PRIMITIVES // ACTIVE ACCENT", section.footerStep);
+
+  card.appendChild(section.header);
+  card.appendChild(section.body);
   card.appendChild(footer);
   return card;
 }
@@ -842,6 +1186,7 @@ function buildStatesTile(): HTMLElement {
   const card = document.createElement("article");
   card.className = "cards-card";
   card.setAttribute("data-cards-tile", "1x1");
+  card.setAttribute("data-docs-tile-id", "states");
 
   const previewHost = document.createElement("div");
   previewHost.className = "docs-state-preview";
@@ -1034,6 +1379,7 @@ function buildContainerSandboxTile(): HTMLElement {
   const card = document.createElement("section");
   card.className = "cards-card cards-card--subtle";
   card.setAttribute("data-cards-tile", "full");
+  card.setAttribute("data-docs-tile-id", "sandbox");
 
   const stage = document.createElement("div");
   stage.className = "docs-stage";
@@ -1164,12 +1510,16 @@ function buildContainerSandboxTile(): HTMLElement {
 }
 
 const root = document.getElementById("app");
+const overlayRoot = document.getElementById("overlay-root");
+const skipLink = document.getElementById("skip-link");
 
-if (root) {
+if (root && overlayRoot) {
   document.documentElement.setAttribute("data-cards-canvas", "fluid");
   document.documentElement.setAttribute("data-cards-theme", "dark");
   document.documentElement.setAttribute("data-cards-accent", "signal");
   document.documentElement.setAttribute("data-cards-density", "comfortable");
+
+  const overlay = createOverlayController(root, overlayRoot, skipLink);
 
   const topbar = document.createElement("header");
   topbar.className = "cards-surface cards-surface--subtle docs-topbar";
@@ -1188,7 +1538,9 @@ if (root) {
   controls.className = "docs-topbar__controls";
 
   const canvasToggle = createToggleGroup("canvas", CANVAS_MODES, "fluid", (mode) => {
-    document.documentElement.setAttribute("data-cards-canvas", mode);
+    runAnimatedLayoutUpdate(() => {
+      document.documentElement.setAttribute("data-cards-canvas", mode);
+    });
   });
 
   const themeToggle = createToggleGroup("theme", THEMES, "dark", (theme) => {
@@ -1204,7 +1556,9 @@ if (root) {
     DENSITIES,
     "comfortable",
     (density) => {
-      document.documentElement.setAttribute("data-cards-density", density);
+      runAnimatedLayoutUpdate(() => {
+        document.documentElement.setAttribute("data-cards-density", density);
+      });
     },
   );
 
@@ -1217,22 +1571,31 @@ if (root) {
   topbar.appendChild(controls);
 
   const resetDefaults = () => {
-    canvasToggle.setValue("fluid");
-    themeToggle.setValue("dark");
-    accentToggle.setValue("signal");
-    densityToggle.setValue("comfortable");
+    runAnimatedLayoutUpdate(() => {
+      canvasToggle.setValue("fluid", false);
+      themeToggle.setValue("dark", false);
+      accentToggle.setValue("signal", false);
+      densityToggle.setValue("comfortable", false);
+      document.documentElement.setAttribute("data-cards-canvas", "fluid");
+      document.documentElement.setAttribute("data-cards-theme", "dark");
+      document.documentElement.setAttribute("data-cards-accent", "signal");
+      document.documentElement.setAttribute("data-cards-density", "comfortable");
+    });
   };
 
-  const bento = document.createElement("section");
-  bento.className = "cards-bento cards-bento--dense";
+  const bento = document.createElement("main");
+  bento.id = "workspace";
+  bento.tabIndex = -1;
+  bento.className = "cards-bento cards-bento--dense docs-workspace";
+  bento.setAttribute("aria-label", "C.A.R.D.S. Live Tile Workspace");
   bento.setAttribute("data-cards-cols", "3");
   bento.setAttribute("data-cards-packing", "dense");
 
   bento.appendChild(buildHeroTile(resetDefaults));
-  bento.appendChild(buildListTile());
-  bento.appendChild(buildTelemetryTile());
-  bento.appendChild(buildDossierTile());
-  bento.appendChild(buildStepTile());
+  bento.appendChild(buildListTile(overlay.open));
+  bento.appendChild(buildTelemetryTile(overlay.open));
+  bento.appendChild(buildDossierTile(overlay.open));
+  bento.appendChild(buildStepTile(overlay.open));
   bento.appendChild(buildStatesTile());
   bento.appendChild(buildContainerSandboxTile());
 
