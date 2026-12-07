@@ -8,7 +8,7 @@ C.A.R.D.S. is a CSS-first, schema-driven, Vanilla-first design system built for 
 
 ## Architecture Overview
 
-- **CSS-First**: Explicit CSS `@layer` cascade (`cards.tokens`, `cards.base`, `cards.layout`, `cards.components`, `cards.utilities`) and Container Queries (`cqi`) as the primary layout mechanism.
+- **CSS-First**: Explicit CSS `@layer` cascade (`cards.tokens`, `cards.base`, `cards.layout`, `cards.components`, `cards.utilities`), `--cards-*` Mythic Signal 02 tokens with Dark/Light themes (`data-cards-theme`) and WCAG AA accent packs (`data-cards-accent="signal|transit|monochrome"`), and Container Queries (`cqi`) as the primary layout mechanism.
 - **JSON Schema Contracts**: Strict, typed card data and layout contracts designed for deterministic validation and cross-runtime portability.
 - **Vanilla-First**: Zero-bloat core and DOM primitives with no mandatory framework runtime.
 
