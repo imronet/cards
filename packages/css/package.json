@@ -1,0 +1,19 @@
+{
+  "name": "@cards/css",
+  "version": "0.1.0-alpha.1",
+  "description": "CSS-first design tokens, layers, and layout primitives for C.A.R.D.S.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./dist/cards.css",
+    "./src": "./src/index.css"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "node -e \"process.exit(0)\"",
+    "test": "node -e \"process.exit(0)\""
+  }
+}

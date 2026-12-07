@@ -1,0 +1,82 @@
+.docs-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background-color: var(--cards-bg-canvas);
+  color: var(--cards-text-primary);
+}
+
+.docs-card {
+  width: min(100%, 40rem);
+  padding: 2rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.docs-eyebrow {
+  margin: 0;
+  font-family: var(--cards-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cards-accent-signal);
+}
+
+.docs-title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.docs-subtitle {
+  margin: 0;
+  color: var(--cards-text-primary);
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+.docs-status-grid {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cards-border-subtle);
+  font-family: var(--cards-font-mono);
+  font-size: 0.875rem;
+}
+
+.docs-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.docs-status-key {
+  opacity: 0.72;
+}
+
+.docs-status-value {
+  color: var(--cards-text-primary);
+}
+
+.docs-status-value--accent {
+  color: var(--cards-accent-signal);
+}
+
+.cards-status-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cards-border-subtle);
+  background-color: var(--cards-bg-canvas);
+  font-family: var(--cards-font-mono);
+  font-size: 0.875rem;
+}
+
+.cards-status-version {
+  color: var(--cards-accent-signal);
+}

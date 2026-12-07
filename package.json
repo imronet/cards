@@ -1,0 +1,20 @@
+{
+  "name": "cards-monorepo",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.7.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "hygiene": "node scripts/check-version.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test && node --test scripts/check-version.test.mjs",
+    "build": "pnpm -r build",
+    "check": "pnpm hygiene && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}
