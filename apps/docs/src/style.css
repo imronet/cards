@@ -68,32 +68,69 @@ body.docs-overlay-open {
   gap: var(--cards-space-1);
 }
 
-.docs-workspace > [data-docs-tile-id="hero"] {
+.docs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cards-density-gap);
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.docs-workspace > .cards-stack {
+  min-width: 0;
+  min-height: 0;
+}
+
+.docs-cockpit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cards-density-gap);
+  align-items: start;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .docs-workspace {
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  }
+
+  .docs-cockpit-row {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+[data-docs-tile-id="hero"] {
   view-transition-name: docs-tile-hero;
 }
 
-.docs-workspace > [data-docs-tile-id="list"] {
+[data-docs-tile-id="list"] {
   view-transition-name: docs-tile-list;
 }
 
-.docs-workspace > [data-docs-tile-id="telemetry"] {
+[data-docs-tile-id="telemetry"] {
   view-transition-name: docs-tile-telemetry;
 }
 
-.docs-workspace > [data-docs-tile-id="dossier"] {
+[data-docs-tile-id="dossier"] {
   view-transition-name: docs-tile-dossier;
 }
 
-.docs-workspace > [data-docs-tile-id="step"] {
+[data-docs-tile-id="step"] {
   view-transition-name: docs-tile-step;
 }
 
-.docs-workspace > [data-docs-tile-id="states"] {
+[data-docs-tile-id="states"] {
   view-transition-name: docs-tile-states;
 }
 
-.docs-workspace > [data-docs-tile-id="sandbox"] {
+[data-docs-tile-id="sandbox"] {
   view-transition-name: docs-tile-sandbox;
+}
+
+.cards-card[data-cards-collapsed="true"] .docs-sandbox-controls {
+  display: none;
 }
 
 ::view-transition-group(*) {

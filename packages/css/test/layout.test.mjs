@@ -92,6 +92,10 @@ test("dist/cards.css defines required layout, canvas mode, and dense tile primit
     ".cards-surface--elevated",
     ".cards-surface--inset",
     ".cards-surface--interactive",
+    ".cards-stack",
+    ".cards-stack__fill",
+    ".cards-stack__fit",
+    ".cards-viewport-workspace",
     ".cards-split",
     ".cards-subgrid",
     ".cards-bento",
@@ -168,6 +172,21 @@ test("dist/cards.css declares dense tile packing, container queries, inline-size
     layoutCss,
     /overflow-wrap\s*:\s*anywhere\s*;/,
     "@layer cards.layout must enforce overflow-wrap: anywhere",
+  );
+  assert.match(
+    layoutCss,
+    /@media\s*\(min-width\s*:\s*1024px\)\s+and\s+\(min-height\s*:\s*760px\)/,
+    "@layer cards.layout must guard Viewport lock with @media (min-width: 1024px) and (min-height: 760px)",
+  );
+  assert.match(
+    layoutCss,
+    /height\s*:\s*100dvh\s*;/,
+    "@layer cards.layout must lock desktop Viewport mode to height: 100dvh",
+  );
+  assert.match(
+    layoutCss,
+    /overflow\s*:\s*hidden\s*;/,
+    "@layer cards.layout must lock desktop Viewport mode to overflow: hidden",
   );
 });
 
