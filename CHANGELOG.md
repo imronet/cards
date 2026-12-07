@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - pnpm workspace monorepo foundation targeting Node.js 22+ and strict TypeScript.
-- `@cards/css` baseline with explicit `@layer` order and Mythic Signal 02 dark canvas tokens.
+- `@cards/css` Mythic Signal 02 design tokens (`--cards-*`), explicit `@layer` order, Dark/Light themes (`data-cards-theme`), semantic accent packs (`data-cards-accent`: `signal`, `transit`, `monochrome`), density/motion tokens, and bundled `dist/cards.css` + `dist/tokens.css`.
+- Automated token parity and WCAG 2.1 AA/AAA contrast tests in `packages/css/test/tokens.test.mjs`.
 - `@cards/core` zero-dependency ESM package exposing `CARDS_VERSION`.
 - `@cards/vanilla` zero-bloat DOM adapter stub consuming `@cards/core` and `@cards/css`.
 - `@cards/docs` Vite + TypeScript static app configured for `cards.ronet.site` with `CNAME` and `.nojekyll`.

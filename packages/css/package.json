@@ -9,11 +9,12 @@
   ],
   "exports": {
     ".": "./dist/cards.css",
+    "./tokens": "./dist/tokens.css",
     "./src": "./src/index.css"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "node -e \"process.exit(0)\"",
-    "test": "node -e \"process.exit(0)\""
+    "test": "pnpm build && node --test test/*.test.mjs"
   }
 }
