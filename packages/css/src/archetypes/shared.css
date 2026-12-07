@@ -1,0 +1,366 @@
+@layer cards.components {
+  /* ==========================================================================
+     Shared Card Anatomy
+     ========================================================================== */
+
+  .cards-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    min-width: 0;
+  }
+
+  .cards-card__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-1);
+    min-width: 0;
+    flex: 1 1 12rem;
+  }
+
+  .cards-card__kicker {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-medium);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--cards-accent-text);
+  }
+
+  .cards-card__title {
+    margin: 0;
+    font-size: var(--cards-text-lg);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-snug);
+    letter-spacing: var(--cards-tracking-tight);
+    color: var(--cards-text-primary);
+  }
+
+  .cards-card__subtitle {
+    margin: 0;
+    font-size: var(--cards-text-sm);
+    line-height: var(--cards-leading-normal);
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-card__badge,
+  .cards-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cards-space-2);
+    padding: var(--cards-space-1) var(--cards-space-2);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    color: var(--cards-text-secondary);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-medium);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .cards-card__badge[data-cards-status="accent"],
+  .cards-card__status[data-cards-status="accent"] {
+    color: var(--cards-accent-text);
+    background-color: var(--cards-accent-bg);
+    border-color: var(--cards-accent-border);
+  }
+
+  .cards-card__badge[data-cards-status="success"],
+  .cards-card__status[data-cards-status="success"] {
+    color: var(--cards-status-success);
+    background-color: var(--cards-status-success-bg);
+    border-color: var(--cards-status-success-border);
+  }
+
+  .cards-card__badge[data-cards-status="warning"],
+  .cards-card__status[data-cards-status="warning"] {
+    color: var(--cards-status-warning);
+    background-color: var(--cards-status-warning-bg);
+    border-color: var(--cards-status-warning-border);
+  }
+
+  .cards-card__badge[data-cards-status="danger"],
+  .cards-card__status[data-cards-status="danger"] {
+    color: var(--cards-status-danger);
+    background-color: var(--cards-status-danger-bg);
+    border-color: var(--cards-status-danger-border);
+  }
+
+  .cards-card__badge[data-cards-status="info"],
+  .cards-card__status[data-cards-status="info"] {
+    color: var(--cards-status-info);
+    background-color: var(--cards-status-info-bg);
+    border-color: var(--cards-status-info-border);
+  }
+
+  .cards-status-dot {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: var(--cards-radius-pill);
+    background-color: currentColor;
+    flex: 0 0 auto;
+  }
+
+  .cards-status-dot--pulse {
+    animation: cards-status-pulse 2.2s var(--cards-ease-standard) infinite;
+  }
+
+  @keyframes cards-status-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .cards-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-space-2);
+    min-width: 0;
+  }
+
+  .cards-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    padding-top: var(--cards-space-3);
+    border-top: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    color: var(--cards-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-divider {
+    width: 100%;
+    height: var(--cards-border-width-thin);
+    margin: 0;
+    border: 0;
+    background-color: var(--cards-border-subtle);
+  }
+
+  /* ==========================================================================
+     Sober Action Primitives
+     ========================================================================== */
+
+  .cards-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cards-space-2);
+    min-height: 2rem;
+    padding: var(--cards-space-1) var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    color: var(--cards-text-primary);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-medium);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--cards-duration-fast) var(--cards-ease-standard),
+      border-color var(--cards-duration-fast) var(--cards-ease-standard),
+      color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-button:hover {
+    border-color: var(--cards-border-strong);
+    background-color: var(--cards-bg-surface-elevated);
+  }
+
+  .cards-button:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .cards-button--primary,
+  .cards-button[aria-pressed="true"] {
+    background-color: var(--cards-accent-solid);
+    border-color: var(--cards-accent-solid);
+    color: var(--cards-accent-ink);
+  }
+
+  .cards-button--primary:hover,
+  .cards-button[aria-pressed="true"]:hover {
+    background-color: var(--cards-accent-solid);
+    border-color: var(--cards-border-strong);
+    color: var(--cards-accent-ink);
+  }
+
+  .cards-button--ghost {
+    background-color: transparent;
+    border-color: var(--cards-border-subtle);
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-button--ghost:hover {
+    color: var(--cards-text-primary);
+    border-color: var(--cards-border-default);
+    background-color: var(--cards-bg-surface-subtle);
+  }
+
+  .cards-button--danger {
+    color: var(--cards-status-danger);
+    border-color: var(--cards-status-danger-border);
+    background-color: var(--cards-status-danger-bg);
+  }
+
+  .cards-button--danger:hover {
+    border-color: var(--cards-status-danger);
+  }
+
+  .cards-button--sm {
+    min-height: 1.75rem;
+    padding: var(--cards-space-1) var(--cards-space-2);
+  }
+
+  /* ==========================================================================
+     Operational States: Focus, Disabled, Loading/Skeleton, Empty
+     ========================================================================== */
+
+  .cards-card:focus-visible,
+  .cards-surface:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  [aria-disabled="true"],
+  .is-disabled,
+  .cards-button:disabled,
+  .cards-input:disabled,
+  .cards-choice:disabled {
+    opacity: 0.48;
+    pointer-events: none;
+    cursor: not-allowed;
+    user-select: none;
+  }
+
+  .cards-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-3);
+    min-width: 0;
+  }
+
+  .cards-skeleton__line,
+  .cards-skeleton__block {
+    width: 100%;
+    border-radius: var(--cards-radius-sm);
+    border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    background-color: var(--cards-bg-inset);
+    animation: cards-skeleton-pulse 1.8s var(--cards-ease-standard) infinite;
+  }
+
+  .cards-skeleton__line {
+    height: 0.875rem;
+  }
+
+  .cards-skeleton__line--title {
+    width: 64%;
+    height: 1.375rem;
+  }
+
+  .cards-skeleton__line--short {
+    width: 42%;
+  }
+
+  .cards-skeleton__block {
+    min-height: 4.5rem;
+  }
+
+  @keyframes cards-skeleton-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+
+    50% {
+      opacity: 0.85;
+    }
+  }
+
+  .cards-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--cards-space-2);
+    flex: 1 1 auto;
+    min-height: 6.5rem;
+    padding: var(--cards-space-5);
+    border: var(--cards-border-width-thin) dashed var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    min-width: 0;
+  }
+
+  .cards-empty__code {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    letter-spacing: var(--cards-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--cards-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-empty__title {
+    margin: 0;
+    font-size: var(--cards-text-base);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-snug);
+    color: var(--cards-text-primary);
+  }
+
+  .cards-empty__message {
+    margin: 0;
+    font-size: var(--cards-text-sm);
+    line-height: var(--cards-leading-normal);
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cards-space-2);
+    margin-top: var(--cards-space-1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards-status-dot--pulse,
+    .cards-skeleton__line,
+    .cards-skeleton__block {
+      animation: none;
+    }
+
+    .cards-skeleton__line,
+    .cards-skeleton__block {
+      opacity: 0.65;
+    }
+  }
+}

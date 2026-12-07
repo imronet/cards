@@ -37,7 +37,7 @@ function extractLayerBlocks(css, layerName) {
   return blocks;
 }
 
-test("dist/cards.css inlines layers -> tokens -> base -> layout in exact order with no unresolved @import", () => {
+test("dist/cards.css inlines layers -> tokens -> base -> layout -> components in exact order with no unresolved @import", () => {
   const css = readFileSync(distCardsPath, "utf8");
 
   assert.equal(
@@ -51,6 +51,7 @@ test("dist/cards.css inlines layers -> tokens -> base -> layout in exact order w
     "@layer cards.tokens {",
     "@layer cards.base {",
     "@layer cards.layout {",
+    "@layer cards.components {",
   ];
 
   let prev = -1;
@@ -61,7 +62,7 @@ test("dist/cards.css inlines layers -> tokens -> base -> layout in exact order w
   }
 });
 
-test("dist/cards.css defines required layout primitives inside @layer cards.layout", () => {
+test("dist/cards.css defines required layout, canvas mode, and dense tile primitives inside @layer cards.layout", () => {
   const css = readFileSync(distCardsPath, "utf8");
   const layoutBlocks = extractLayerBlocks(css, "cards.layout");
 
@@ -73,6 +74,9 @@ test("dist/cards.css defines required layout primitives inside @layer cards.layo
 
   const layoutCss = layoutBlocks[0];
   const requiredSelectors = [
+    '[data-cards-canvas="fluid"]',
+    '[data-cards-canvas="viewport"]',
+    '[data-cards-canvas="contained"]',
     ".cards-container",
     ".cards-shell",
     ".cards-shell__sidebar",
@@ -82,6 +86,8 @@ test("dist/cards.css defines required layout primitives inside @layer cards.layo
     ".cards-shell__composer",
     ".cards-surface",
     ".cards-card",
+    ".cards-card__body",
+    ".cards-card__footer",
     ".cards-surface--subtle",
     ".cards-surface--elevated",
     ".cards-surface--inset",
@@ -89,9 +95,20 @@ test("dist/cards.css defines required layout primitives inside @layer cards.layo
     ".cards-split",
     ".cards-subgrid",
     ".cards-bento",
+    ".cards-bento--dense",
+    '[data-cards-packing="dense"]',
     ".cards-span-2",
     ".cards-span-3",
     ".cards-span-full",
+    ".cards-row-2",
+    ".cards-row-3",
+    '[data-cards-tile="1x1"]',
+    '[data-cards-tile="2x1"]',
+    '[data-cards-tile="wide"]',
+    '[data-cards-tile="1x2"]',
+    '[data-cards-tile="2x2"]',
+    '[data-cards-tile="full"]',
+    ".cards-prose",
     ".cards-truncate",
   ];
 
@@ -103,10 +120,20 @@ test("dist/cards.css defines required layout primitives inside @layer cards.layo
   }
 });
 
-test("dist/cards.css declares container queries, inline-size containment, and stable scrollbar gutters", () => {
+test("dist/cards.css declares dense tile packing, container queries, inline-size containment, and stable scrollbar gutters", () => {
   const css = readFileSync(distCardsPath, "utf8");
   const [layoutCss] = extractLayerBlocks(css, "cards.layout");
 
+  assert.match(
+    layoutCss,
+    /grid-auto-flow\s*:\s*dense\s*;/,
+    "@layer cards.layout must declare grid-auto-flow: dense",
+  );
+  assert.match(
+    layoutCss,
+    /max-inline-size\s*:\s*68ch\s*;/,
+    "@layer cards.layout must declare .cards-prose max-inline-size: 68ch",
+  );
   assert.match(
     layoutCss,
     /container-type\s*:\s*inline-size\s*;/,

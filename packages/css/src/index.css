@@ -2,3 +2,9 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./layout.css";
+@import "./archetypes/shared.css";
+@import "./archetypes/hero.css";
+@import "./archetypes/telemetry.css";
+@import "./archetypes/dossier.css";
+@import "./archetypes/list.css";
+@import "./archetypes/step.css";

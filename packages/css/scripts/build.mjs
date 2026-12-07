@@ -38,6 +38,7 @@ const layerOrderMarkers = [
   "@layer cards.tokens {",
   "@layer cards.base {",
   "@layer cards.layout {",
+  "@layer cards.components {",
 ];
 
 let prevIndex = -1;
