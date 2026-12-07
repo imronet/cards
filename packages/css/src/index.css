@@ -1,0 +1,42 @@
+@layer cards.tokens, cards.base, cards.layout, cards.components, cards.utilities;
+
+@layer cards.tokens {
+  :root {
+    --cards-bg-canvas: #000000;
+    --cards-bg-surface: #111111;
+    --cards-border-subtle: #262626;
+    --cards-text-primary: #EDE9DD;
+    --cards-accent-signal: #FF5A3A;
+    --cards-font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    --cards-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+@layer cards.base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--cards-bg-canvas);
+    color: var(--cards-text-primary);
+    font-family: var(--cards-font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--cards-bg-canvas);
+    color: var(--cards-text-primary);
+  }
+}
+
+@layer cards.layout {
+  .cards-surface {
+    background-color: var(--cards-bg-surface);
+    border: 1px solid var(--cards-border-subtle);
+  }
+}
