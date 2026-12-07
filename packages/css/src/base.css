@@ -40,11 +40,3 @@
     }
   }
 }
-
-@layer cards.layout {
-  .cards-surface {
-    background-color: var(--cards-bg-surface);
-    border: var(--cards-border-width-thin) solid var(--cards-border-default);
-    border-radius: var(--cards-radius-sm);
-  }
-}
