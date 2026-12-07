@@ -1,0 +1,376 @@
+@layer cards.layout {
+  /* ==========================================================================
+     1. Standalone Editorial Container
+     ========================================================================== */
+
+  .cards-container {
+    container-type: inline-size;
+    container-name: cards-container;
+    width: 100%;
+    max-width: var(--cards-container-max, 78rem);
+    margin-inline: auto;
+    padding-inline: clamp(var(--cards-space-4), 4vw, var(--cards-space-8));
+    min-width: 0;
+  }
+
+  /* ==========================================================================
+     2. Application Shell Architecture (Optional)
+     ========================================================================== */
+
+  .cards-shell {
+    --cards-shell-sidebar-width: 17rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+    width: 100%;
+    min-width: 0;
+    background-color: var(--cards-bg-canvas);
+    color: var(--cards-text-primary);
+  }
+
+  .cards-shell > * {
+    min-width: 0;
+  }
+
+  .cards-shell__sidebar {
+    container-type: inline-size;
+    container-name: cards-sidebar;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    padding: var(--cards-density-pad);
+    min-width: 0;
+    background-color: var(--cards-bg-surface-subtle);
+    border-bottom: var(--cards-border-width-thin) solid var(--cards-border-default);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .cards-shell__sidebar > * {
+    min-width: 0;
+  }
+
+  .cards-shell[data-cards-sidebar="collapsed"] > .cards-shell__sidebar,
+  .cards-shell--collapsed > .cards-shell__sidebar {
+    display: none;
+  }
+
+  .cards-shell__main {
+    container-type: inline-size;
+    container-name: cards-main;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100dvh;
+  }
+
+  .cards-shell__horizon {
+    flex: 0 0 auto;
+    position: sticky;
+    top: 0;
+    z-index: var(--cards-z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cards-density-gap);
+    padding: var(--cards-space-3) var(--cards-density-pad);
+    min-width: 0;
+    background-color: var(--cards-bg-surface-subtle);
+    border-bottom: var(--cards-border-width-thin) solid var(--cards-border-default);
+  }
+
+  .cards-shell__horizon > * {
+    min-width: 0;
+  }
+
+  .cards-shell__body {
+    container-type: inline-size;
+    container-name: cards-body;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    padding: var(--cards-density-pad);
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .cards-shell__body > * {
+    min-width: 0;
+  }
+
+  .cards-shell__composer {
+    flex: 0 0 auto;
+    position: sticky;
+    bottom: 0;
+    z-index: var(--cards-z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-density-gap);
+    padding: var(--cards-space-3) var(--cards-density-pad);
+    min-width: 0;
+    background-color: var(--cards-bg-surface);
+    border-top: var(--cards-border-width-thin) solid var(--cards-border-default);
+  }
+
+  .cards-shell__composer > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .cards-shell:has(> .cards-shell__sidebar):not([data-cards-sidebar="collapsed"]):not(.cards-shell--collapsed) {
+      grid-template-columns: var(--cards-shell-sidebar-width) minmax(0, 1fr);
+    }
+
+    .cards-shell__sidebar {
+      position: sticky;
+      top: 0;
+      max-height: 100dvh;
+      border-bottom: 0;
+      border-right: var(--cards-border-width-thin) solid var(--cards-border-default);
+    }
+  }
+
+  /* ==========================================================================
+     3. Container-First Card Surface & Adaptive Primitives
+     ========================================================================== */
+
+  .cards-surface,
+  .cards-card {
+    container-type: inline-size;
+    container-name: cards-surface;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    min-width: 0;
+    background-color: var(--cards-bg-surface);
+    color: var(--cards-text-primary);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-md);
+    padding: var(--cards-density-pad);
+    overflow-wrap: anywhere;
+  }
+
+  .cards-surface > *,
+  .cards-card > * {
+    min-width: 0;
+  }
+
+  .cards-surface--subtle,
+  .cards-card--subtle {
+    background-color: var(--cards-bg-surface-subtle);
+    border-color: var(--cards-border-subtle);
+  }
+
+  .cards-surface--elevated,
+  .cards-card--elevated {
+    background-color: var(--cards-bg-surface-elevated);
+    border-color: var(--cards-border-strong);
+  }
+
+  .cards-surface--inset,
+  .cards-card--inset {
+    background-color: var(--cards-bg-inset);
+    border-color: var(--cards-border-subtle);
+  }
+
+  .cards-surface--interactive,
+  .cards-card--interactive {
+    cursor: pointer;
+    transition:
+      border-color var(--cards-duration-fast) var(--cards-ease-standard),
+      background-color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-surface--interactive:hover,
+  .cards-card--interactive:hover,
+  .cards-surface--interactive:focus-within,
+  .cards-card--interactive:focus-within {
+    border-color: var(--cards-border-strong);
+    background-color: var(--cards-bg-surface-elevated);
+  }
+
+  /* Container-adaptive split: stacks < 26rem, 2-col >= 26rem, asymmetric >= 44rem */
+  .cards-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cards-density-gap);
+    align-items: start;
+    min-width: 0;
+  }
+
+  .cards-split > * {
+    min-width: 0;
+  }
+
+  /* Container-adaptive subgrid: stacks < 26rem, 2-col >= 26rem, 3-col >= 44rem */
+  .cards-subgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cards-density-gap);
+    min-width: 0;
+  }
+
+  .cards-subgrid > * {
+    min-width: 0;
+  }
+
+  @container cards-surface (min-width: 26rem) {
+    .cards-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(var(--cards-space-3), 3cqi, var(--cards-space-6));
+    }
+
+    .cards-subgrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(var(--cards-space-2), 2.5cqi, var(--cards-space-5));
+    }
+  }
+
+  @container cards-surface (min-width: 44rem) {
+    .cards-split {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: clamp(var(--cards-space-4), 3.5cqi, var(--cards-space-7));
+    }
+
+    .cards-split--even {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cards-split--aside {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    }
+
+    .cards-subgrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(var(--cards-space-3), 2.5cqi, var(--cards-space-5));
+    }
+  }
+
+  /* ==========================================================================
+     4. Bento Grid & Safe Span Clamping
+     ========================================================================== */
+
+  .cards-bento {
+    container-type: inline-size;
+    container-name: cards-bento;
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--cards-bento-min, 18rem)), 1fr)
+    );
+    gap: var(--cards-density-gap);
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .cards-bento > * {
+    min-width: 0;
+  }
+
+  .cards-bento[data-cards-cols="2"],
+  .cards-bento[data-cards-cols="3"],
+  .cards-bento[data-cards-cols="12"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 40rem) {
+    .cards-bento[data-cards-cols="2"],
+    .cards-bento[data-cards-cols="3"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cards-bento[data-cards-cols="12"] {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .cards-bento[data-cards-cols="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cards-bento[data-cards-cols="12"] {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 36rem) {
+    .cards-bento[data-cards-cols="2"],
+    .cards-bento[data-cards-cols="3"],
+    .cards-bento[data-cards-cols="12"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Safe default span clamping on narrow containers */
+  .cards-span-2,
+  .cards-span-3,
+  .cards-span-4,
+  .cards-span-6 {
+    grid-column: span 1;
+  }
+
+  .cards-span-full {
+    grid-column: 1 / -1;
+  }
+
+  @container cards-bento (min-width: 38rem) {
+    .cards-span-2,
+    .cards-span-3 {
+      grid-column: span 2;
+    }
+
+    .cards-bento[data-cards-cols="12"] > .cards-span-4,
+    .cards-bento[data-cards-cols="12"] > .cards-span-6 {
+      grid-column: span 3;
+    }
+  }
+
+  @container cards-bento (min-width: 58rem) {
+    .cards-span-3 {
+      grid-column: span 3;
+    }
+
+    .cards-bento[data-cards-cols="2"] > .cards-span-3 {
+      grid-column: 1 / -1;
+    }
+
+    .cards-bento[data-cards-cols="12"] > .cards-span-4 {
+      grid-column: span 4;
+    }
+
+    .cards-bento[data-cards-cols="12"] > .cards-span-6 {
+      grid-column: span 6;
+    }
+  }
+
+  /* ==========================================================================
+     5. Overflow Protection & Scrollable Primitives
+     ========================================================================== */
+
+  .cards-scroll {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .cards-truncate {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cards-wrap {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
