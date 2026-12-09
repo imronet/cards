@@ -41,6 +41,7 @@ export interface PlaygroundViewOptions {
   locale: CatalogLocale;
   prefs: CardsPreferences;
   overlayBackgroundRoot: HTMLElement;
+  initialJson?: string | undefined;
   onApplyRecommendedPrefs?: (partial: Partial<CardsPreferences>) => void;
   onStatusMessage?: (message: string) => void;
 }
@@ -781,7 +782,16 @@ export function mountPlaygroundView(
 
   // --- Initial Mount ---
   target.appendChild(root);
-  loadPreset(activePresetId);
+  if (typeof opts.initialJson === "string" && opts.initialJson.trim().length > 0) {
+    textarea.value = opts.initialJson;
+    textarea.scrollTop = 0;
+    gutter.scrollTop = 0;
+    syncLineNumbers();
+    syncCopy();
+    evaluateInput(opts.initialJson);
+  } else {
+    loadPreset(activePresetId);
+  }
 
   return {
     get element() {

@@ -7,6 +7,7 @@ export const DEFAULT_LOCALE: CatalogLocale = "en";
 export interface CatalogCopy {
   pageTitle: string;
   playgroundPageTitle: string;
+  manualPageTitle: string;
   skipToWorkspace: string;
   brandWordmark: string;
   brandInfoAria: string;
@@ -14,9 +15,11 @@ export interface CatalogCopy {
   navAria: string;
   navCatalog: string;
   navPlayground: string;
+  navManual: string;
   topbarAria: string;
   workspaceAria: string;
   playgroundWorkspaceAria: string;
+  manualWorkspaceAria: string;
   canvasLabel: string;
   canvasFluid: string;
   canvasViewport: string;
@@ -86,6 +89,7 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
   en: {
     pageTitle: "C.A.R.D.S. — Interactive UI Catalog",
     playgroundPageTitle: "C.A.R.D.S. — Live JSON Playground",
+    manualPageTitle: "C.A.R.D.S. — Open-Source Manual",
     skipToWorkspace: "Skip to main workspace",
     brandWordmark: "C.A.R.D.S.",
     brandInfoAria: "About catalog controls and persistence",
@@ -94,9 +98,11 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     navAria: "Primary documentation views",
     navCatalog: "Catalog",
     navPlayground: "Playground",
+    navManual: "Manual",
     topbarAria: "Catalog display controls",
     workspaceAria: "C.A.R.D.S. Interactive UI Catalog Workspace",
     playgroundWorkspaceAria: "C.A.R.D.S. Live JSON Playground Workspace",
+    manualWorkspaceAria: "C.A.R.D.S. Open-Source Manual",
     canvasLabel: "Canvas",
     canvasFluid: "Fluid",
     canvasViewport: "Viewport",
@@ -167,6 +173,7 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
   es: {
     pageTitle: "C.A.R.D.S. — Catálogo Interactivo de Interfaz",
     playgroundPageTitle: "C.A.R.D.S. — Playground JSON en Vivo",
+    manualPageTitle: "C.A.R.D.S. — Manual Open-Source",
     skipToWorkspace: "Saltar al espacio de trabajo principal",
     brandWordmark: "C.A.R.D.S.",
     brandInfoAria: "Información sobre controles y persistencia del catálogo",
@@ -175,9 +182,11 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     navAria: "Vistas principales de documentación",
     navCatalog: "Catálogo",
     navPlayground: "Playground",
+    navManual: "Manual",
     topbarAria: "Controles de visualización del catálogo",
     workspaceAria: "Espacio de trabajo del Catálogo Interactivo C.A.R.D.S.",
     playgroundWorkspaceAria: "Espacio de trabajo del Playground JSON en Vivo C.A.R.D.S.",
+    manualWorkspaceAria: "Manual Open-Source de C.A.R.D.S.",
     canvasLabel: "Lienzo",
     canvasFluid: "Fluido",
     canvasViewport: "Viewport",

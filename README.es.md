@@ -1,27 +1,110 @@
 # C.A.R.D.S.
 
-**Context-Aware Responsive Design System**
+**Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-Version: `1.0.0-rc.1` | Idioma: Espanol | [English (README.md)](./README.md)
+`v1.0.0-rc.1` | `9.93 KB gzip (@cards/vanilla/min)` | `Cero Dependencias de Runtime` | `ES` / [English (README.md)](./README.md)
 
-C.A.R.D.S. es un sistema de diseno CSS-first, guiado por JSON Schema y Vanilla-first, construido para interfaces de tarjetas adaptativas que responden al contexto del contenedor en lugar de depender solo de breakpoints de viewport.
+[Catálogo en Vivo](https://cards.ronet.site/#catalog) | [Playground JSON](https://cards.ronet.site/#playground) | [Manual Open-Source](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
-## Resumen de Arquitectura
+---
 
-- **CSS-First**: Cascada explicita con `@layer` (`cards.tokens`, `cards.base`, `cards.layout`, `cards.components`, `cards.utilities`), tokens `--cards-*` de Mythic Signal 02 con temas Dark/Light (`data-cards-theme`) y paquetes de acento WCAG AA (`data-cards-accent="signal|transit|monochrome"`), y Container Queries (`cqi`) como mecanismo principal de layout.
-- **Contratos JSON Schema**: Contratos estrictos y tipados para datos y disposicion de tarjetas, disenados para validacion determinista y portabilidad entre entornos.
-- **Vanilla-First**: Nucleo y primitivas DOM sin dependencias de frameworks ni sobrecarga de runtime.
+C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y **Vanilla-first** para interfaces de tarjetas adaptativas que responden al tamaño interno de su contenedor (`cqi`) en lugar de depender solo de breakpoints de viewport.
 
-## Estructura del Monorepo
+## Arquitectura
 
-| Workspace | Paquete | Proposito |
+```text
++-----------------------------------------------------------------------+
+|  JSON Spec (CardSpec / DeckSpec)  <-- Esquemas Draft 2020-12 (v1)     |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    v
++-----------------------------------------------------------------------+
+|  @cards/core    Contratos TS sin deps, validador, i18n, anti-XSS      |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    v
++-----------------------------------------------------------------------+
+|  @cards/vanilla Renderizador DOM seguro (9.93 KB gz) + 6 primitivas   |
+|                 (Overlay, Scroll-Spy, Auto-Collapse, Tooltip, Filtro) |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    v
++-----------------------------------------------------------------------+
+|  @cards/css     Cascada de 5 @layer, tokens Mythic Signal 02,         |
+|                 Dark/Light + Signal/Transit/Monochrome, @container    |
++-----------------------------------------------------------------------+
+```
+
+## Workspaces del Monorepo
+
+| Workspace | Paquete | Versión | Rol |
+| --- | --- | --- | --- |
+| `packages/css` | `@cards/css` | `1.0.0-rc.1` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries |
+| `packages/core` | `@cards/core` | `1.0.0-rc.1` | Contratos TypeScript sin dependencias, JSON Schema v1, validador y sanitizador URL |
+| `packages/vanilla` | `@cards/vanilla` | `1.0.0-rc.1` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (9.93 KB gz) |
+| `apps/docs` | `@cards/docs` | `1.0.0-rc.1` | Catálogo bilingüe, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
+
+## Los 8 Arquetipos de Tarjeta y 3 Micro-Primitivas
+
+| Arquetipo | Uso Principal | Adaptación por Contenedor (`@container cards-surface`) |
 | --- | --- | --- |
-| `packages/css` | `@cards/css` | Tokens de diseno, capas de cascada y primitivas CSS responsivas |
-| `packages/core` | `@cards/core` | Contratos TypeScript, metadatos y validacion sin dependencias |
-| `packages/vanilla` | `@cards/vanilla` | Adaptador DOM Vanilla ligero sobre `@cards/core` y `@cards/css` |
-| `apps/docs` | `@cards/docs` | Aplicacion estatica de documentacion y playground en `cards.ronet.site` |
+| `hero` | Banner de identidad, emblema monograma/imagen, bajada | Apilado `< 26rem`, dividido asimétrico `>= 26rem` |
+| `telemetry` | KPIs, medidores de cuota `tabular-nums`, grillas de salud | Columnas KPI autoajustables + barras de cuota |
+| `dossier` | Especificaciones clave-valor, etiquetas, prosa editorial | 1 columna `< 26rem`, grilla de 2 columnas `>= 26rem` |
+| `list` | Índice filtrable, riel scroll-spy, filas densas interactivas | Filas táctiles de 44px con insignias finales |
+| `step` | Flujos guiados, selección de opciones, instrucciones | Franja horizontal de opciones en contenedores anchos |
+| `gallery` | Láminas multimedia con lightbox accesible integrado | 1 col `< 22rem`, 2 cols `>= 22rem`, 3 cols `>= 40rem` |
+| `map` | Coordenadas, waypoints, iframe o slot `map-canvas` | Marco adaptativo + chips interactivos de waypoints |
+| `calendar` | Matriz de 7 columnas con estados semánticos por día | Grilla sin desborde `min-width: 0` + leyenda |
 
-## Inicio Rapido Local
+Micro-primitivas compartidas disponibles en cualquier tarjeta: **Callout** (`.cards-callout`), **Meta Strip** (`.cards-meta-strip`) y **Note** (`.cards-note`).
+
+## Inicio Rápido en Dos Rutas
+
+### Ruta A — Solo CSS (Cero JavaScript)
+
+```html
+<html lang="es" data-cards-theme="dark" data-cards-accent="signal" data-cards-canvas="contained">
+  <head>
+    <link rel="stylesheet" href="node_modules/@cards/css/dist/cards.css" />
+  </head>
+  <body class="cards-page">
+    <article class="cards-card cards-surface">
+      <header class="cards-card__header">
+        <span class="cards-card__kicker">ESTADO // NODO-01</span>
+        <h2 class="cards-card__title">Telemetría del Clúster</h2>
+      </header>
+      <div class="cards-card__body">
+        <p class="cards-prose">Superficie de tarjeta sin JS con tokens Mythic Signal 02.</p>
+      </div>
+    </article>
+  </body>
+</html>
+```
+
+### Ruta B — Especificación JSON + `@cards/vanilla`
+
+```ts
+import "@cards/css";
+import { mountCard } from "@cards/vanilla";
+import type { CardSpec } from "@cards/core";
+
+const spec: CardSpec = {
+  schemaVersion: "1.0",
+  id: "hero-01",
+  archetype: "hero",
+  title: { en: "C.A.R.D.S.", es: "C.A.R.D.S." },
+  body: {
+    headline: { en: "Context-Aware UI", es: "Interfaz Consciente del Contexto" },
+    lead: { en: "Safe DOM construction with zero innerHTML.", es: "Construcción DOM segura sin innerHTML." },
+    emblem: { kind: "monogram", value: "CS" },
+  },
+};
+
+const handle = mountCard(document.getElementById("app")!, spec, { locale: "es" });
+```
+
+## Desarrollo Local y Verificación
 
 Requisitos: Node.js 22+ y pnpm 10+.
 
@@ -30,20 +113,13 @@ pnpm install
 pnpm check
 ```
 
-Ejecutar el servidor local de documentacion:
+Ejecutar el sitio local de documentación (Catálogo, Playground y Manual):
 
 ```bash
 pnpm --filter @cards/docs dev
 ```
 
-## Hoja de Ruta
-
-- **M0 — Fundacion**: Monorepo, pipeline de CI, sincronizacion SemVer, despliegue en Pages y documentacion OSS.
-- **M1 — Tokens y Capas**: Arquitectura de tokens Mythic Signal 02, escalas de superficie y primitivas tipograficas.
-- **M2 — Core Schema**: Especificacion JSON Schema de tarjetas, validadores de runtime y tipos TypeScript estrictos.
-- **M3 — Layouts por Contenedor**: Layouts con Container Queries (`cqi`), modos de densidad y slots responsivos.
-- **M4 — Runtime Vanilla**: Primitivas seguras de renderizado DOM, contratos de accesibilidad y soporte `prefers-reduced-motion`.
-- **M5 — Documentacion y Playground**: Documentacion interactiva, inspector de esquemas en vivo y lanzamiento publico.
+`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.0.0-rc.1`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
 
 ## Licencia
 
