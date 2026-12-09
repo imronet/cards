@@ -1,0 +1,115 @@
+body.ori-overlay-open {
+  overflow: hidden;
+}
+
+.ori-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cards-space-3) var(--cards-space-4);
+  padding: var(--cards-space-3) var(--cards-space-4);
+}
+
+.ori-topbar__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cards-space-2);
+  min-width: 0;
+}
+
+.ori-topbar__wordmark {
+  margin: 0;
+  font-family: var(--cards-font-mono);
+  font-size: var(--cards-text-sm);
+  font-weight: var(--cards-weight-bold);
+  letter-spacing: var(--cards-tracking-kicker);
+  color: var(--cards-text-primary);
+}
+
+.ori-topbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cards-space-3) var(--cards-space-4);
+  min-width: 0;
+}
+
+.ori-control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cards-space-2);
+  min-width: 0;
+}
+
+.ori-control-label {
+  font-family: var(--cards-font-mono);
+  font-size: var(--cards-text-xs);
+  letter-spacing: var(--cards-tracking-wide);
+  text-transform: uppercase;
+  color: var(--cards-text-muted);
+}
+
+.ori-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cards-space-1);
+}
+
+.ori-stop__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cards-space-2);
+}
+
+.ori-stop__title {
+  margin: 0;
+  font-size: var(--cards-text-sm);
+  font-weight: var(--cards-weight-semibold);
+  color: var(--cards-text-primary);
+}
+
+.ori-stop__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cards-space-1);
+}
+
+.ori-stop__note {
+  margin: 0;
+  font-size: var(--cards-text-sm);
+  line-height: var(--cards-leading-normal);
+  color: var(--cards-text-secondary);
+}
+
+.cards-list__row[data-active="true"] {
+  background-color: var(--cards-accent-bg);
+  border-inline-start: var(--cards-border-width-thick) solid var(--cards-accent-solid);
+}
+
+.cards-list__row[data-active="true"] .cards-list__lead {
+  border-color: var(--cards-accent-border);
+  color: var(--cards-accent-text);
+}
+
+@media (max-width: 639px) {
+  .ori-topbar {
+    padding: var(--cards-space-3);
+    gap: var(--cards-space-2);
+  }
+
+  .ori-topbar__controls {
+    width: 100%;
+    gap: var(--cards-space-2);
+  }
+
+  .ori-control-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
