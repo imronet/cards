@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CARD_ARCHETYPES, CARD_SCHEMA_DRAFT, CARD_SCHEMA_ID } from "../dist/index.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const pkgRoot = resolve(__dirname, "..");
+const schemaPath = resolve(pkgRoot, "schemas", "v1", "card.schema.json");
+const pkgJsonPath = resolve(pkgRoot, "package.json");
+
+test("card.schema.json parses as valid JSON, targets Draft 2020-12, and matches runtime constants", () => {
+  const raw = readFileSync(schemaPath, "utf8");
+  const schema = JSON.parse(raw);
+
+  assert.equal(schema.$schema, CARD_SCHEMA_DRAFT);
+  assert.equal(schema.$id, CARD_SCHEMA_ID);
+  assert.equal(schema.type, "object");
+  assert.deepEqual(schema.required, ["id", "type", "header"]);
+
+  const schemaArchetypes = schema.$defs?.CardArchetype?.enum;
+  assert.ok(Array.isArray(schemaArchetypes), "Expected $defs.CardArchetype.enum array");
+  assert.deepEqual(schemaArchetypes, [...CARD_ARCHETYPES]);
+  assert.equal(schemaArchetypes.length, 8);
+});
+
+test("card.schema.json defines closed oneOf definitions for all 8 archetypes and all nested objects", () => {
+  const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
+
+  assert.ok(Array.isArray(schema.oneOf), "Expected top-level oneOf array");
+  assert.equal(schema.oneOf.length, CARD_ARCHETYPES.length);
+
+  const constTypes = [];
+  for (const branch of schema.oneOf) {
+    assert.equal(typeof branch.$ref, "string");
+    const defName = branch.$ref.replace("#/$defs/", "");
+    const def = schema.$defs[defName];
+    assert.ok(def, `Missing $defs.${defName} referenced by oneOf`);
+    assert.equal(def.type, "object");
+    assert.equal(
+      def.additionalProperties,
+      false,
+      `$defs.${defName} must enforce additionalProperties: false`,
+    );
+    constTypes.push(def.properties.type.const);
+  }
+
+  assert.deepEqual(constTypes, [...CARD_ARCHETYPES]);
+
+  // Verify every object schema in $defs enforces additionalProperties: false
+  for (const [name, def] of Object.entries(schema.$defs)) {
+    if (def && typeof def === "object" && def.type === "object") {
+      assert.equal(
+        def.additionalProperties,
+        false,
+        `$defs.${name} must enforce additionalProperties: false`,
+      );
+    }
+  }
+});
+
+test("@cards/core package.json cleanly exports ./schemas/v1/card.schema.json", () => {
+  const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8"));
+
+  assert.equal(pkg.exports["./schemas/v1/card.schema.json"], "./schemas/v1/card.schema.json");
+  assert.equal(
+    pkg.publishConfig.exports["./schemas/v1/card.schema.json"],
+    "./schemas/v1/card.schema.json",
+  );
+  assert.ok(pkg.files.includes("schemas"), "package.json files must include schemas/");
+
+  // Verify zero runtime dependencies invariant (AGENTS.md Rule 2)
+  assert.equal(pkg.dependencies, undefined, "@cards/core must have zero runtime dependencies");
+});

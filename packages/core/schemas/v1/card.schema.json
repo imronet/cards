@@ -1,0 +1,757 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cards.ronet.site/schemas/v1/card.schema.json",
+  "title": "C.A.R.D.S. Card Schema v1",
+  "description": "Strict Draft 2020-12 JSON Schema for all 8 C.A.R.D.S. card archetypes.",
+  "type": "object",
+  "required": ["id", "type", "header"],
+  "properties": {
+    "type": {
+      "$ref": "#/$defs/CardArchetype"
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/HeroCard" },
+    { "$ref": "#/$defs/TelemetryCard" },
+    { "$ref": "#/$defs/DossierCard" },
+    { "$ref": "#/$defs/ListCard" },
+    { "$ref": "#/$defs/StepCard" },
+    { "$ref": "#/$defs/GalleryCard" },
+    { "$ref": "#/$defs/MapCard" },
+    { "$ref": "#/$defs/CalendarCard" }
+  ],
+  "$defs": {
+    "NonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "CardId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    },
+    "CardArchetype": {
+      "type": "string",
+      "enum": [
+        "hero",
+        "telemetry",
+        "dossier",
+        "list",
+        "step",
+        "gallery",
+        "map",
+        "calendar"
+      ]
+    },
+    "CardZone": {
+      "type": "string",
+      "enum": ["primary", "secondary"]
+    },
+    "CardTile": {
+      "type": "string",
+      "enum": ["1x1", "2x1", "1x2", "2x2", "wide", "full"]
+    },
+    "CardDensity": {
+      "type": "string",
+      "enum": ["comfortable", "compact"]
+    },
+    "CardTone": {
+      "type": "string",
+      "enum": ["neutral", "accent", "subtle", "elevated", "inset"]
+    },
+    "CardPriority": {
+      "type": "string",
+      "enum": ["high", "normal", "low"]
+    },
+    "CardState": {
+      "type": "string",
+      "enum": ["ready", "loading", "empty", "disabled"]
+    },
+    "SemanticVariant": {
+      "type": "string",
+      "enum": ["neutral", "accent", "info", "success", "warning", "danger"]
+    },
+    "CardCalloutVariant": {
+      "type": "string",
+      "enum": ["info", "warning", "success", "danger"]
+    },
+    "CardActionVariant": {
+      "type": "string",
+      "enum": ["default", "primary", "ghost", "danger"]
+    },
+    "StepFieldKind": {
+      "type": "string",
+      "enum": ["text", "time", "number"]
+    },
+    "GalleryLayout": {
+      "type": "string",
+      "enum": ["grid", "strip"]
+    },
+    "GalleryAspectRatio": {
+      "type": "string",
+      "enum": ["16:10", "1:1", "4:5"]
+    },
+    "CalendarWeekStart": {
+      "type": "string",
+      "enum": ["monday", "sunday"]
+    },
+    "CalendarLegendVariant": {
+      "type": "string",
+      "enum": ["active", "rest", "selected", "marker"]
+    },
+    "CalendarDayStatus": {
+      "type": "string",
+      "enum": ["default", "active", "rest", "selected", "today", "outside"]
+    },
+    "Latitude": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "Longitude": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "CardBadge": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/SemanticVariant" }
+      }
+    },
+    "CardStatus": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/SemanticVariant" },
+        "pulse": { "type": "boolean" }
+      }
+    },
+    "CardAction": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/CardActionVariant" },
+        "href": { "$ref": "#/$defs/NonEmptyString" },
+        "disabled": { "type": "boolean" }
+      }
+    },
+    "CardHeader": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "subtitle": { "$ref": "#/$defs/NonEmptyString" },
+        "badge": { "$ref": "#/$defs/CardBadge" },
+        "status": { "$ref": "#/$defs/CardStatus" }
+      }
+    },
+    "CardMetaItem": {
+      "type": "object",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "accent": { "type": "boolean" },
+        "href": { "$ref": "#/$defs/NonEmptyString" },
+        "actionId": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "CardCallout": {
+      "type": "object",
+      "required": ["variant", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/CardCalloutVariant" },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "text": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "CardNote": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/NonEmptyString" },
+        "text": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "CardEmptyState": {
+      "type": "object",
+      "required": ["message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "$ref": "#/$defs/NonEmptyString" },
+        "message": { "$ref": "#/$defs/NonEmptyString" },
+        "actionLabel": { "$ref": "#/$defs/NonEmptyString" },
+        "actionId": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "CardFooter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "left": { "$ref": "#/$defs/NonEmptyString" },
+        "right": { "$ref": "#/$defs/NonEmptyString" },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardAction" }
+        }
+      }
+    },
+    "HeroTextEmblem": {
+      "type": "object",
+      "required": ["kind", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "text" },
+        "value": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "HeroImageEmblem": {
+      "type": "object",
+      "required": ["kind", "src", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "image" },
+        "src": { "$ref": "#/$defs/NonEmptyString" },
+        "alt": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "HeroEmblem": {
+      "oneOf": [
+        { "$ref": "#/$defs/HeroTextEmblem" },
+        { "$ref": "#/$defs/HeroImageEmblem" }
+      ]
+    },
+    "TelemetryKpi": {
+      "type": "object",
+      "required": ["label", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "delta": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/SemanticVariant" }
+      }
+    },
+    "TelemetryMeter": {
+      "type": "object",
+      "required": ["label", "used", "total"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "used": { "type": "number", "minimum": 0 },
+        "total": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/SemanticVariant" }
+      }
+    },
+    "TelemetryNode": {
+      "type": "object",
+      "required": ["label", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "meta": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/SemanticVariant" }
+      }
+    },
+    "DossierField": {
+      "type": "object",
+      "required": ["key", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/NonEmptyString" },
+        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "mono": { "type": "boolean" }
+      }
+    },
+    "ListItem": {
+      "type": "object",
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "index": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "subtitle": { "$ref": "#/$defs/NonEmptyString" },
+        "badge": { "$ref": "#/$defs/CardBadge" },
+        "meta": { "$ref": "#/$defs/NonEmptyString" },
+        "actionId": { "$ref": "#/$defs/NonEmptyString" },
+        "active": { "type": "boolean" }
+      }
+    },
+    "StepSection": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "body": { "$ref": "#/$defs/NonEmptyString" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        }
+      }
+    },
+    "StepChoiceOption": {
+      "type": "object",
+      "required": ["value", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "description": { "$ref": "#/$defs/NonEmptyString" },
+        "selected": { "type": "boolean" }
+      }
+    },
+    "StepChoiceGroup": {
+      "type": "object",
+      "required": ["id", "label", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/StepChoiceOption" }
+        }
+      }
+    },
+    "StepField": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "placeholder": { "type": "string" },
+        "value": { "type": "string" },
+        "kind": { "$ref": "#/$defs/StepFieldKind" }
+      }
+    },
+    "GalleryItem": {
+      "type": "object",
+      "required": ["id", "src", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "src": { "$ref": "#/$defs/NonEmptyString" },
+        "alt": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/NonEmptyString" },
+        "caption": { "$ref": "#/$defs/NonEmptyString" },
+        "meta": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "MapWaypoint": {
+      "type": "object",
+      "required": ["id", "label", "lat", "lng"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "sector": { "$ref": "#/$defs/NonEmptyString" },
+        "lat": { "$ref": "#/$defs/Latitude" },
+        "lng": { "$ref": "#/$defs/Longitude" },
+        "externalUrl": { "$ref": "#/$defs/NonEmptyString" },
+        "embedUrl": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "CalendarLegendItem": {
+      "type": "object",
+      "required": ["label", "variant"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "variant": { "$ref": "#/$defs/CalendarLegendVariant" }
+      }
+    },
+    "CalendarDay": {
+      "type": "object",
+      "required": ["date", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "$ref": "#/$defs/IsoDate" },
+        "status": { "$ref": "#/$defs/CalendarDayStatus" },
+        "marker": { "type": "boolean" },
+        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "actionId": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "HeroCard": {
+      "type": "object",
+      "required": ["id", "type", "header"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "hero" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "emblem": { "$ref": "#/$defs/HeroEmblem" },
+        "badges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardBadge" }
+        },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardAction" }
+        }
+      }
+    },
+    "TelemetryCard": {
+      "type": "object",
+      "required": ["id", "type", "header"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "telemetry" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "kpis": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TelemetryKpi" }
+        },
+        "meters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TelemetryMeter" }
+        },
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TelemetryNode" }
+        }
+      }
+    },
+    "DossierCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "dossier" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/DossierField" }
+        },
+        "bio": { "$ref": "#/$defs/NonEmptyString" },
+        "chips": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/NonEmptyString" }
+        }
+      }
+    },
+    "ListCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "list" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ListItem" }
+        },
+        "scrollable": { "type": "boolean" },
+        "maxVisible": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "StepCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "stepNumber"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "step" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "stepNumber": { "$ref": "#/$defs/NonEmptyString" },
+        "tag": { "$ref": "#/$defs/CardBadge" },
+        "sections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StepSection" }
+        },
+        "choices": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StepChoiceGroup" }
+        },
+        "fields": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/StepField" }
+        }
+      }
+    },
+    "GalleryCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "gallery" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "layout": { "$ref": "#/$defs/GalleryLayout" },
+        "aspectRatio": { "$ref": "#/$defs/GalleryAspectRatio" },
+        "lightbox": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/GalleryItem" }
+        }
+      }
+    },
+    "MapCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "place", "lat", "lng"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "map" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "place": { "$ref": "#/$defs/NonEmptyString" },
+        "sector": { "$ref": "#/$defs/NonEmptyString" },
+        "lat": { "$ref": "#/$defs/Latitude" },
+        "lng": { "$ref": "#/$defs/Longitude" },
+        "externalUrl": { "$ref": "#/$defs/NonEmptyString" },
+        "embedUrl": { "$ref": "#/$defs/NonEmptyString" },
+        "adaptiveFilter": { "type": "boolean" },
+        "waypoints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/MapWaypoint" }
+        }
+      }
+    },
+    "CalendarCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "year", "month", "days"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "calendar" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "year": {
+          "type": "integer",
+          "minimum": 1970,
+          "maximum": 2100
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "weekStartsOn": { "$ref": "#/$defs/CalendarWeekStart" },
+        "legend": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CalendarLegendItem" }
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/CalendarDay" }
+        }
+      }
+    }
+  }
+}

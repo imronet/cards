@@ -34,6 +34,20 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .cards-hero__emblem:has(img),
+  .cards-hero__emblem--media {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .cards-hero__emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
   .cards-hero__content {
     display: flex;
     flex-direction: column;

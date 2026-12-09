@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0-beta.1] - 2026-12-09
+
+### Added
+
+- Card Schema v1 (`packages/core/schemas/v1/card.schema.json`) targeting JSON Schema Draft 2020-12 (`$id: https://cards.ronet.site/schemas/v1/card.schema.json`) covering all 8 C.A.R.D.S. archetypes (`hero`, `telemetry`, `dossier`, `list`, `step`, `gallery`, `map`, `calendar`) with strict `additionalProperties: false` typo protection and package subpath export (`@cards/core/schemas/v1/card.schema.json`).
+- Strict zero-dependency TypeScript contracts in `@cards/core` (`packages/core/src/types.ts`) defining `CardBaseSpec`, the discriminated `CardSpec` union for all 8 archetypes, reusable primitives (`CardBadge`, `CardStatus`, `CardAction`, `CardMetaItem`, `CardCallout`, `CardNote`, `CardEmptyState`, `CardFooter`), and exported schema constants (`CARD_ARCHETYPES`, `CARD_SCHEMA_ID`, `CARD_SCHEMA_DRAFT`).
+- Deterministic zero-dependency runtime validator in `@cards/core` (`packages/core/src/validator.ts`) exporting `validateCardSpec()` and `assertCardSpec()` with structured `{ path, field, code, message }` diagnostics, unknown-property detection, coordinate bounds checks, meter math invariants, and strict leap-year-aware `YYYY-MM-DD` calendar validation.
+- Comprehensive ISTQB Equivalence Partitioning and Boundary Value Analysis (EP/BVA) unit test suite in `packages/core/test/` covering all 8 archetypes, boundary inputs, typo detection, polymorphic Hero emblems, and JSON Schema structural parity.
+- Native image emblem support in `@cards/css` (`packages/css/src/archetypes/hero.css`) via `.cards-hero__emblem:has(img)`, `.cards-hero__emblem--media`, and `.cards-hero__emblem img` (`object-fit: cover`, `overflow: hidden`, `padding: 0`) for clean portrait/logo emblem rendering.
+
 ## [0.2.1-alpha.1] - 2026-12-09
 
 ### Added
