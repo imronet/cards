@@ -74,17 +74,33 @@ body.ori-overlay-open {
   color: var(--cards-text-primary);
 }
 
-.ori-stop__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cards-space-1);
-}
-
 .ori-stop__note {
   margin: 0;
   font-size: var(--cards-text-sm);
   line-height: var(--cards-leading-normal);
   color: var(--cards-text-secondary);
+}
+
+.ori-lightbox-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cards-space-2);
+}
+
+.ori-lightbox-counter {
+  font-family: var(--cards-font-mono);
+  font-size: var(--cards-text-xs);
+  letter-spacing: var(--cards-tracking-wide);
+  color: var(--cards-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cards-calendar__day:disabled {
+  cursor: default;
+  color: var(--cards-text-muted);
+  opacity: 0.45;
 }
 
 .cards-list__row[data-active="true"] {
