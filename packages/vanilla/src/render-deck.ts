@@ -1,6 +1,6 @@
 import { assertDeckSpec } from "@cards/core";
 import type { CardSpec, DeckSpec } from "@cards/core";
-import { el, removeNode, replaceNode, resolveDocument } from "./dom.js";
+import { append, el, removeNode, replaceNode, resolveDocument } from "./dom.js";
 import { mountCard } from "./render-card.js";
 import type {
   MountCardOptions,
@@ -9,38 +9,12 @@ import type {
   MountedDeckHandle,
 } from "./types.js";
 
-function buildChildOptions(
-  deckSpec: DeckSpec,
-  opts: MountDeckOptions,
-  doc: Document,
-): MountCardOptions {
-  const childOpts: MountCardOptions = {
-    validate: false,
-    document: doc,
-  };
-  const locale = opts.locale ?? deckSpec.locale;
-  if (locale !== undefined) {
-    childOpts.locale = locale;
-  }
-  const fallbackLocale = opts.fallbackLocale ?? deckSpec.fallbackLocale;
-  if (fallbackLocale !== undefined) {
-    childOpts.fallbackLocale = fallbackLocale;
-  }
-  if (opts.slots !== undefined) {
-    childOpts.slots = opts.slots;
-  }
-  if (opts.onAction !== undefined) {
-    childOpts.onAction = opts.onAction;
-  }
-  return childOpts;
-}
-
 function renderDeckElement(
   doc: Document,
   deckSpec: DeckSpec,
   opts: MountDeckOptions,
 ): { root: HTMLElement; children: MountedCardHandle[] } {
-  const root = el(doc, "div", "cards-deck", undefined, {
+  const root = el(doc, "div", "cards-deck", {
     "data-cards-deck-id": deckSpec.id,
     "data-cards-canvas": deckSpec.canvas,
     "data-cards-theme": deckSpec.theme,
@@ -48,7 +22,15 @@ function renderDeckElement(
     "data-cards-density": deckSpec.density,
   });
 
-  const childOpts = buildChildOptions(deckSpec, opts, doc);
+  const childOpts: MountCardOptions = { ...opts, validate: false, document: doc };
+  const locale = opts.locale ?? deckSpec.locale;
+  if (locale !== undefined) {
+    childOpts.locale = locale;
+  }
+  const fallback = opts.fallbackLocale ?? deckSpec.fallbackLocale;
+  if (fallback !== undefined) {
+    childOpts.fallbackLocale = fallback;
+  }
   const children: MountedCardHandle[] = [];
 
   const mountInto = (
@@ -76,24 +58,20 @@ function renderDeckElement(
     mountInto(primary, deckSpec.zones.primary, false);
     mountInto(secondary, deckSpec.zones.secondary, true);
 
-    ws.appendChild(primary);
-    ws.appendChild(secondary);
-    root.appendChild(ws);
+    append(ws, primary, secondary);
+    append(root, ws);
   } else if (deckSpec.layout === "bento") {
     const dense = deckSpec.packing !== "standard";
-    const bento = el(doc, "div", dense ? "cards-bento cards-bento--dense" : "cards-bento");
-    if (dense) {
-      bento.setAttribute("data-cards-packing", "dense");
-    }
-    if (deckSpec.columns !== undefined) {
-      bento.setAttribute("data-cards-cols", String(deckSpec.columns));
-    }
+    const bento = el(doc, "div", dense ? "cards-bento cards-bento--dense" : "cards-bento", {
+      "data-cards-packing": dense ? "dense" : undefined,
+      "data-cards-cols": deckSpec.columns !== undefined ? String(deckSpec.columns) : undefined,
+    });
     mountInto(bento, deckSpec.cards, false);
-    root.appendChild(bento);
+    append(root, bento);
   } else {
     const stack = el(doc, "div", "cards-stack");
     mountInto(stack, deckSpec.cards, false);
-    root.appendChild(stack);
+    append(root, stack);
   }
 
   return { root, children };
@@ -105,43 +83,46 @@ export function mountDeck(
   opts: MountDeckOptions = {},
 ): MountedDeckHandle {
   let currentOpts: MountDeckOptions = { ...opts };
-  if (currentOpts.validate !== false) {
-    assertDeckSpec(deckSpec);
-  }
-
-  const doc = resolveDocument(target, currentOpts.document);
-  let state = renderDeckElement(doc, deckSpec, currentOpts);
-  target.appendChild(state.root);
+  let state: { root: HTMLElement; children: MountedCardHandle[] } | null = null;
 
   const destroyChildren = () => {
-    for (const child of state.children) {
-      child.destroy();
+    state?.children.forEach((c) => c.destroy());
+    if (state) {
+      state.children.length = 0;
     }
-    state.children.length = 0;
   };
+
+  const mount = (nextSpec: DeckSpec, nextOpts: MountDeckOptions) => {
+    if (nextOpts.validate !== false) {
+      assertDeckSpec(nextSpec);
+    }
+    const doc = resolveDocument(target, nextOpts.document);
+    const prev = state?.root ?? null;
+    destroyChildren();
+    const nextState = renderDeckElement(doc, nextSpec, nextOpts);
+    if (prev) {
+      replaceNode(target, prev, nextState.root);
+    } else {
+      append(target, nextState.root);
+    }
+    currentOpts = nextOpts;
+    state = nextState;
+  };
+
+  mount(deckSpec, currentOpts);
 
   return {
     get element() {
-      return state.root;
+      return (state as { root: HTMLElement }).root;
     },
-    update(nextSpec: DeckSpec, nextOpts?: Partial<MountDeckOptions>) {
-      const merged: MountDeckOptions = nextOpts
-        ? { ...currentOpts, ...nextOpts }
-        : currentOpts;
-      if (merged.validate !== false) {
-        assertDeckSpec(nextSpec);
-      }
-      const nextDoc = resolveDocument(target, merged.document);
-      const prevRoot = state.root;
-      destroyChildren();
-      const nextState = renderDeckElement(nextDoc, nextSpec, merged);
-      replaceNode(target, prevRoot, nextState.root);
-      currentOpts = merged;
-      state = nextState;
+    update(nextSpec, nextOpts) {
+      mount(nextSpec, nextOpts ? { ...currentOpts, ...nextOpts } : currentOpts);
     },
     destroy() {
       destroyChildren();
-      removeNode(state.root);
+      if (state) {
+        removeNode(state.root);
+      }
     },
   };
 }
