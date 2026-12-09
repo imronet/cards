@@ -1,7 +1,8 @@
 import "@cards/css";
 import "./style.css";
 import { CARDS_VERSION } from "@cards/core";
-import { mountCardStatus } from "@cards/vanilla";
+import type { CardSpec } from "@cards/core";
+import { mountCard } from "@cards/vanilla";
 
 type CanvasMode = "fluid" | "viewport" | "contained";
 type ThemeName = "dark" | "light";
@@ -604,11 +605,10 @@ function buildHeroTile(onResetDefaults: () => void): HTMLElement {
   resetBtn.textContent = "Reset Canvas Defaults";
   resetBtn.addEventListener("click", onResetDefaults);
 
-  const vanillaMount = document.createElement("div");
-  mountCardStatus(vanillaMount, { label: "@cards/vanilla" });
+  const runtimeBadge = createStatusPill(`@cards/vanilla ${CARDS_VERSION}`, "accent");
 
   actions.appendChild(resetBtn);
-  actions.appendChild(vanillaMount);
+  actions.appendChild(runtimeBadge);
 
   const footer = createFooter("MYTHIC SIGNAL 02 // FLUID + VIEWPORT + CONTAINED", actions);
 
@@ -2910,6 +2910,154 @@ function buildCalendarTile(onExpand: ExpandHandler): CollapsibleTileHandle {
   };
 }
 
+function buildVanillaRuntimeProofTile(onExpand: ExpandHandler): CollapsibleTileHandle {
+  const host = document.createElement("div");
+  host.className = "cards-stack__fit";
+
+  let userToggled = false;
+  let activeLocale: "en" | "es" = "en";
+
+  const spec: CardSpec = {
+    id: "vanilla-runtime-proof",
+    type: "dossier",
+    tone: "subtle",
+    collapsible: true,
+    expandable: true,
+    collapsedSummary: {
+      en: "JSON -> DOM // @cards/vanilla",
+      es: "JSON -> DOM // @cards/vanilla",
+    },
+    slots: {
+      "header-actions": "locale-toggle",
+    },
+    header: {
+      kicker: {
+        en: "MILESTONE 3 // JSON-DRIVEN RUNTIME PROOF",
+        es: "HITO 3 // PRUEBA DE RUNTIME JSON",
+      },
+      title: {
+        en: "@cards/vanilla Live JSON Renderer",
+        es: "Renderizador JSON en Vivo @cards/vanilla",
+      },
+      subtitle: {
+        en: "Mounted directly from a validated CardSpec JSON contract with named slots, safe DOM APIs, and live EN/ES switching.",
+        es: "Montado directamente desde un contrato CardSpec JSON validado con slots nombrados, APIs DOM seguras y cambio EN/ES.",
+      },
+      status: {
+        label: { en: "LIVE DOM", es: "DOM ACTIVO" },
+        variant: "success",
+        pulse: true,
+      },
+      badge: { label: `v${CARDS_VERSION}`, variant: "accent" },
+    },
+    metaStrip: [
+      { label: { en: "RENDERER", es: "MOTOR" }, value: "mountCard()", accent: true },
+      { label: { en: "ARCHETYPES", es: "ARQUETIPOS" }, value: "8 / 8" },
+      { label: { en: "XSS SINKS", es: "INYECCION" }, value: "0" },
+    ],
+    fields: [
+      { key: { en: "PACKAGE", es: "PAQUETE" }, value: "@cards/vanilla" },
+      { key: { en: "RELEASE", es: "VERSION" }, value: CARDS_VERSION },
+      { key: { en: "BUDGET", es: "LIMITE" }, value: "< 10 KB GZIP" },
+      { key: { en: "DEPS", es: "DEPS" }, value: "@cards/core ONLY" },
+      { key: { en: "SLOTS", es: "SLOTS" }, value: "NODE + CLEANUP" },
+      { key: { en: "I18N", es: "IDIOMA" }, value: { en: "EN / ES ACTIVE", es: "ES / EN ACTIVO" } },
+    ],
+    chips: ["mountCard()", "mountDeck()", "assertCardSpec()", "sanitizeUrl()", "zero-innerHTML"],
+    note: {
+      kicker: { en: "LIVE PROOF", es: "PRUEBA EN VIVO" },
+      text: {
+        en: "Toggle EN/ES in the named header-actions slot or collapse this card to verify zero-leak update() and 0fr/1fr motion.",
+        es: "Cambia EN/ES en el slot header-actions o colapsa esta tarjeta para verificar update() sin fugas y movimiento 0fr/1fr.",
+      },
+    },
+    footer: {
+      left: {
+        en: "SCHEMA V1 -> ZERO-BLOAT DOM",
+        es: "ESQUEMA V1 -> DOM LIGERO",
+      },
+      right: "US-009 VERIFIED",
+    },
+  };
+
+  const makeLocaleSlot = () => (container: HTMLElement) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-button cards-button--sm";
+    btn.textContent = activeLocale === "en" ? "ES" : "EN";
+    btn.setAttribute("aria-label", "Toggle runtime card language");
+    const onClick = () => {
+      activeLocale = activeLocale === "en" ? "es" : "en";
+      cardHandle.update(spec, { locale: activeLocale, slots: { "locale-toggle": makeLocaleSlot() } });
+    };
+    btn.addEventListener("click", onClick);
+    container.appendChild(btn);
+    return () => {
+      btn.removeEventListener("click", onClick);
+    };
+  };
+
+  const cardHandle = mountCard(host, spec, {
+    locale: activeLocale,
+    fallbackLocale: "en",
+    slots: { "locale-toggle": makeLocaleSlot() },
+    onAction: (event) => {
+      if (event.type === "collapse-toggle") {
+        userToggled = true;
+      } else if (event.type === "expand-request") {
+        onExpand(
+          {
+            kicker: "MILESTONE 3 // @cards/vanilla // EXPANDED",
+            title: "@cards/vanilla Live JSON Renderer",
+            badge: createBadge(`v${CARDS_VERSION}`, "accent"),
+            footerLeft: "MOUNTED VIA mountCard() // STRICT CARD SCHEMA V1",
+            buildContent: () => {
+              const modalHost = document.createElement("div");
+              mountCard(modalHost, { ...spec, collapsible: false, expandable: false }, { locale: activeLocale });
+              return modalHost;
+            },
+          },
+          event.trigger as HTMLButtonElement,
+        );
+      }
+    },
+  });
+
+  const setCollapsed = (collapsed: boolean) => {
+    const cardEl = cardHandle.element;
+    const collapsibleEl = cardEl.querySelector(".cards-card__collapsible") as HTMLElement | null;
+    const collapseBtn = cardEl.querySelector(".cards-card__collapse") as HTMLButtonElement | null;
+    if (collapsed) {
+      cardEl.setAttribute("data-cards-collapsed", "true");
+    } else {
+      cardEl.removeAttribute("data-cards-collapsed");
+    }
+    if (collapsibleEl) {
+      collapsibleEl.inert = collapsed;
+    }
+    if (collapseBtn) {
+      collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+    }
+  };
+
+  const getCollapseButton = (): HTMLButtonElement =>
+    (cardHandle.element.querySelector(".cards-card__collapse") as HTMLButtonElement | null) ??
+    document.createElement("button");
+
+  return {
+    element: host,
+    collapse: {
+      button: getCollapseButton(),
+      setCollapsed,
+      isCollapsed: () => cardHandle.element.getAttribute("data-cards-collapsed") === "true",
+    },
+    wasUserToggled: () => userToggled,
+    resetUserToggle: () => {
+      userToggled = false;
+    },
+  };
+}
+
 function buildDiagnosticsTile(onExpand: ExpandHandler): CollapsibleTileHandle {
   const card = document.createElement("article");
   card.className = "cards-card cards-dossier cards-stack__fit";
@@ -3010,6 +3158,7 @@ if (root && overlayRoot) {
   let mapHandle: CollapsibleTileHandle | null = null;
   let calendarHandle: CollapsibleTileHandle | null = null;
   let sandboxHandle: CollapsibleTileHandle | null = null;
+  let vanillaProofHandle: CollapsibleTileHandle | null = null;
   let diagnosticsHandle: CollapsibleTileHandle | null = null;
 
   const syncPrimaryTilesForCanvas = (mode: CanvasMode) => {
@@ -3022,6 +3171,7 @@ if (root && overlayRoot) {
       mapHandle,
       calendarHandle,
       sandboxHandle,
+      vanillaProofHandle,
       diagnosticsHandle,
     ];
     for (const handle of secondaryPrimaryHandles) {
@@ -3091,6 +3241,7 @@ if (root && overlayRoot) {
       mapHandle,
       calendarHandle,
       sandboxHandle,
+      vanillaProofHandle,
       diagnosticsHandle,
     ]) {
       handle?.resetUserToggle();
@@ -3118,6 +3269,7 @@ if (root && overlayRoot) {
   mapHandle = buildMapTile(overlay.open);
   calendarHandle = buildCalendarTile(overlay.open);
   sandboxHandle = buildContainerSandboxTile(overlay.open);
+  vanillaProofHandle = buildVanillaRuntimeProofTile(overlay.open);
   diagnosticsHandle = buildDiagnosticsTile(overlay.open);
 
   const extendedRow = document.createElement("div");
@@ -3132,6 +3284,7 @@ if (root && overlayRoot) {
   primaryZone.appendChild(galleryHandle.element);
   primaryZone.appendChild(extendedRow);
   primaryZone.appendChild(sandboxHandle.element);
+  primaryZone.appendChild(vanillaProofHandle.element);
   primaryZone.appendChild(diagnosticsHandle.element);
 
   const secondaryZone = document.createElement("aside");

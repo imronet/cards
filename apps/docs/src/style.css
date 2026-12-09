@@ -145,24 +145,6 @@ body.docs-overlay-open {
   min-width: 0;
 }
 
-.cards-status-readout {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cards-space-2);
-  padding: var(--cards-space-1) var(--cards-space-2);
-  border: var(--cards-border-width-thin) solid var(--cards-border-default);
-  border-radius: var(--cards-radius-sm);
-  background-color: var(--cards-bg-inset);
-  font-family: var(--cards-font-mono);
-  font-size: var(--cards-text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.cards-status-version {
-  color: var(--cards-accent-text);
-}
-
 .docs-plate-svg {
   display: block;
   width: 100%;

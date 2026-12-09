@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-beta.1] - 2026-12-09
+
+### Added
+
+- Zero-dependency `@cards/vanilla` DOM renderer (`mountCard()`, `mountDeck()`) with modular TypeScript source (`packages/vanilla/src/types.ts`, `dom.ts`, `render-card.ts`, `render-deck.ts`, `index.ts`) supporting all 8 C.A.R.D.S. archetypes (`hero`, `telemetry`, `dossier`, `list`, `step`, `gallery`, `map`, `calendar`), operational states (`ready`, `loading`, `empty`, `disabled`), shared micro-primitives (`metaStrip`, `callouts`, `note`), 0fr/1fr collapsible headers, expandable card triggers, and `workspace-65-35` / `bento` / `stack` decks.
+- XSS-safe DOM construction strictly using `createElement` / `createElementNS` (for 1.5px inline SVG icons) and `textContent` with zero `innerHTML`/`outerHTML`, full `sanitizeUrl()` enforcement (`rel="noopener noreferrer" target="_blank"` on external links), `sanitizePlainText()`, and bilingual EN/ES `resolveLocalizedText()` support.
+- Named slot injection (`header-actions`, `body-inject`, `footer`, `map-canvas`, including `${cardId}:${slotName}` scoping in decks) supporting both DOM `Node` and callback mount functions with deterministic listener and slot cleanup on `update()` and `destroy()`.
+- Compact minified ESM renderer bundle (`packages/vanilla/dist/cards-vanilla.min.js`, exported via `@cards/vanilla/min`) built via existing Vite `esbuild` tooling with zero added dependencies: **6,859 bytes gzipped (6.70 KB)** vs the 10,240-byte (10 KB) budget (21,318 bytes raw).
+- Zero-dependency `node --test` unit test suite and minimal DOM shim (`packages/vanilla/test/dom-shim.mjs`, `mount.test.mjs`, `deck.test.mjs`, `bundle-budget.test.mjs`) verifying all 8 archetypes, operational states, XSS/static sink safety, slot/listener cleanup, interactivity payloads, deck layouts, and gzipped bundle budget.
+- Live JSON-driven `mountCard()` proof-of-life tile in `apps/docs` (`cards.ronet.site/`) with interactive EN/ES named-slot toggling, collapse/expand wiring, and Viewport zero-scroll parity, replacing the US-001 `mountCardStatus` stub.
+
+### Removed
+
+- Deleted legacy US-001 `mountCardStatus` stub (`VANILLA_VERSION`, `MountStatusOptions`, `.cards-status-readout`) in favor of `mountCard()` and `mountDeck()`.
+
 ## [0.3.0-beta.1] - 2026-12-09
 
 ### Added

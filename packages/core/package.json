@@ -1,6 +1,6 @@
 {
   "name": "@cards/core",
-  "version": "0.3.0-beta.1",
+  "version": "0.4.0-beta.1",
   "description": "Zero-dependency core contracts, version metadata, and schema utilities for C.A.R.D.S.",
   "type": "module",
   "license": "MIT",
