@@ -1,6 +1,6 @@
 {
   "name": "@cards/docs",
-  "version": "0.4.0-beta.1",
+  "version": "1.0.0-rc.1",
   "description": "Documentation and playground application for C.A.R.D.S.",
   "private": true,
   "type": "module",
@@ -18,6 +18,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node -e \"process.exit(0)\""
+    "test": "pnpm build && node --test test/*.test.mjs"
   }
 }

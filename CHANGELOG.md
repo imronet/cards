@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0-rc.1] - 2026-12-09
+
+### Added
+
+- Interactive bilingual UI Catalog (EN / ES) on `cards.ronet.site` (`apps/docs`) powered 100% by a schema-validated `DeckSpec` (`workspace-65-35`) mounted via `@cards/vanilla`'s `mountDeck()` and `mountCard()`, showcasing all 8 C.A.R.D.S. archetypes (`hero`, `telemetry`, `dossier`, `step`, `gallery`, `map`, `calendar`, `list`), shared micro-primitives (`.cards-callout`, `.cards-meta-strip`, `.cards-note`), and live operational state toggles (`ready`, `loading`, `empty`, `disabled`) via named slots.
+- Dedicated Container Query Width Resizer (`320px`, `480px`, `768px`, `100%`) with a live archetype switcher (`apps/docs/src/catalog/cqi-simulator.ts`) rendering real `mountCard()` instances inside `@container cards-surface` frames.
+- Live single-source-of-truth JSON Schema publishing in the `apps/docs` Vite pipeline copying `packages/core/schemas/v1/card.schema.json` and `packages/core/schemas/v1/deck.schema.json` directly to `/schemas/v1/*.schema.json` (served in dev and emitted to `apps/docs/dist/schemas/v1/`).
+- Automated catalog, EN/ES i18n key parity, build artifact, and static hygiene tests in `apps/docs/test/catalog.test.mjs`.
+
+### Changed
+
+- Bumped synced monorepo release candidate version from `0.4.0-beta.1` to `1.0.0-rc.1` for Milestone 4.
+- Replaced the legacy hand-coded HTML showcase in `apps/docs/src/main.ts` with a modular catalog architecture (`i18n/catalog-copy.ts`, `catalog/catalog-deck.ts`, `catalog/cqi-simulator.ts`) wired to `createOverlayController()`, `attachScrollSpy()`, `attachAutoCollapse()`, `attachListFilter()`, `attachTooltip()`, and `createCardsPreferences()`, with a clean view-shell stub ready for US-012 (Playground) and US-013 (Manual).
+
 ## [0.4.0-beta.1] - 2026-12-09
 
 ### Added
