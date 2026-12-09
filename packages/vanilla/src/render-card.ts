@@ -432,12 +432,12 @@ function renderCardElement(
         break;
 
       case "list": {
-        const ul = h("ul", "cards-list__items", {
+        const ul = h("div", "cards-list__items", {
           "data-cards-scroll": spec.scrollable !== false ? "internal" : undefined,
           "data-cards-max-visible": spec.maxVisible !== undefined ? String(spec.maxVisible) : undefined,
         });
         for (const item of spec.items) {
-          const li = h("li", "cards-list__row cards-list__row--interactive", {
+          const li = h("div", "cards-list__row cards-list__row--interactive", {
             "data-cards-item-id": item.id,
             role: "button",
             "aria-current": item.active ? "true" : undefined,
@@ -542,10 +542,11 @@ function renderCardElement(
           const src = safeUrl(item.src, "media");
           const titleSrc = item.title ?? item.caption;
           const metaSrc = item.meta ?? (item.title !== undefined ? item.caption : undefined);
+          const hasCaption = titleSrc !== undefined || metaSrc !== undefined;
           const trigger = append(
-            h("button", "cards-gallery__trigger", { "aria-label": item.title !== undefined ? t(item.title) : alt }),
+            h("button", "cards-gallery__trigger", !hasCaption && !src ? { "aria-label": alt } : undefined),
             src ? h("img", "cards-gallery__media", { src, alt, loading: "lazy" }) : null,
-            (titleSrc !== undefined || metaSrc !== undefined) &&
+            hasCaption &&
               append(
                 h("figcaption", "cards-gallery__caption"),
                 titleSrc !== undefined && h("span", "cards-gallery__title", t(titleSrc)),

@@ -28,3 +28,9 @@ jobs:
 
       - name: Run full check pipeline
         run: pnpm check
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E and axe-core accessibility suite
+        run: pnpm test:e2e

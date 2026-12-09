@@ -705,7 +705,19 @@ html[data-docs-view="manual"] .docs-page {
   align-items: center;
   gap: var(--cards-space-2);
   width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cards-text-primary);
+  font: inherit;
   text-align: left;
+  cursor: pointer;
+}
+
+.docs-manual__index-btn:focus-visible {
+  outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--cards-radius-xs);
 }
 
 .docs-manual__index-num {

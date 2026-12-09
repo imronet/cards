@@ -238,6 +238,8 @@ export function mountManualView(
 
         const pre = document.createElement("pre");
         pre.className = "docs-manual__pre";
+        pre.tabIndex = 0;
+        pre.setAttribute("aria-label", block.label[locale]);
         const codeEl = document.createElement("code");
         codeEl.textContent = block.code;
         pre.appendChild(codeEl);

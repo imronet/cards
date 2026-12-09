@@ -1,6 +1,6 @@
 {
   "name": "@cards/vanilla",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Zero-bloat Vanilla DOM adapter for C.A.R.D.S.",
   "type": "module",
   "license": "MIT",
