@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Container Query Radar Plate 02">
+  <rect width="640" height="400" fill="#080808"/>
+  <g stroke="#1f1f1f" stroke-width="1">
+    <path d="M64 0v400M128 0v400M192 0v400M256 0v400M320 0v400M384 0v400M448 0v400M512 0v400M576 0v400"/>
+    <path d="M0 64h640M0 128h640M0 192h640M0 256h640M0 320h640"/>
+  </g>
+  <rect x="28" y="28" width="584" height="344" fill="none" stroke="#262626" stroke-width="2"/>
+  <circle cx="320" cy="200" r="48" fill="none" stroke="#3e3e3e" stroke-width="2"/>
+  <circle cx="320" cy="200" r="96" fill="none" stroke="#6e2719" stroke-width="2"/>
+  <circle cx="320" cy="200" r="144" fill="none" stroke="#3e3e3e" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="152" y1="200" x2="488" y2="200" stroke="#262626" stroke-width="2"/>
+  <line x1="320" y1="44" x2="320" y2="356" stroke="#262626" stroke-width="2"/>
+  <line x1="320" y1="200" x2="424" y2="116" stroke="#ff5a3a" stroke-width="3"/>
+  <circle cx="424" cy="116" r="8" fill="#ff5a3a"/>
+  <circle cx="252" cy="256" r="7" fill="#4ade80"/>
+  <text x="48" y="54" fill="#8e8c84" font-family="monospace" font-size="16" letter-spacing="2">PL-02 // CQI SIGNAL RADAR // 16:10</text>
+</svg>

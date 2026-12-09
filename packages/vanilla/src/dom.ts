@@ -8,6 +8,12 @@ import type { SlotMount } from "./types.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const HTTP_URL_RE = /^https?:\/\//i;
+const ICON_PATHS = {
+  chevron: "M4 6l4 4 4-4",
+  plus: "M3 8h10M8 3v10",
+  close: "M3.5 3.5l9 9M12.5 3.5l-9 9",
+  external: "M6 3h7v7M13 3L3.5 12.5",
+} as const;
 
 export type AttrMap = Record<string, string | undefined>;
 
@@ -27,9 +33,7 @@ export function createCleanupScope(): CleanupScope {
   return {
     on(target: EventTarget, type: string, listener: EventListener) {
       target.addEventListener(type, listener);
-      cleanups.push(() => {
-        target.removeEventListener(type, listener);
-      });
+      cleanups.push(() => target.removeEventListener(type, listener));
     },
     add(cleanup: () => void) {
       cleanups.push(cleanup);
@@ -44,14 +48,26 @@ export function createCleanupScope(): CleanupScope {
 }
 
 export function resolveDocument(
-  target: HTMLElement,
+  target?: HTMLElement | null,
   explicitDoc?: Document,
 ): Document {
-  const doc = explicitDoc ?? target.ownerDocument ?? globalThis.document;
+  const doc = explicitDoc ?? target?.ownerDocument ?? globalThis.document;
   if (!doc) {
-    throw new Error("@cards/vanilla: Document instance is required.");
+    throw new Error("Document required");
   }
   return doc;
+}
+
+export function toggleAttr(
+  node: Element,
+  name: string,
+  value: string | false | null | undefined,
+): void {
+  if (value === false || value === null || value === undefined) {
+    node.removeAttribute(name);
+  } else {
+    node.setAttribute(name, value);
+  }
 }
 
 export function setAttrs(node: Element, attrs: AttrMap): void {
@@ -66,15 +82,20 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   doc: Document,
   tag: K,
   className?: string,
-  text?: string,
+  textOrAttrs?: string | AttrMap,
   attrs?: AttrMap,
 ): HTMLElementTagNameMap[K] {
   const node = doc.createElement(tag);
+  if (tag === "button") {
+    (node as HTMLButtonElement).type = "button";
+  }
   if (className) {
     node.className = className;
   }
-  if (text !== undefined) {
-    node.textContent = text;
+  if (typeof textOrAttrs === "string") {
+    node.textContent = textOrAttrs;
+  } else if (textOrAttrs) {
+    setAttrs(node, textOrAttrs);
   }
   if (attrs) {
     setAttrs(node, attrs);
@@ -82,81 +103,61 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function append(
-  parent: Node,
+export function append<T extends Node>(
+  parent: T,
   ...children: ReadonlyArray<Node | null | undefined | false>
-): void {
+): T {
   for (const child of children) {
     if (child) {
       parent.appendChild(child);
     }
   }
+  return parent;
 }
 
 export function svgIcon(
   doc: Document,
-  kind: "chevron" | "plus" | "external",
+  kind: keyof typeof ICON_PATHS,
 ): SVGSVGElement {
   const svg = doc.createElementNS(SVG_NS, "svg");
   setAttrs(svg, { viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false" });
-  const shape = (tag: "polyline" | "line", attrs: AttrMap) => {
-    const node = doc.createElementNS(SVG_NS, tag);
-    setAttrs(node, attrs);
-    svg.appendChild(node);
-  };
-  if (kind === "chevron") {
-    shape("polyline", { points: "4 6 8 10 12 6" });
-  } else if (kind === "plus") {
-    shape("line", { x1: "3", y1: "8", x2: "13", y2: "8" });
-    shape("line", { x1: "8", y1: "3", x2: "8", y2: "13" });
-  } else {
-    shape("polyline", { points: "6 3 13 3 13 10" });
-    shape("line", { x1: "13", y1: "3", x2: "3.5", y2: "12.5" });
-  }
+  const path = doc.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", ICON_PATHS[kind]);
+  svg.appendChild(path);
   return svg;
 }
 
-export function textOf(
+export { sanitizePlainText, sanitizeUrl } from "@cards/core";
+
+export const textOf = (
   value: LocalizedText,
   locale?: string,
   fallbackLocale?: string,
-): string {
-  return sanitizePlainText(resolveLocalizedText(value, locale, fallbackLocale));
-}
+): string => sanitizePlainText(resolveLocalizedText(value, locale, fallbackLocale));
 
-export function safeUrl(
+export const safeUrl = (
   raw: string | undefined,
   context: UrlSanitizationContext,
-): string | null {
-  return raw === undefined ? null : sanitizeUrl(raw, context);
-}
+): string | null => (raw === undefined ? null : sanitizeUrl(raw, context));
 
 export function setSafeLinkHref(anchor: HTMLAnchorElement, safeHref: string): void {
   anchor.setAttribute("href", safeHref);
-  if (HTTP_URL_RE.test(safeHref)) {
-    setAttrs(anchor, { target: "_blank", rel: "noopener noreferrer" });
-  } else {
-    anchor.removeAttribute("target");
-    anchor.removeAttribute("rel");
-  }
+  const ext = HTTP_URL_RE.test(safeHref);
+  toggleAttr(anchor, "target", ext ? "_blank" : false);
+  toggleAttr(anchor, "rel", ext ? "noopener noreferrer" : false);
 }
 
-export function resolveSlotMount(
+export const resolveSlotMount = (
   slots: Record<string, SlotMount> | undefined,
   cardId: string,
   slotKey: string,
   declaredId?: string,
-): SlotMount | undefined {
-  if (!slots) {
-    return undefined;
-  }
-  return (
-    (declaredId ? slots[`${cardId}:${declaredId}`] : undefined) ??
+): SlotMount | undefined =>
+  slots &&
+  ((declaredId ? slots[`${cardId}:${declaredId}`] : undefined) ??
     slots[`${cardId}:${slotKey}`] ??
     (declaredId ? slots[declaredId] : undefined) ??
-    slots[slotKey]
-  );
-}
+    slots[slotKey]);
 
 export function mountSlotInto(
   scope: CleanupScope,
@@ -173,8 +174,40 @@ export function mountSlotInto(
   }
 }
 
-export function removeNode(node: HTMLElement): void {
+export const removeNode = (node: HTMLElement): void => {
   node.parentNode?.removeChild(node);
+};
+
+export const attr = (node: Element, name: string): string | null =>
+  node.getAttribute(name);
+
+export const qs = (root: ParentNode, sel: string): HTMLElement | null =>
+  root.querySelector(sel) as HTMLElement | null;
+
+export const qsa = (root: ParentNode, sel: string): HTMLElement[] =>
+  Array.from(root.querySelectorAll(sel)) as HTMLElement[];
+
+export function findCard(root: HTMLElement, id: string): HTMLElement | null {
+  for (const node of [root, ...qsa(root, "[data-cards-card-id]"), ...qsa(root, "[id]")]) {
+    if (attr(node, "data-cards-card-id") === id || node.id === id) {
+      return node;
+    }
+  }
+  return null;
+}
+
+export function setCardCollapsed(
+  card: HTMLElement,
+  collapsed: boolean,
+  auto = false,
+): void {
+  toggleAttr(card, "data-cards-collapsed", collapsed && "true");
+  toggleAttr(card, "data-cards-auto-collapsed", collapsed && auto && "true");
+  const section = qs(card, ".cards-card__collapsible");
+  if (section) {
+    section.inert = collapsed;
+  }
+  qs(card, ".cards-card__collapse")?.setAttribute("aria-expanded", String(!collapsed));
 }
 
 export function replaceNode(

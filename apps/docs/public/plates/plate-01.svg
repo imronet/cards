@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Bento Grid Topology Plate 01">
+  <rect width="640" height="400" fill="#080808"/>
+  <g stroke="#1f1f1f" stroke-width="1">
+    <path d="M64 0v400M128 0v400M192 0v400M256 0v400M320 0v400M384 0v400M448 0v400M512 0v400M576 0v400"/>
+    <path d="M0 64h640M0 128h640M0 192h640M0 256h640M0 320h640"/>
+  </g>
+  <rect x="28" y="28" width="584" height="344" fill="none" stroke="#262626" stroke-width="2"/>
+  <rect x="56" y="68" width="304" height="124" rx="4" fill="#2a120d" stroke="#ff5a3a" stroke-width="2"/>
+  <rect x="380" y="68" width="204" height="124" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <rect x="56" y="212" width="168" height="124" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <rect x="244" y="212" width="168" height="124" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <rect x="432" y="212" width="152" height="124" rx="4" fill="#2a120d" stroke="#ff5a3a" stroke-width="2"/>
+  <polyline points="88,132 172,104 256,148 332,96" fill="none" stroke="#ff5a3a" stroke-width="3"/>
+  <text x="48" y="54" fill="#8e8c84" font-family="monospace" font-size="16" letter-spacing="2">PL-01 // BENTO TOPOLOGY // 16:10</text>
+</svg>

@@ -191,6 +191,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .cards-lightbox__counter {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    color: var(--cards-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
   @container cards-surface (min-width: 22rem) {
     .cards-gallery:not(.cards-gallery--strip) .cards-gallery__grid:not(.cards-gallery__grid--strip) {
       grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Five Layer Cascade Stack Plate 03">
+  <rect width="640" height="400" fill="#080808"/>
+  <g stroke="#1f1f1f" stroke-width="1">
+    <path d="M64 0v400M128 0v400M192 0v400M256 0v400M320 0v400M384 0v400M448 0v400M512 0v400M576 0v400"/>
+    <path d="M0 64h640M0 128h640M0 192h640M0 256h640M0 320h640"/>
+  </g>
+  <rect x="28" y="28" width="584" height="344" fill="none" stroke="#262626" stroke-width="2"/>
+  <rect x="68" y="76" width="504" height="40" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <rect x="84" y="128" width="472" height="40" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <rect x="100" y="180" width="440" height="40" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <rect x="116" y="232" width="408" height="40" rx="4" fill="#2a120d" stroke="#ff5a3a" stroke-width="2"/>
+  <rect x="132" y="284" width="376" height="40" rx="4" fill="#111111" stroke="#3e3e3e" stroke-width="2"/>
+  <g font-family="monospace" font-size="16" text-anchor="middle" letter-spacing="2">
+    <text x="320" y="102" fill="#a6a39a">01 // CARDS.TOKENS</text>
+    <text x="320" y="154" fill="#a6a39a">02 // CARDS.BASE</text>
+    <text x="320" y="206" fill="#a6a39a">03 // CARDS.LAYOUT</text>
+    <text x="320" y="258" fill="#ff5a3a">04 // CARDS.COMPONENTS</text>
+    <text x="320" y="310" fill="#a6a39a">05 // CARDS.UTILITIES</text>
+  </g>
+  <text x="48" y="54" fill="#8e8c84" font-family="monospace" font-size="16" letter-spacing="2">PL-03 // 5-LAYER CASCADE // 16:10</text>
+</svg>

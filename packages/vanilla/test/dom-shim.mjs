@@ -118,6 +118,56 @@ export class MockElement {
     this.placeholder = "";
     this.type = "";
     this.id = "";
+    this.clientHeight = 0;
+    this.offsetHeight = 0;
+    this._lastScrollIntoView = null;
+  }
+
+  focus() {
+    if (this.ownerDocument) {
+      this.ownerDocument.activeElement = this;
+    }
+  }
+
+  contains(node) {
+    let cur = node;
+    while (cur) {
+      if (cur === this) {
+        return true;
+      }
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  scrollIntoView(opts) {
+    this._lastScrollIntoView = opts ?? true;
+  }
+
+  getBoundingClientRect() {
+    const h = this.offsetHeight || this.clientHeight || 0;
+    return { top: 0, left: 0, right: 0, bottom: h, width: 0, height: h };
+  }
+
+  cloneNode(deep = false) {
+    const copy = new MockElement(this.tagName, this.ownerDocument, this.namespaceURI);
+    for (const [k, v] of this.attributes) {
+      copy.setAttribute(k, v);
+    }
+    copy.inert = this.inert;
+    copy.disabled = this.disabled;
+    copy.tabIndex = this.tabIndex;
+    copy.value = this.value;
+    copy.placeholder = this.placeholder;
+    copy.type = this.type;
+    if (this.children.length === 0) {
+      copy._textContent = this._textContent;
+    } else if (deep) {
+      for (const child of this.children) {
+        copy.appendChild(child.cloneNode(true));
+      }
+    }
+    return copy;
   }
 
   get className() {
@@ -313,14 +363,55 @@ export class MockElement {
 }
 
 export function createMockDocument() {
+  const listeners = new Map();
   const doc = {
+    activeElement: null,
     createElement(tagName) {
       return new MockElement(tagName, doc);
     },
     createElementNS(namespaceURI, tagName) {
       return new MockElement(tagName, doc, namespaceURI);
     },
+    addEventListener(type, listener) {
+      let set = listeners.get(type);
+      if (!set) {
+        set = new Set();
+        listeners.set(type, set);
+      }
+      set.add(listener);
+    },
+    removeEventListener(type, listener) {
+      const set = listeners.get(type);
+      if (set) {
+        set.delete(listener);
+        if (set.size === 0) {
+          listeners.delete(type);
+        }
+      }
+    },
+    dispatchEvent(event) {
+      const ev =
+        typeof event === "string"
+          ? { type: event, target: doc, preventDefault() {} }
+          : { preventDefault() {}, target: doc, ...event };
+      const set = listeners.get(ev.type);
+      if (set) {
+        for (const fn of [...set]) {
+          fn(ev);
+        }
+      }
+      return true;
+    },
+    listenerCount() {
+      let total = 0;
+      for (const set of listeners.values()) {
+        total += set.size;
+      }
+      return total;
+    },
   };
+  doc.documentElement = new MockElement("html", doc);
   doc.body = new MockElement("body", doc);
+  doc.documentElement.appendChild(doc.body);
   return doc;
 }

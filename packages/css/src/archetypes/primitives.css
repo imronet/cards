@@ -198,14 +198,74 @@
     flex: 0 0 auto;
   }
 
+  /* 4. Sober Tooltip (.cards-tooltip & .cards-tooltip-trigger) */
+  .cards-tooltip-trigger {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 0 var(--cards-space-1);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    color: var(--cards-text-secondary);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-none);
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition:
+      border-color var(--cards-duration-fast) var(--cards-ease-standard),
+      color var(--cards-duration-fast) var(--cards-ease-standard),
+      background-color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-tooltip-trigger:hover {
+    color: var(--cards-text-primary);
+    border-color: var(--cards-border-strong);
+    background-color: var(--cards-bg-surface-elevated);
+  }
+
+  .cards-tooltip-trigger:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .cards-tooltip {
+    position: fixed;
+    z-index: var(--cards-z-tooltip);
+    max-width: min(18rem, calc(100vw - 1rem));
+    padding: var(--cards-space-2) var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-strong);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-surface-elevated);
+    color: var(--cards-text-primary);
+    font-family: var(--cards-font-sans);
+    font-size: var(--cards-text-xs);
+    line-height: var(--cards-leading-snug);
+    pointer-events: auto;
+  }
+
+  .cards-tooltip[hidden] {
+    display: none;
+  }
+
   @media (max-width: 639px), (pointer: coarse) {
     .cards-meta-strip__action {
+      min-height: 44px;
+    }
+
+    .cards-tooltip-trigger {
+      min-width: 44px;
       min-height: 44px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cards-meta-strip__action {
+    .cards-meta-strip__action,
+    .cards-tooltip-trigger {
       transition: none;
     }
   }

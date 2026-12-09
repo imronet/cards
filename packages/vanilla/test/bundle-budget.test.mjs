@@ -28,6 +28,13 @@ test("7. Minified @cards/vanilla renderer bundle stays strictly under 10 KB gzip
   const mod = await import("../dist/cards-vanilla.min.js");
   assert.equal(typeof mod.mountCard, "function");
   assert.equal(typeof mod.mountDeck, "function");
+  assert.equal(typeof mod.createOverlayController, "function");
+  assert.equal(typeof mod.attachScrollSpy, "function");
+  assert.equal(typeof mod.computeAutoCollapsePlan, "function");
+  assert.equal(typeof mod.attachAutoCollapse, "function");
+  assert.equal(typeof mod.attachTooltip, "function");
+  assert.equal(typeof mod.attachListFilter, "function");
+  assert.equal(typeof mod.createCardsPreferences, "function");
 
   const doc = createMockDocument();
   const host = doc.createElement("div");

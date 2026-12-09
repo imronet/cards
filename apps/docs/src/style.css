@@ -1,7 +1,3 @@
-body.docs-overlay-open {
-  overflow: hidden;
-}
-
 .docs-page {
   transition:
     max-inline-size var(--cards-duration-slow) var(--cards-ease-standard),
@@ -143,13 +139,6 @@ body.docs-overlay-open {
   gap: var(--cards-space-3);
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.docs-plate-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--cards-bg-inset);
 }
 
 .docs-map-svg {
