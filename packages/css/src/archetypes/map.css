@@ -1,0 +1,234 @@
+@layer cards.components {
+  /* ==========================================================================
+     Archetype 7: Map / Location Card (.cards-map)
+     ========================================================================== */
+
+  .cards-map {
+    min-width: 0;
+  }
+
+  .cards-map__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    padding: var(--cards-space-2) var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    min-width: 0;
+  }
+
+  .cards-map__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-1);
+    min-width: 0;
+    flex: 1 1 11rem;
+  }
+
+  .cards-map__place {
+    margin: 0;
+    font-size: var(--cards-text-sm);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-snug);
+    color: var(--cards-text-primary);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cards-map__coords {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    line-height: var(--cards-leading-tight);
+    letter-spacing: var(--cards-tracking-wide);
+    color: var(--cards-accent-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-map__external {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cards-space-1);
+    min-height: 2rem;
+    padding: var(--cards-space-1) var(--cards-space-2);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-surface);
+    color: var(--cards-text-primary);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-medium);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    cursor: pointer;
+    transition:
+      border-color var(--cards-duration-fast) var(--cards-ease-standard),
+      background-color var(--cards-duration-fast) var(--cards-ease-standard),
+      color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-map__external svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    display: block;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    fill: none;
+  }
+
+  .cards-map__external:hover {
+    border-color: var(--cards-border-strong);
+    background-color: var(--cards-bg-surface-elevated);
+    color: var(--cards-accent-text);
+  }
+
+  .cards-map__external:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .cards-map__frame {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: var(--cards-map-ratio, 16 / 9);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    overflow: hidden;
+  }
+
+  .cards-map--compact .cards-map__frame,
+  .cards-map__frame--compact {
+    --cards-map-ratio: 16 / 10;
+  }
+
+  .cards-map__embed {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background-color: var(--cards-bg-inset);
+  }
+
+  :root:not([data-cards-theme="light"]) .cards-map__embed[data-cards-map-filter="adaptive"],
+  [data-cards-theme="dark"] .cards-map__embed[data-cards-map-filter="adaptive"] {
+    filter: invert(92%) hue-rotate(180deg) saturate(85%) contrast(92%);
+  }
+
+  [data-cards-theme="light"] .cards-map__embed[data-cards-map-filter="adaptive"] {
+    filter: none;
+  }
+
+  .cards-map__slot {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--cards-bg-inset);
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-map__waypoints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cards-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .cards-map__waypoints > li {
+    min-width: 0;
+  }
+
+  .cards-map__waypoint {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cards-space-2);
+    min-height: 2rem;
+    max-width: 100%;
+    padding: var(--cards-space-1) var(--cards-space-2);
+    border: var(--cards-border-width-thin) solid var(--cards-border-default);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    color: var(--cards-text-secondary);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color var(--cards-duration-fast) var(--cards-ease-standard),
+      background-color var(--cards-duration-fast) var(--cards-ease-standard),
+      color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-map__waypoint:hover {
+    border-color: var(--cards-border-strong);
+    background-color: var(--cards-bg-surface-elevated);
+    color: var(--cards-text-primary);
+  }
+
+  .cards-map__waypoint:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .cards-map__waypoint[aria-pressed="true"],
+  .cards-map__waypoint[aria-current="location"],
+  .cards-map__waypoint[data-selected="true"] {
+    border-color: var(--cards-accent-solid);
+    background-color: var(--cards-accent-bg);
+    color: var(--cards-accent-text);
+  }
+
+  .cards-map__waypoint-index {
+    color: var(--cards-accent-text);
+    font-weight: var(--cards-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container cards-surface (max-width: 22rem) {
+    .cards-map__header {
+      align-items: flex-start;
+    }
+
+    .cards-map__external {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 639px), (pointer: coarse) {
+    .cards-map__external,
+    .cards-map__waypoint {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards-map__external,
+    .cards-map__waypoint {
+      transition: none;
+    }
+  }
+}

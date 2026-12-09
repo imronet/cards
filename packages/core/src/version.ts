@@ -1,1 +1,1 @@
-export const CARDS_VERSION = "0.2.0-alpha.1" as const;
+export const CARDS_VERSION = "0.2.1-alpha.1" as const;
