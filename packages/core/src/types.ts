@@ -2,6 +2,8 @@ export const CARD_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema" 
 export const CARD_SCHEMA_ID = "https://cards.ronet.site/schemas/v1/card.schema.json" as const;
 
 export const CARD_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+export const CARD_SLOT_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+export const LOCALE_KEY_PATTERN = /^[a-z]{2}(-[A-Z]{2})?$/;
 
 export const CARD_ARCHETYPES = [
   "hero",
@@ -13,6 +15,9 @@ export const CARD_ARCHETYPES = [
   "map",
   "calendar",
 ] as const;
+
+export const CARD_STANDARD_SLOT_NAMES = ["header-actions", "body-inject", "footer"] as const;
+export const CARD_SLOT_NAMES = ["header-actions", "body-inject", "footer", "map-canvas"] as const;
 
 export const CARD_ZONES = ["primary", "secondary"] as const;
 export const CARD_TILES = ["1x1", "2x1", "1x2", "2x2", "wide", "full"] as const;
@@ -47,6 +52,8 @@ export const CALENDAR_DAY_STATUSES = [
 ] as const;
 
 export type CardArchetype = (typeof CARD_ARCHETYPES)[number];
+export type CardStandardSlotName = (typeof CARD_STANDARD_SLOT_NAMES)[number];
+export type CardSlotName = (typeof CARD_SLOT_NAMES)[number];
 export type CardZone = (typeof CARD_ZONES)[number];
 export type CardTile = (typeof CARD_TILES)[number];
 export type CardDensity = (typeof CARD_DENSITIES)[number];
@@ -63,36 +70,48 @@ export type CalendarWeekStart = (typeof CALENDAR_WEEK_STARTS)[number];
 export type CalendarLegendVariant = (typeof CALENDAR_LEGEND_VARIANTS)[number];
 export type CalendarDayStatus = (typeof CALENDAR_DAY_STATUSES)[number];
 
+export type LocalizedTextMap = Record<string, string>;
+export type LocalizedText = string | LocalizedTextMap;
+
+export type UrlSanitizationContext = "link" | "media" | "embed";
+
+export interface CardSlots {
+  "header-actions"?: string;
+  "body-inject"?: string;
+  footer?: string;
+  "map-canvas"?: string;
+}
+
 export interface CardBadge {
-  label: string;
+  label: LocalizedText;
   variant?: SemanticVariant;
 }
 
 export interface CardStatus {
-  label: string;
+  label: LocalizedText;
   variant?: SemanticVariant;
   pulse?: boolean;
 }
 
 export interface CardAction {
   id: string;
-  label: string;
+  label: LocalizedText;
   variant?: CardActionVariant;
   href?: string;
   disabled?: boolean;
 }
 
 export interface CardHeader {
-  kicker?: string;
-  title: string;
-  subtitle?: string;
+  kicker?: LocalizedText;
+  title: LocalizedText;
+  subtitle?: LocalizedText;
   badge?: CardBadge;
   status?: CardStatus;
 }
 
 export interface CardMetaItem {
-  label?: string;
-  value: string;
+  label?: LocalizedText;
+  value: LocalizedText;
   accent?: boolean;
   href?: string;
   actionId?: string;
@@ -100,25 +119,25 @@ export interface CardMetaItem {
 
 export interface CardCallout {
   variant: CardCalloutVariant;
-  title?: string;
-  text: string;
+  title?: LocalizedText;
+  text: LocalizedText;
 }
 
 export interface CardNote {
-  kicker?: string;
-  text: string;
+  kicker?: LocalizedText;
+  text: LocalizedText;
 }
 
 export interface CardEmptyState {
   code?: string;
-  message: string;
-  actionLabel?: string;
+  message: LocalizedText;
+  actionLabel?: LocalizedText;
   actionId?: string;
 }
 
 export interface CardFooter {
-  left?: string;
-  right?: string;
+  left?: LocalizedText;
+  right?: LocalizedText;
   actions?: CardAction[];
 }
 
@@ -133,9 +152,10 @@ export interface CardBaseSpec {
   priority?: CardPriority;
   collapsible?: boolean;
   defaultCollapsed?: boolean;
-  collapsedSummary?: string;
+  collapsedSummary?: LocalizedText;
   expandable?: boolean;
   state?: CardState;
+  slots?: CardSlots;
   header: CardHeader;
   metaStrip?: CardMetaItem[];
   callouts?: CardCallout[];
@@ -152,7 +172,7 @@ export interface HeroTextEmblem {
 export interface HeroImageEmblem {
   kind: "image";
   src: string;
-  alt: string;
+  alt: LocalizedText;
 }
 
 export type HeroEmblem = HeroTextEmblem | HeroImageEmblem;
@@ -165,24 +185,24 @@ export interface HeroCardSpec extends CardBaseSpec {
 }
 
 export interface TelemetryKpi {
-  label: string;
-  value: string;
-  delta?: string;
+  label: LocalizedText;
+  value: LocalizedText;
+  delta?: LocalizedText;
   variant?: SemanticVariant;
 }
 
 export interface TelemetryMeter {
-  label: string;
+  label: LocalizedText;
   used: number;
   total: number;
-  unit?: string;
+  unit?: LocalizedText;
   variant?: SemanticVariant;
 }
 
 export interface TelemetryNode {
-  label: string;
-  value: string;
-  meta?: string;
+  label: LocalizedText;
+  value: LocalizedText;
+  meta?: LocalizedText;
   variant?: SemanticVariant;
 }
 
@@ -194,25 +214,25 @@ export interface TelemetryCardSpec extends CardBaseSpec {
 }
 
 export interface DossierField {
-  key: string;
-  value: string;
+  key: LocalizedText;
+  value: LocalizedText;
   mono?: boolean;
 }
 
 export interface DossierCardSpec extends CardBaseSpec {
   type: "dossier";
   fields: DossierField[];
-  bio?: string;
-  chips?: string[];
+  bio?: LocalizedText;
+  chips?: LocalizedText[];
 }
 
 export interface ListItem {
   id: string;
   index?: string;
-  title: string;
-  subtitle?: string;
+  title: LocalizedText;
+  subtitle?: LocalizedText;
   badge?: CardBadge;
-  meta?: string;
+  meta?: LocalizedText;
   actionId?: string;
   active?: boolean;
 }
@@ -225,29 +245,29 @@ export interface ListCardSpec extends CardBaseSpec {
 }
 
 export interface StepSection {
-  title: string;
-  body?: string;
+  title: LocalizedText;
+  body?: LocalizedText;
   metaStrip?: CardMetaItem[];
   callouts?: CardCallout[];
 }
 
 export interface StepChoiceOption {
   value: string;
-  title: string;
-  description?: string;
+  title: LocalizedText;
+  description?: LocalizedText;
   selected?: boolean;
 }
 
 export interface StepChoiceGroup {
   id: string;
-  label: string;
+  label: LocalizedText;
   options: StepChoiceOption[];
 }
 
 export interface StepField {
   id: string;
-  label: string;
-  placeholder?: string;
+  label: LocalizedText;
+  placeholder?: LocalizedText;
   value?: string;
   kind?: StepFieldKind;
 }
@@ -264,10 +284,10 @@ export interface StepCardSpec extends CardBaseSpec {
 export interface GalleryItem {
   id: string;
   src: string;
-  alt: string;
-  title?: string;
-  caption?: string;
-  meta?: string;
+  alt: LocalizedText;
+  title?: LocalizedText;
+  caption?: LocalizedText;
+  meta?: LocalizedText;
 }
 
 export interface GalleryCardSpec extends CardBaseSpec {
@@ -280,8 +300,8 @@ export interface GalleryCardSpec extends CardBaseSpec {
 
 export interface MapWaypoint {
   id: string;
-  label: string;
-  sector?: string;
+  label: LocalizedText;
+  sector?: LocalizedText;
   lat: number;
   lng: number;
   externalUrl?: string;
@@ -290,8 +310,8 @@ export interface MapWaypoint {
 
 export interface MapCardSpec extends CardBaseSpec {
   type: "map";
-  place: string;
-  sector?: string;
+  place: LocalizedText;
+  sector?: LocalizedText;
   lat: number;
   lng: number;
   externalUrl?: string;
@@ -301,7 +321,7 @@ export interface MapCardSpec extends CardBaseSpec {
 }
 
 export interface CalendarLegendItem {
-  label: string;
+  label: LocalizedText;
   variant: CalendarLegendVariant;
 }
 
@@ -309,7 +329,7 @@ export interface CalendarDay {
   date: string;
   status: CalendarDayStatus;
   marker?: boolean;
-  label?: string;
+  label?: LocalizedText;
   actionId?: string;
 }
 
@@ -343,7 +363,11 @@ export type CardValidationErrorCode =
   | "OUT_OF_RANGE"
   | "INVALID_NUMBER"
   | "INVALID_INTEGER"
-  | "INVALID_DATE";
+  | "INVALID_DATE"
+  | "INVALID_SLOT"
+  | "INVALID_LOCALE"
+  | "EMPTY_LOCALIZED_TEXT"
+  | "UNSAFE_URL";
 
 export interface CardValidationError {
   path: string;
