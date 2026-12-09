@@ -162,3 +162,30 @@ body.docs-overlay-open {
 .cards-status-version {
   color: var(--cards-accent-text);
 }
+
+.docs-plate-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--cards-bg-inset);
+}
+
+.docs-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--cards-bg-inset);
+}
+
+.docs-callout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cards-space-2);
+  min-width: 0;
+}
+
+@container cards-surface (min-width: 34rem) {
+  .docs-callout-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

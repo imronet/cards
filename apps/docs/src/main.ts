@@ -127,7 +127,9 @@ const ACTIVITY_ITEMS: readonly ActivityItem[] = [
   },
 ];
 
-function createIconSvg(kind: "plus" | "close" | "chevron"): SVGSVGElement {
+function createIconSvg(
+  kind: "plus" | "close" | "chevron" | "external",
+): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");
@@ -137,6 +139,19 @@ function createIconSvg(kind: "plus" | "close" | "chevron"): SVGSVGElement {
     const polyline = document.createElementNS(SVG_NS, "polyline");
     polyline.setAttribute("points", "4 6 8 10 12 6");
     svg.appendChild(polyline);
+    return svg;
+  }
+
+  if (kind === "external") {
+    const corner = document.createElementNS(SVG_NS, "polyline");
+    corner.setAttribute("points", "6 3 13 3 13 10");
+    const shaft = document.createElementNS(SVG_NS, "line");
+    shaft.setAttribute("x1", "13");
+    shaft.setAttribute("y1", "3");
+    shaft.setAttribute("x2", "3.5");
+    shaft.setAttribute("y2", "12.5");
+    svg.appendChild(corner);
+    svg.appendChild(shaft);
     return svg;
   }
 
@@ -1805,10 +1820,1094 @@ function buildDiagnosticsContent(): HTMLDivElement {
   summaryNote.textContent =
     "Scroll down in Fluid or Contained mode to confirm that the 35% secondary rail remains pinned while primary cards collapse and expand with zero cross-column displacement.";
 
+  const calloutGrid = document.createElement("div");
+  calloutGrid.className = "docs-callout-grid";
+
+  const calloutSpecs: readonly {
+    modifier: string;
+    kicker: string;
+    body: string;
+  }[] = [
+    {
+      modifier: "cards-callout cards-callout--info",
+      kicker: "INFO // 8 ARCHETYPES",
+      body: "Gallery, Map, and Calendar extend the 5 core cards inside @layer cards.components.",
+    },
+    {
+      modifier: "cards-callout cards-callout--success",
+      kicker: "PASS // WCAG AA",
+      body: "All token surfaces maintain >= 4.5:1 contrast across Dark/Light and 3 accent packs.",
+    },
+    {
+      modifier: "cards-callout cards-callout--danger",
+      kicker: "GUARD // ZERO HEX",
+      body: "Hardcoded hex literals are forbidden outside @layer cards.tokens and enforced in CI.",
+    },
+  ];
+
+  for (const item of calloutSpecs) {
+    const callout = document.createElement("aside");
+    callout.className = item.modifier;
+
+    const cKicker = document.createElement("p");
+    cKicker.className = "cards-callout__kicker";
+    cKicker.textContent = item.kicker;
+
+    const cBody = document.createElement("p");
+    cBody.className = "cards-callout__body cards-prose";
+    cBody.textContent = item.body;
+
+    callout.appendChild(cKicker);
+    callout.appendChild(cBody);
+    calloutGrid.appendChild(callout);
+  }
+
   body.appendChild(layerGrid);
   body.appendChild(telemetryGrid);
+  body.appendChild(calloutGrid);
   body.appendChild(summaryNote);
   return body;
+}
+
+interface GalleryPlateSpec {
+  id: string;
+  code: string;
+  title: string;
+  meta: string;
+  caption: string;
+  variant: "topology" | "radar" | "layers";
+}
+
+const GALLERY_PLATES: readonly GalleryPlateSpec[] = [
+  {
+    id: "plate-01",
+    code: "PLATE 01",
+    title: "Topology Grid Matrix",
+    meta: "16:10 // CQI 1->2->3 COL",
+    caption:
+      "Container-responsive plate wireframe adapting cleanly from 320px sidebar rails to 960px+ desktop bento tiles.",
+    variant: "topology",
+  },
+  {
+    id: "plate-02",
+    code: "PLATE 02",
+    title: "Signal Sweep Telemetry",
+    meta: "16:10 // TABULAR-NUMS",
+    caption:
+      "Procedural vector radar ring schematic styled strictly with --cards-* surface, border, and accent tokens.",
+    variant: "radar",
+  },
+  {
+    id: "plate-03",
+    code: "PLATE 03",
+    title: "Cascade Layer Blueprint",
+    meta: "16:10 // 5 @LAYER ORDER",
+    caption:
+      "Hardware-instrument layer stack diagram verifying tokens, base, layout, components, and utilities order.",
+    variant: "layers",
+  },
+];
+
+function svgEl<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string>,
+): SVGElementTagNameMap[K] {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, v);
+  }
+  return el;
+}
+
+function buildProceduralPlateSvg(
+  plate: GalleryPlateSpec,
+  className: string,
+): SVGSVGElement {
+  const svg = svgEl("svg", {
+    viewBox: "0 0 320 200",
+    role: "img",
+    "aria-label": `${plate.title} technical wireframe plate`,
+  });
+  svg.setAttribute("class", className);
+
+  // Subtle background hairline grid
+  for (let x = 32; x < 320; x += 32) {
+    svg.appendChild(
+      svgEl("line", {
+        x1: String(x),
+        y1: "0",
+        x2: String(x),
+        y2: "200",
+        stroke: "var(--cards-border-subtle)",
+        "stroke-width": "1",
+      }),
+    );
+  }
+  for (let y = 40; y < 200; y += 40) {
+    svg.appendChild(
+      svgEl("line", {
+        x1: "0",
+        y1: String(y),
+        x2: "320",
+        y2: String(y),
+        stroke: "var(--cards-border-subtle)",
+        "stroke-width": "1",
+      }),
+    );
+  }
+
+  // Outer technical frame
+  svg.appendChild(
+    svgEl("rect", {
+      x: "14",
+      y: "14",
+      width: "292",
+      height: "172",
+      fill: "none",
+      stroke: "var(--cards-border-default)",
+      "stroke-width": "1",
+    }),
+  );
+
+  if (plate.variant === "topology") {
+    const rects: readonly [number, number, number, number, boolean][] = [
+      [28, 34, 152, 62, true],
+      [190, 34, 102, 62, false],
+      [28, 106, 84, 62, false],
+      [122, 106, 84, 62, false],
+      [216, 106, 76, 62, true],
+    ];
+    for (const [x, y, w, h, accent] of rects) {
+      svg.appendChild(
+        svgEl("rect", {
+          x: String(x),
+          y: String(y),
+          width: String(w),
+          height: String(h),
+          rx: "2",
+          fill: accent ? "var(--cards-accent-bg)" : "var(--cards-bg-surface)",
+          stroke: accent
+            ? "var(--cards-accent-solid)"
+            : "var(--cards-border-strong)",
+          "stroke-width": accent ? "1.5" : "1",
+        }),
+      );
+    }
+    svg.appendChild(
+      svgEl("polyline", {
+        points: "44,65 86,52 128,74 166,48",
+        fill: "none",
+        stroke: "var(--cards-accent-text)",
+        "stroke-width": "1.5",
+      }),
+    );
+  } else if (plate.variant === "radar") {
+    for (const r of [24, 48, 72]) {
+      svg.appendChild(
+        svgEl("circle", {
+          cx: "160",
+          cy: "100",
+          r: String(r),
+          fill: "none",
+          stroke: r === 48 ? "var(--cards-accent-border)" : "var(--cards-border-strong)",
+          "stroke-width": "1",
+          "stroke-dasharray": r === 72 ? "4 4" : "none",
+        }),
+      );
+    }
+    svg.appendChild(
+      svgEl("line", {
+        x1: "76",
+        y1: "100",
+        x2: "244",
+        y2: "100",
+        stroke: "var(--cards-border-default)",
+        "stroke-width": "1",
+      }),
+    );
+    svg.appendChild(
+      svgEl("line", {
+        x1: "160",
+        y1: "22",
+        x2: "160",
+        y2: "178",
+        stroke: "var(--cards-border-default)",
+        "stroke-width": "1",
+      }),
+    );
+    svg.appendChild(
+      svgEl("line", {
+        x1: "160",
+        y1: "100",
+        x2: "212",
+        y2: "58",
+        stroke: "var(--cards-accent-solid)",
+        "stroke-width": "2",
+      }),
+    );
+    svg.appendChild(
+      svgEl("circle", {
+        cx: "212",
+        cy: "58",
+        r: "4",
+        fill: "var(--cards-accent-solid)",
+      }),
+    );
+    svg.appendChild(
+      svgEl("circle", {
+        cx: "126",
+        cy: "128",
+        r: "3.5",
+        fill: "var(--cards-status-success)",
+      }),
+    );
+  } else {
+    const layers = ["TOKENS", "BASE", "LAYOUT", "COMPONENTS", "UTILITIES"];
+    layers.forEach((name, idx) => {
+      const y = 30 + idx * 28;
+      const isHighlight = idx === 3;
+      svg.appendChild(
+        svgEl("rect", {
+          x: String(34 + idx * 8),
+          y: String(y),
+          width: String(252 - idx * 16),
+          height: "20",
+          rx: "2",
+          fill: isHighlight ? "var(--cards-accent-bg)" : "var(--cards-bg-surface)",
+          stroke: isHighlight
+            ? "var(--cards-accent-solid)"
+            : "var(--cards-border-strong)",
+          "stroke-width": isHighlight ? "1.5" : "1",
+        }),
+      );
+      const label = svgEl("text", {
+        x: "160",
+        y: String(y + 13),
+        "text-anchor": "middle",
+        fill: isHighlight ? "var(--cards-accent-text)" : "var(--cards-text-secondary)",
+        "font-family": "var(--cards-font-mono)",
+        "font-size": "9",
+        "letter-spacing": "1.2",
+      });
+      label.textContent = `0${idx + 1} // ${name}`;
+      svg.appendChild(label);
+    });
+  }
+
+  const plateCode = svgEl("text", {
+    x: "24",
+    y: "27",
+    fill: "var(--cards-text-muted)",
+    "font-family": "var(--cards-font-mono)",
+    "font-size": "8",
+    "letter-spacing": "1.2",
+  });
+  plateCode.textContent = `${plate.code} // VECTOR SVG`;
+  svg.appendChild(plateCode);
+
+  return svg;
+}
+
+function buildGalleryTile(onExpand: ExpandHandler): CollapsibleTileHandle {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-gallery cards-stack__fit";
+
+  let userToggled = false;
+  let stripMode = false;
+
+  const summary = createSummaryTag("3 PLATES // 16:10");
+
+  const body = document.createElement("div");
+  body.className = "cards-card__body";
+
+  // Micro-primitive: .cards-meta-strip
+  const metaStrip = document.createElement("div");
+  metaStrip.className = "cards-meta-strip";
+
+  const metaItems: readonly { label: string; value: string; accent?: boolean }[] = [
+    { label: "RATING", value: "4.9 / 5.0", accent: true },
+    { label: "SET", value: "WIREFRAME PLATES" },
+    { label: "WINDOW", value: "00:00 - 24:00 UTC" },
+  ];
+
+  for (const item of metaItems) {
+    const span = document.createElement("span");
+    span.className = "cards-meta-strip__item";
+
+    const lbl = document.createElement("span");
+    lbl.className = "cards-meta-strip__label";
+    lbl.textContent = item.label;
+
+    const val = document.createElement("span");
+    val.className = item.accent
+      ? "cards-meta-strip__value cards-meta-strip__value--accent"
+      : "cards-meta-strip__value";
+    val.textContent = item.value;
+
+    span.appendChild(lbl);
+    span.appendChild(val);
+    metaStrip.appendChild(span);
+  }
+
+  const layoutAction = document.createElement("button");
+  layoutAction.type = "button";
+  layoutAction.className = "cards-meta-strip__action";
+  layoutAction.textContent = "MODE: GRID -> STRIP";
+  layoutAction.setAttribute("aria-pressed", "false");
+  metaStrip.appendChild(layoutAction);
+
+  const grid = document.createElement("div");
+  grid.className = "cards-gallery__grid";
+
+  const openLightbox = (plate: GalleryPlateSpec, trigger: HTMLButtonElement) => {
+    onExpand(
+      {
+        kicker: `ARCHETYPE 06 // LIGHTBOX // ${plate.code}`,
+        title: plate.title,
+        badge: createBadge(plate.meta, "accent"),
+        footerLeft: "LIGHTBOX DIALOG // FOCUS-RETURN + INERT BACKDROP",
+        buildContent: () => {
+          const figure = document.createElement("figure");
+          figure.className = "cards-lightbox__figure";
+
+          const imgSvg = buildProceduralPlateSvg(
+            plate,
+            "cards-lightbox__img docs-plate-svg",
+          );
+
+          const figcaption = document.createElement("figcaption");
+          figcaption.className = "cards-lightbox__caption";
+
+          const capTitle = document.createElement("span");
+          capTitle.className = "cards-lightbox__title";
+          capTitle.textContent = plate.caption;
+
+          const capMeta = document.createElement("span");
+          capMeta.className = "cards-lightbox__meta";
+          capMeta.textContent = `${plate.code} // ${plate.meta}`;
+
+          figcaption.appendChild(capTitle);
+          figcaption.appendChild(capMeta);
+
+          figure.appendChild(imgSvg);
+          figure.appendChild(figcaption);
+          return figure;
+        },
+      },
+      trigger,
+    );
+  };
+
+  for (const plate of GALLERY_PLATES) {
+    const item = document.createElement("figure");
+    item.className = "cards-gallery__item";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "cards-gallery__trigger";
+    trigger.setAttribute("aria-label", `Inspect ${plate.title} in lightbox`);
+
+    const mediaSvg = buildProceduralPlateSvg(
+      plate,
+      "cards-gallery__media docs-plate-svg",
+    );
+
+    const caption = document.createElement("figcaption");
+    caption.className = "cards-gallery__caption";
+
+    const pTitle = document.createElement("span");
+    pTitle.className = "cards-gallery__title";
+    pTitle.textContent = plate.title;
+
+    const pMeta = document.createElement("span");
+    pMeta.className = "cards-gallery__meta";
+    pMeta.textContent = `${plate.code} // ${plate.meta}`;
+
+    caption.appendChild(pTitle);
+    caption.appendChild(pMeta);
+
+    trigger.appendChild(mediaSvg);
+    trigger.appendChild(caption);
+    trigger.addEventListener("click", () => openLightbox(plate, trigger));
+
+    item.appendChild(trigger);
+    grid.appendChild(item);
+  }
+
+  layoutAction.addEventListener("click", () => {
+    stripMode = !stripMode;
+    card.classList.toggle("cards-gallery--strip", stripMode);
+    layoutAction.setAttribute("aria-pressed", String(stripMode));
+    layoutAction.textContent = stripMode
+      ? "MODE: STRIP -> GRID"
+      : "MODE: GRID -> STRIP";
+    summary.textContent = stripMode ? "3 PLATES // STRIP" : "3 PLATES // 16:10";
+  });
+
+  body.appendChild(metaStrip);
+  body.appendChild(grid);
+
+  const footer = createFooter(
+    "CONTAINER QUERY // 1 -> 2 -> 3 COLS",
+    "CLICK PLATE FOR LIGHTBOX",
+  );
+  const collapsible = createCollapsibleSection(body, footer);
+
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Technical Plate Archive",
+    () => {
+      userToggled = true;
+    },
+  );
+
+  const expandBtn = createExpandTrigger("Expand Technical Plate Archive", () => {
+    const firstPlate = GALLERY_PLATES[0];
+    if (firstPlate) {
+      openLightbox(firstPlate, expandBtn);
+    }
+  });
+
+  const header = createCardHeader(
+    "ARCHETYPE 06 // GALLERY + META STRIP",
+    "Technical Plate Archive",
+    summary,
+    createHeaderTools(
+      createBadge("LIGHTBOX", "accent"),
+      createHeaderActions(collapse.button, expandBtn),
+    ),
+  );
+
+  card.appendChild(header);
+  card.appendChild(collapsible);
+  return {
+    element: card,
+    collapse,
+    wasUserToggled: () => userToggled,
+    resetUserToggle: () => {
+      userToggled = false;
+    },
+  };
+}
+
+interface WaypointSpec {
+  index: string;
+  label: string;
+  place: string;
+  coords: string;
+  lat: string;
+  lon: string;
+  svgX: number;
+  svgY: number;
+}
+
+const MAP_WAYPOINTS: readonly WaypointSpec[] = [
+  {
+    index: "01",
+    label: "PORTAL NORTE",
+    place: "Portal Norte Hub // Sector B18",
+    coords: "04.7547 N, 74.0461 W // ALT 2556M",
+    lat: "4.7547",
+    lon: "-74.0461",
+    svgX: 92,
+    svgY: 54,
+  },
+  {
+    index: "02",
+    label: "HEROES NODE",
+    place: "Estacion Heroes // Corridor Caracas",
+    coords: "04.6683 N, 74.0604 W // ALT 2564M",
+    lat: "4.6683",
+    lon: "-74.0604",
+    svgX: 168,
+    svgY: 96,
+  },
+  {
+    index: "03",
+    label: "CALLE 72 HUB",
+    place: "Estacion Calle 72 // Feeder C15",
+    coords: "04.6584 N, 74.0619 W // ALT 2571M",
+    lat: "4.6584",
+    lon: "-74.0619",
+    svgX: 244,
+    svgY: 132,
+  },
+];
+
+function buildMapSlotSvg(activeIndex: number): SVGSVGElement {
+  const active = MAP_WAYPOINTS[activeIndex] ?? MAP_WAYPOINTS[0];
+  if (!active) {
+    return svgEl("svg", { viewBox: "0 0 320 180", "aria-hidden": "true" });
+  }
+  const svg = svgEl("svg", {
+    viewBox: "0 0 320 180",
+    role: "img",
+    "aria-label": `Coordinate sector plot centered on ${active.place}`,
+  });
+  svg.setAttribute("class", "docs-map-svg");
+
+  for (let x = 32; x < 320; x += 32) {
+    svg.appendChild(
+      svgEl("line", {
+        x1: String(x),
+        y1: "0",
+        x2: String(x),
+        y2: "180",
+        stroke: "var(--cards-border-subtle)",
+        "stroke-width": "1",
+      }),
+    );
+  }
+  for (let y = 30; y < 180; y += 30) {
+    svg.appendChild(
+      svgEl("line", {
+        x1: "0",
+        y1: String(y),
+        x2: "320",
+        y2: String(y),
+        stroke: "var(--cards-border-subtle)",
+        "stroke-width": "1",
+      }),
+    );
+  }
+
+  // Corridor polyline connecting waypoints
+  svg.appendChild(
+    svgEl("polyline", {
+      points: MAP_WAYPOINTS.map((w) => `${w.svgX},${w.svgY}`).join(" "),
+      fill: "none",
+      stroke: "var(--cards-accent-border)",
+      "stroke-width": "2",
+      "stroke-dasharray": "4 3",
+    }),
+  );
+
+  // Active crosshair lines
+  svg.appendChild(
+    svgEl("line", {
+      x1: String(active.svgX),
+      y1: "0",
+      x2: String(active.svgX),
+      y2: "180",
+      stroke: "var(--cards-border-strong)",
+      "stroke-width": "1",
+    }),
+  );
+  svg.appendChild(
+    svgEl("line", {
+      x1: "0",
+      y1: String(active.svgY),
+      x2: "320",
+      y2: String(active.svgY),
+      stroke: "var(--cards-border-strong)",
+      "stroke-width": "1",
+    }),
+  );
+
+  // Waypoint markers
+  MAP_WAYPOINTS.forEach((wp, idx) => {
+    const isSelected = idx === activeIndex;
+    if (isSelected) {
+      svg.appendChild(
+        svgEl("circle", {
+          cx: String(wp.svgX),
+          cy: String(wp.svgY),
+          r: "14",
+          fill: "var(--cards-accent-bg)",
+          stroke: "var(--cards-accent-solid)",
+          "stroke-width": "1.5",
+        }),
+      );
+    }
+    svg.appendChild(
+      svgEl("circle", {
+        cx: String(wp.svgX),
+        cy: String(wp.svgY),
+        r: isSelected ? "4.5" : "3.5",
+        fill: isSelected ? "var(--cards-accent-solid)" : "var(--cards-text-muted)",
+      }),
+    );
+    const tag = svgEl("text", {
+      x: String(wp.svgX + 10),
+      y: String(wp.svgY - 8),
+      fill: isSelected ? "var(--cards-accent-text)" : "var(--cards-text-muted)",
+      "font-family": "var(--cards-font-mono)",
+      "font-size": "8",
+      "letter-spacing": "0.8",
+    });
+    tag.textContent = `${wp.index} ${wp.label}`;
+    svg.appendChild(tag);
+  });
+
+  const gridStamp = svgEl("text", {
+    x: "12",
+    y: "168",
+    fill: "var(--cards-text-muted)",
+    "font-family": "var(--cards-font-mono)",
+    "font-size": "8",
+    "letter-spacing": "1",
+  });
+  gridStamp.textContent = `SECTOR PLOT // ${active.coords}`;
+  svg.appendChild(gridStamp);
+
+  return svg;
+}
+
+function buildMapContent(
+  initialIndex: number,
+  onSelect?: (wp: WaypointSpec) => void,
+): HTMLDivElement {
+  let activeIdx = initialIndex;
+
+  const body = document.createElement("div");
+  body.className = "cards-card__body";
+
+  const mapHeader = document.createElement("div");
+  mapHeader.className = "cards-map__header";
+
+  const meta = document.createElement("div");
+  meta.className = "cards-map__meta";
+
+  const placeEl = document.createElement("p");
+  placeEl.className = "cards-map__place";
+
+  const coordsEl = document.createElement("p");
+  coordsEl.className = "cards-map__coords";
+
+  meta.appendChild(placeEl);
+  meta.appendChild(coordsEl);
+
+  const extLink = document.createElement("a");
+  extLink.className = "cards-map__external";
+  extLink.target = "_blank";
+  extLink.rel = "noopener noreferrer";
+  const extLabel = document.createElement("span");
+  extLabel.textContent = "Open Map";
+  extLink.appendChild(extLabel);
+  extLink.appendChild(createIconSvg("external"));
+
+  mapHeader.appendChild(meta);
+  mapHeader.appendChild(extLink);
+
+  const frame = document.createElement("div");
+  frame.className = "cards-map__frame cards-map__frame--compact";
+
+  const slot = document.createElement("div");
+  slot.className = "cards-map__slot";
+  frame.appendChild(slot);
+
+  const waypointList = document.createElement("ul");
+  waypointList.className = "cards-map__waypoints";
+
+  const waypointButtons: HTMLButtonElement[] = [];
+
+  const syncWaypoint = (idx: number) => {
+    const wp = MAP_WAYPOINTS[idx] ?? MAP_WAYPOINTS[0];
+    if (!wp) {
+      return;
+    }
+    activeIdx = idx;
+    placeEl.textContent = wp.place;
+    coordsEl.textContent = wp.coords;
+    extLink.href = `https://www.openstreetmap.org/?mlat=${wp.lat}&mlon=${wp.lon}#map=15/${wp.lat}/${wp.lon}`;
+    slot.replaceChildren(buildMapSlotSvg(idx));
+    waypointButtons.forEach((btn, i) => {
+      const selected = i === idx;
+      btn.setAttribute("aria-pressed", String(selected));
+      btn.setAttribute("data-selected", String(selected));
+    });
+    onSelect?.(wp);
+  };
+
+  MAP_WAYPOINTS.forEach((wp, idx) => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-map__waypoint";
+
+    const idxSpan = document.createElement("span");
+    idxSpan.className = "cards-map__waypoint-index";
+    idxSpan.textContent = wp.index;
+
+    const lblSpan = document.createElement("span");
+    lblSpan.textContent = wp.label;
+
+    btn.appendChild(idxSpan);
+    btn.appendChild(lblSpan);
+    btn.addEventListener("click", () => syncWaypoint(idx));
+
+    waypointButtons.push(btn);
+    li.appendChild(btn);
+    waypointList.appendChild(li);
+  });
+
+  // Micro-primitive: .cards-callout--warning
+  const callout = document.createElement("aside");
+  callout.className = "cards-callout cards-callout--warning";
+
+  const cKicker = document.createElement("p");
+  cKicker.className = "cards-callout__kicker";
+  cKicker.textContent = "ADVISORY // ZERO-SDK SLOT";
+
+  const cBody = document.createElement("p");
+  cBody.className = "cards-callout__body cards-prose";
+  cBody.textContent =
+    "Supports lazy iframes with adaptive dark-mode CSS filter or host-mounted vector/Leaflet slots inside .cards-map__slot.";
+
+  callout.appendChild(cKicker);
+  callout.appendChild(cBody);
+
+  body.appendChild(mapHeader);
+  body.appendChild(frame);
+  body.appendChild(waypointList);
+  body.appendChild(callout);
+
+  syncWaypoint(activeIdx);
+  return body;
+}
+
+function buildMapTile(onExpand: ExpandHandler): CollapsibleTileHandle {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-map";
+
+  let userToggled = false;
+  let currentWpIndex = 0;
+
+  const summary = createSummaryTag("01 // PORTAL NORTE");
+  const body = buildMapContent(0, (wp) => {
+    currentWpIndex = MAP_WAYPOINTS.findIndex((item) => item.index === wp.index);
+    summary.textContent = `${wp.index} // ${wp.label}`;
+  });
+
+  const footer = createFooter("ZERO MAP SDK // TOKEN SLOT", "3 WAYPOINTS");
+  const collapsible = createCollapsibleSection(body, footer);
+
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Corridor Telemetry Sector",
+    () => {
+      userToggled = true;
+    },
+  );
+
+  const expandBtn = createExpandTrigger("Expand Corridor Telemetry Sector", () => {
+    onExpand(
+      {
+        kicker: "ARCHETYPE 07 // MAP // EXPANDED",
+        title: "Corridor Telemetry Sector",
+        badge: createBadge("ZERO SDK", "info"),
+        footerLeft: "TABULAR COORDINATES // ADAPTIVE SLOT",
+        buildContent: () => buildMapContent(Math.max(0, currentWpIndex)),
+      },
+      expandBtn,
+    );
+  });
+
+  const header = createCardHeader(
+    "ARCHETYPE 07 // MAP + CALLOUT",
+    "Corridor Telemetry Sector",
+    summary,
+    createHeaderTools(
+      createBadge("ZERO SDK", "info"),
+      createHeaderActions(collapse.button, expandBtn),
+    ),
+  );
+
+  card.appendChild(header);
+  card.appendChild(collapsible);
+  return {
+    element: card,
+    collapse,
+    wasUserToggled: () => userToggled,
+    resetUserToggle: () => {
+      userToggled = false;
+    },
+  };
+}
+
+interface CalendarDaySpec {
+  num: string;
+  iso: string;
+  baseState: "default" | "outside" | "active" | "rest" | "today";
+  dots?: readonly StatusTone[];
+  noteTag: string;
+  noteText: string;
+}
+
+const CALENDAR_DAYS: readonly CalendarDaySpec[] = [
+  { num: "30", iso: "2026-11-30", baseState: "outside", noteTag: "NOV 30 // OUTSIDE", noteText: "Previous billing cycle closed." },
+  { num: "01", iso: "2026-12-01", baseState: "default", noteTag: "DEC 01 // OPEN", noteText: "No scheduled maintenance windows." },
+  { num: "02", iso: "2026-12-02", baseState: "active", dots: ["success"], noteTag: "DEC 02 // SCHEDULED", noteText: "Token contrast regression audit complete." },
+  { num: "03", iso: "2026-12-03", baseState: "default", noteTag: "DEC 03 // OPEN", noteText: "Standard operational window." },
+  { num: "04", iso: "2026-12-04", baseState: "active", dots: ["info"], noteTag: "DEC 04 // SCHEDULED", noteText: "Layout engine 65/35 zone review." },
+  { num: "05", iso: "2026-12-05", baseState: "rest", noteTag: "DEC 05 // REST BUFFER", noteText: "Low-chrome weekend freeze buffer; no deployments." },
+  { num: "06", iso: "2026-12-06", baseState: "rest", noteTag: "DEC 06 // REST BUFFER", noteText: "Low-chrome weekend freeze buffer; no deployments." },
+  { num: "07", iso: "2026-12-07", baseState: "active", dots: ["success", "accent"], noteTag: "DEC 07 // RELEASE", noteText: "v0.2.0-alpha.1 Milestone 1 sealed and tagged." },
+  { num: "08", iso: "2026-12-08", baseState: "default", noteTag: "DEC 08 // OPEN", noteText: "Field testing across 320px to 2560px viewports." },
+  { num: "09", iso: "2026-12-09", baseState: "today", dots: ["accent", "success"], noteTag: "DEC 09 // TODAY", noteText: "v0.2.1-alpha.1 extended archetypes and micro-primitives live." },
+  { num: "10", iso: "2026-12-10", baseState: "active", dots: ["warning"], noteTag: "DEC 10 // SCHEDULED", noteText: "Oritinerary showcase adoption and visual parity pass." },
+  { num: "11", iso: "2026-12-11", baseState: "default", noteTag: "DEC 11 // OPEN", noteText: "Schema v1 contract preparation window." },
+  { num: "12", iso: "2026-12-12", baseState: "rest", noteTag: "DEC 12 // REST BUFFER", noteText: "Scheduled recovery day; automated CI checks only." },
+  { num: "13", iso: "2026-12-13", baseState: "rest", noteTag: "DEC 13 // REST BUFFER", noteText: "Scheduled recovery day; automated CI checks only." },
+  { num: "14", iso: "2026-12-14", baseState: "active", dots: ["info", "accent"], noteTag: "DEC 14 // SCHEDULED", noteText: "Card Schema v1 (8 archetypes) validator sprint kickoff." },
+  { num: "15", iso: "2026-12-15", baseState: "default", noteTag: "DEC 15 // OPEN", noteText: "Named slots contract drafting." },
+  { num: "16", iso: "2026-12-16", baseState: "active", dots: ["success"], noteTag: "DEC 16 // SCHEDULED", noteText: "EN/ES i18n resolver verification." },
+  { num: "17", iso: "2026-12-17", baseState: "default", noteTag: "DEC 17 // OPEN", noteText: "Standard operational window." },
+  { num: "18", iso: "2026-12-18", baseState: "active", dots: ["danger"], noteTag: "DEC 18 // DEADLINE", noteText: "DeckSpec Schema v1 freeze checkpoint." },
+  { num: "19", iso: "2026-12-19", baseState: "rest", noteTag: "DEC 19 // REST BUFFER", noteText: "Weekend buffer slot." },
+  { num: "20", iso: "2026-12-20", baseState: "rest", noteTag: "DEC 20 // REST BUFFER", noteText: "Weekend buffer slot." },
+  { num: "21", iso: "2026-12-21", baseState: "default", noteTag: "DEC 21 // OPEN", noteText: "Vanilla renderer benchmark window." },
+  { num: "22", iso: "2026-12-22", baseState: "active", dots: ["info"], noteTag: "DEC 22 // SCHEDULED", noteText: "Zero-dependency DOM renderer milestone check." },
+  { num: "23", iso: "2026-12-23", baseState: "default", noteTag: "DEC 23 // OPEN", noteText: "Interactive catalog review." },
+  { num: "24", iso: "2026-12-24", baseState: "rest", noteTag: "DEC 24 // REST BUFFER", noteText: "Holiday quiet window; zero breaking merges." },
+  { num: "25", iso: "2026-12-25", baseState: "rest", noteTag: "DEC 25 // REST BUFFER", noteText: "Holiday quiet window; zero breaking merges." },
+  { num: "26", iso: "2026-12-26", baseState: "rest", noteTag: "DEC 26 // REST BUFFER", noteText: "Weekend buffer slot." },
+  { num: "27", iso: "2026-12-27", baseState: "rest", noteTag: "DEC 27 // REST BUFFER", noteText: "Weekend buffer slot." },
+  { num: "28", iso: "2026-12-28", baseState: "default", noteTag: "DEC 28 // OPEN", noteText: "Playwright + axe-core QA sweep preparation." },
+  { num: "29", iso: "2026-12-29", baseState: "active", dots: ["success"], noteTag: "DEC 29 // SCHEDULED", noteText: "Bilingual manual parity verification." },
+  { num: "30", iso: "2026-12-30", baseState: "default", noteTag: "DEC 30 // OPEN", noteText: "Release candidate dry run." },
+  { num: "31", iso: "2026-12-31", baseState: "rest", noteTag: "DEC 31 // REST BUFFER", noteText: "End-of-year release freeze." },
+  { num: "01", iso: "2027-01-01", baseState: "outside", noteTag: "JAN 01 // OUTSIDE", noteText: "Next cycle starts." },
+  { num: "02", iso: "2027-01-02", baseState: "outside", noteTag: "JAN 02 // OUTSIDE", noteText: "Next cycle weekend." },
+  { num: "03", iso: "2027-01-03", baseState: "outside", noteTag: "JAN 03 // OUTSIDE", noteText: "Next cycle weekend." },
+];
+
+const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
+
+function buildCalendarContent(
+  initialIso: string,
+  onSelect?: (day: CalendarDaySpec) => void,
+): HTMLDivElement {
+  let selectedIso = initialIso;
+
+  const body = document.createElement("div");
+  body.className = "cards-card__body";
+
+  const calHeader = document.createElement("div");
+  calHeader.className = "cards-calendar__header";
+
+  const monthEl = document.createElement("p");
+  monthEl.className = "cards-calendar__month";
+  monthEl.textContent = "DECEMBER 2026";
+
+  const controls = document.createElement("div");
+  controls.className = "cards-calendar__controls";
+
+  const rangePill = document.createElement("span");
+  rangePill.className = "cards-calendar__range";
+  controls.appendChild(rangePill);
+
+  calHeader.appendChild(monthEl);
+  calHeader.appendChild(controls);
+
+  const weekdaysRow = document.createElement("div");
+  weekdaysRow.className = "cards-calendar__weekdays";
+  weekdaysRow.setAttribute("aria-hidden", "true");
+  for (const wd of WEEKDAYS) {
+    const cell = document.createElement("span");
+    cell.className = "cards-calendar__weekday";
+    cell.textContent = wd;
+    weekdaysRow.appendChild(cell);
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "cards-calendar__grid";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "December 2026 schedule dates");
+
+  // Micro-primitive: .cards-note (compact buffer/editorial note)
+  const note = document.createElement("div");
+  note.className = "cards-note";
+
+  const noteTag = document.createElement("span");
+  noteTag.className = "cards-note__tag";
+
+  const noteText = document.createElement("p");
+  noteText.className = "cards-note__text";
+
+  const noteMeta = document.createElement("span");
+  noteMeta.className = "cards-note__meta";
+  noteMeta.textContent = "UTC-5";
+
+  note.appendChild(noteTag);
+  note.appendChild(noteText);
+  note.appendChild(noteMeta);
+
+  const dayButtons = new Map<string, HTMLButtonElement>();
+
+  const applySelection = (iso: string) => {
+    selectedIso = iso;
+    const matched =
+      CALENDAR_DAYS.find((d) => d.iso === iso) ?? CALENDAR_DAYS[0];
+    if (!matched) {
+      return;
+    }
+
+    for (const day of CALENDAR_DAYS) {
+      const btn = dayButtons.get(day.iso);
+      if (!btn) {
+        continue;
+      }
+      const isSelected = day.iso === selectedIso;
+      if (isSelected) {
+        btn.setAttribute("aria-pressed", "true");
+        if (day.baseState === "today") {
+          btn.setAttribute("data-cards-day", "today");
+          btn.setAttribute("aria-current", "date");
+        } else {
+          btn.setAttribute("data-cards-day", "selected");
+          btn.removeAttribute("aria-current");
+        }
+      } else {
+        btn.setAttribute("aria-pressed", "false");
+        btn.removeAttribute("aria-current");
+        if (day.baseState === "default") {
+          btn.removeAttribute("data-cards-day");
+        } else {
+          btn.setAttribute("data-cards-day", day.baseState);
+        }
+      }
+    }
+
+    rangePill.textContent = `SELECTED // DEC ${matched.num}`;
+    noteTag.textContent = matched.noteTag;
+    noteText.textContent = matched.noteText;
+    onSelect?.(matched);
+  };
+
+  for (const day of CALENDAR_DAYS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-calendar__day";
+    btn.setAttribute("aria-label", `${day.iso} (${day.baseState})`);
+
+    if (day.baseState === "outside") {
+      btn.setAttribute("data-cards-day", "outside");
+      btn.disabled = true;
+    }
+
+    const numSpan = document.createElement("span");
+    numSpan.textContent = day.num;
+    btn.appendChild(numSpan);
+
+    if (day.dots && day.dots.length > 0) {
+      const dotsWrap = document.createElement("span");
+      dotsWrap.className = "cards-calendar__dots";
+      dotsWrap.setAttribute("aria-hidden", "true");
+      for (const tone of day.dots) {
+        const dot = document.createElement("span");
+        dot.className = "cards-calendar__dot";
+        if (tone !== "accent") {
+          dot.setAttribute("data-cards-status", tone);
+        }
+        dotsWrap.appendChild(dot);
+      }
+      btn.appendChild(dotsWrap);
+    }
+
+    btn.addEventListener("click", () => {
+      if (day.baseState !== "outside") {
+        applySelection(day.iso);
+      }
+    });
+
+    dayButtons.set(day.iso, btn);
+    grid.appendChild(btn);
+  }
+
+  const legend = document.createElement("div");
+  legend.className = "cards-calendar__legend";
+
+  const legendEntries: readonly { label: string; cls: string }[] = [
+    { label: "ACTIVE", cls: "cards-calendar__swatch cards-calendar__swatch--active" },
+    { label: "SELECTED", cls: "cards-calendar__swatch cards-calendar__swatch--selected" },
+    { label: "REST", cls: "cards-calendar__swatch cards-calendar__swatch--rest" },
+    { label: "TODAY", cls: "cards-calendar__swatch cards-calendar__swatch--today" },
+  ];
+
+  for (const item of legendEntries) {
+    const entry = document.createElement("span");
+    entry.className = "cards-calendar__legend-item";
+    const sw = document.createElement("span");
+    sw.className = item.cls;
+    sw.setAttribute("aria-hidden", "true");
+    const txt = document.createElement("span");
+    txt.textContent = item.label;
+    entry.appendChild(sw);
+    entry.appendChild(txt);
+    legend.appendChild(entry);
+  }
+
+  body.appendChild(calHeader);
+  body.appendChild(weekdaysRow);
+  body.appendChild(grid);
+  body.appendChild(note);
+  body.appendChild(legend);
+
+  applySelection(selectedIso);
+  return body;
+}
+
+function buildCalendarTile(onExpand: ExpandHandler): CollapsibleTileHandle {
+  const card = document.createElement("article");
+  card.className = "cards-card cards-calendar";
+
+  let userToggled = false;
+  let currentIso = "2026-12-09";
+
+  const summary = createSummaryTag("DEC 2026 // DAY 09");
+  const body = buildCalendarContent(currentIso, (day) => {
+    currentIso = day.iso;
+    summary.textContent = `DEC 2026 // DAY ${day.num}`;
+  });
+
+  const footer = createFooter("TABULAR-NUMS // 320PX SAFE", "CLICK DATE TO SELECT");
+  const collapsible = createCollapsibleSection(body, footer);
+
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Release & Ops Schedule",
+    () => {
+      userToggled = true;
+    },
+  );
+
+  const expandBtn = createExpandTrigger("Expand Release & Ops Schedule", () => {
+    onExpand(
+      {
+        kicker: "ARCHETYPE 08 // CALENDAR // EXPANDED",
+        title: "Release & Ops Schedule",
+        badge: createBadge("7-COL CQI", "accent"),
+        footerLeft: "TABULAR-NUMS // TOKEN SWATCH LEGEND",
+        buildContent: () => buildCalendarContent(currentIso),
+      },
+      expandBtn,
+    );
+  });
+
+  const header = createCardHeader(
+    "ARCHETYPE 08 // CALENDAR + NOTE",
+    "Release & Ops Schedule",
+    summary,
+    createHeaderTools(
+      createBadge("7-COL CQI", "accent"),
+      createHeaderActions(collapse.button, expandBtn),
+    ),
+  );
+
+  card.appendChild(header);
+  card.appendChild(collapsible);
+  return {
+    element: card,
+    collapse,
+    wasUserToggled: () => userToggled,
+    resetUserToggle: () => {
+      userToggled = false;
+    },
+  };
 }
 
 function buildDiagnosticsTile(onExpand: ExpandHandler): CollapsibleTileHandle {
@@ -1907,6 +3006,9 @@ if (root && overlayRoot) {
     window.matchMedia("(max-height: 959px)").matches;
 
   let stepHandle: CollapsibleTileHandle | null = null;
+  let galleryHandle: CollapsibleTileHandle | null = null;
+  let mapHandle: CollapsibleTileHandle | null = null;
+  let calendarHandle: CollapsibleTileHandle | null = null;
   let sandboxHandle: CollapsibleTileHandle | null = null;
   let diagnosticsHandle: CollapsibleTileHandle | null = null;
 
@@ -1915,7 +3017,13 @@ if (root && overlayRoot) {
     const autoCollapseStep =
       autoCollapseSecondaryPrimary && isCompactViewportHeight();
 
-    const secondaryPrimaryHandles = [sandboxHandle, diagnosticsHandle];
+    const secondaryPrimaryHandles = [
+      galleryHandle,
+      mapHandle,
+      calendarHandle,
+      sandboxHandle,
+      diagnosticsHandle,
+    ];
     for (const handle of secondaryPrimaryHandles) {
       if (!handle) {
         continue;
@@ -1977,7 +3085,14 @@ if (root && overlayRoot) {
     document.documentElement.setAttribute("data-cards-theme", "dark");
     document.documentElement.setAttribute("data-cards-accent", "signal");
     document.documentElement.setAttribute("data-cards-density", "comfortable");
-    for (const handle of [stepHandle, sandboxHandle, diagnosticsHandle]) {
+    for (const handle of [
+      stepHandle,
+      galleryHandle,
+      mapHandle,
+      calendarHandle,
+      sandboxHandle,
+      diagnosticsHandle,
+    ]) {
       handle?.resetUserToggle();
       handle?.collapse.setCollapsed(false);
     }
@@ -1999,12 +3114,23 @@ if (root && overlayRoot) {
   pairedRow.appendChild(buildDossierTile(overlay.open));
 
   stepHandle = buildStepTile(overlay.open);
+  galleryHandle = buildGalleryTile(overlay.open);
+  mapHandle = buildMapTile(overlay.open);
+  calendarHandle = buildCalendarTile(overlay.open);
   sandboxHandle = buildContainerSandboxTile(overlay.open);
   diagnosticsHandle = buildDiagnosticsTile(overlay.open);
+
+  const extendedRow = document.createElement("div");
+  extendedRow.className = "cards-bento";
+  extendedRow.setAttribute("data-cards-cols", "2");
+  extendedRow.appendChild(mapHandle.element);
+  extendedRow.appendChild(calendarHandle.element);
 
   primaryZone.appendChild(buildHeroTile(resetDefaults));
   primaryZone.appendChild(pairedRow);
   primaryZone.appendChild(stepHandle.element);
+  primaryZone.appendChild(galleryHandle.element);
+  primaryZone.appendChild(extendedRow);
   primaryZone.appendChild(sandboxHandle.element);
   primaryZone.appendChild(diagnosticsHandle.element);
 

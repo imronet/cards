@@ -56,7 +56,7 @@ test("dist/cards.css places @layer cards.components after @layer cards.layout wi
   );
 });
 
-test("dist/cards.css defines shared anatomy, all 5 core archetypes, and operational states", () => {
+test("dist/cards.css defines shared anatomy, all 8 archetypes, 3 micro-primitives, and operational states", () => {
   const css = readFileSync(distCardsPath, "utf8");
   const componentBlocks = extractLayerBlocks(css, "cards.components");
 
@@ -112,6 +112,55 @@ test("dist/cards.css defines shared anatomy, all 5 core archetypes, and operatio
     '[aria-pressed="true"]',
     '[data-selected="true"]',
     ".cards-step__nested",
+    // 6. Gallery + Lightbox
+    ".cards-gallery",
+    ".cards-gallery__grid",
+    ".cards-gallery--strip",
+    ".cards-gallery__item",
+    ".cards-gallery__media",
+    ".cards-gallery__caption",
+    ".cards-gallery__trigger",
+    "--cards-gallery-ratio",
+    ".cards-gallery--square",
+    ".cards-gallery--portrait",
+    ".cards-lightbox__figure",
+    ".cards-lightbox__img",
+    ".cards-lightbox__caption",
+    // 7. Map / Location
+    ".cards-map",
+    ".cards-map__header",
+    ".cards-map__coords",
+    ".cards-map__place",
+    ".cards-map__external",
+    ".cards-map__frame",
+    ".cards-map__embed",
+    '[data-cards-map-filter="adaptive"]',
+    ".cards-map__slot",
+    ".cards-map__waypoints",
+    // 8. Calendar + Day States
+    ".cards-calendar",
+    ".cards-calendar__month",
+    ".cards-calendar__weekdays",
+    ".cards-calendar__grid",
+    ".cards-calendar__day",
+    '[data-cards-day="outside"]',
+    '[data-cards-day="active"]',
+    '[data-cards-day="rest"]',
+    '[data-cards-day="selected"]',
+    '[data-cards-day="today"]',
+    '[aria-current="date"]',
+    ".cards-calendar__dot",
+    ".cards-calendar__legend",
+    // Micro-primitives: Callout, Meta Strip, Note
+    ".cards-callout",
+    ".cards-callout--info",
+    ".cards-callout--warning",
+    ".cards-callout--success",
+    ".cards-callout--danger",
+    ".cards-meta-strip",
+    ".cards-meta-strip__item",
+    ".cards-meta-strip__action",
+    ".cards-note",
     // Operational states
     ".cards-skeleton",
     ".cards-skeleton__line",
@@ -162,28 +211,40 @@ test("dist/cards.css enforces tabular-nums, container queries, reduced motion, a
   );
 });
 
-test("@layer cards.layout and @layer cards.components contain zero hardcoded hex colors", () => {
+test("dist/cards.css contains zero hardcoded hex colors outside @layer cards.tokens", () => {
   const distCss = readFileSync(distCardsPath, "utf8");
-  const layoutCss = extractLayerBlocks(distCss, "cards.layout").join("\n");
-  const componentsCss = extractLayerBlocks(distCss, "cards.components").join("\n");
   const hexColorRe = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
 
-  const layoutMatches = layoutCss.match(hexColorRe);
-  assert.equal(
-    layoutMatches,
-    null,
-    `Hardcoded hex color(s) found in dist @layer cards.layout: ${layoutMatches?.join(", ")}`,
-  );
+  for (const layerName of [
+    "cards.base",
+    "cards.layout",
+    "cards.components",
+    "cards.utilities",
+  ]) {
+    const layerCss = extractLayerBlocks(distCss, layerName).join("\n");
+    assert.ok(layerCss.length > 0, `Expected non-empty @layer ${layerName}`);
+    const matches = layerCss.match(hexColorRe);
+    assert.equal(
+      matches,
+      null,
+      `Hardcoded hex color(s) found in dist @layer ${layerName}: ${matches?.join(", ")}`,
+    );
+  }
 
-  const componentMatches = componentsCss.match(hexColorRe);
+  // Also strip @layer cards.tokens blocks from the full bundle and verify zero stray hex colors anywhere outside tokens
+  let withoutTokens = distCss;
+  for (const tokenBlock of extractLayerBlocks(distCss, "cards.tokens")) {
+    withoutTokens = withoutTokens.replace(tokenBlock, "");
+  }
+  const outsideMatches = withoutTokens.match(hexColorRe);
   assert.equal(
-    componentMatches,
+    outsideMatches,
     null,
-    `Hardcoded hex color(s) found in dist @layer cards.components: ${componentMatches?.join(", ")}`,
+    `Hardcoded hex color(s) found outside @layer cards.tokens in dist/cards.css: ${outsideMatches?.join(", ")}`,
   );
 
   const archetypeFiles = readdirSync(archetypesDir).filter((f) => f.endsWith(".css"));
-  assert.ok(archetypeFiles.length >= 5, "Expected modular CSS files under src/archetypes/");
+  assert.ok(archetypeFiles.length >= 9, "Expected modular CSS files under src/archetypes/");
 
   for (const file of archetypeFiles) {
     const src = readFileSync(resolve(archetypesDir, file), "utf8");

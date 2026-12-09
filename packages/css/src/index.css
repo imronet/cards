@@ -8,4 +8,8 @@
 @import "./archetypes/dossier.css";
 @import "./archetypes/list.css";
 @import "./archetypes/step.css";
+@import "./archetypes/gallery.css";
+@import "./archetypes/map.css";
+@import "./archetypes/calendar.css";
+@import "./archetypes/primitives.css";
 @import "./utilities.css";

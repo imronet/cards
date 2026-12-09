@@ -2,7 +2,7 @@
 
 **Context-Aware Responsive Design System**
 
-Version: `0.2.0-alpha.1` | Language: English | [Espanol (README.es.md)](./README.es.md)
+Version: `0.2.1-alpha.1` | Language: English | [Espanol (README.es.md)](./README.es.md)
 
 C.A.R.D.S. is a CSS-first, schema-driven, Vanilla-first design system built for adaptive card interfaces that respond to container context rather than viewport breakpoints alone.
 

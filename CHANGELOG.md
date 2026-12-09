@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1-alpha.1] - 2026-12-09
+
+### Added
+
+- Three extended C.A.R.D.S. archetypes in `@layer cards.components` (`packages/css/src/archetypes/gallery.css`, `map.css`, `calendar.css`):
+  - **Gallery Card** (`.cards-gallery`, `.cards-gallery__grid`, `.cards-gallery--strip`, `.cards-gallery__item`, `.cards-gallery__media`, `.cards-gallery__caption`, `.cards-gallery__trigger`) with Container Query column adaptation (`1 col < 22rem`, `2 cols >= 22rem`, `3 cols >= 40rem`), configurable `--cards-gallery-ratio` (`16 / 10` default, `--square`, `--portrait`), and lightbox modal framing inside `.cards-overlay-dialog` (`.cards-lightbox__figure`, `.cards-lightbox__img`, `.cards-lightbox__caption`).
+  - **Map / Location Card** (`.cards-map`, `.cards-map__header`, `.cards-map__coords`, `.cards-map__place`, `.cards-map__external`, `.cards-map__frame`, `.cards-map__embed`, `[data-cards-map-filter="adaptive"]`, `.cards-map__slot`, `.cards-map__waypoints`) with zero external map SDK dependency, tabular-nums coordinates, and adaptive dark/light frame styling.
+  - **Calendar Card** (`.cards-calendar`, `.cards-calendar__header`, `.cards-calendar__month`, `.cards-calendar__weekdays`, `.cards-calendar__grid`, `.cards-calendar__day`, `.cards-calendar__dot`, `.cards-calendar__legend`) with 7-column `min-width: 0` container-safe day matrix, tabular-nums day indices, semantic day states (`outside`, `active`, `rest`, `selected`/`aria-current="date"`/`aria-pressed="true"`, `today`), and token-driven legend swatches.
+- Three reusable micro-primitives in `@layer cards.components` (`packages/css/src/archetypes/primitives.css`):
+  - **Callout** (`.cards-callout` with `--info`, `--warning`, `--success`, `--danger` modifiers, left accent rail, mono kicker, and `.cards-prose` body).
+  - **Meta Strip** (`.cards-meta-strip`, `.cards-meta-strip__item`, `.cards-meta-strip__action`) for structured tabular-nums ratings, tags, schedules, and trailing inline links.
+  - **Compact Note / Buffer** (`.cards-note`) for lightweight inset rest-day notes, pauses, and editorial footnotes.
+- Interactive showcase tiles for Gallery (with Lightbox modal), Map, Calendar, Callout, Meta Strip, and Note in the main `@cards/docs` lab (`cards.ronet.site/`), cleanly docked in Viewport mode to preserve zero main-document scrollbars.
+- Automated contract tests in `packages/css/test/archetypes.test.mjs` verifying all 8 archetypes, all 3 micro-primitives, calendar day states, and zero hardcoded hex colors outside `@layer cards.tokens`.
+
 ## [0.2.0-alpha.1] - 2026-12-07
 
 ### Added

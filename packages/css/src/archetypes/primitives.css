@@ -1,0 +1,212 @@
+@layer cards.components {
+  /* ==========================================================================
+     Reusable Micro-Primitives: Callout, Meta Strip, Compact Note
+     ========================================================================== */
+
+  /* 1. Callout (.cards-callout) */
+  .cards-callout {
+    --cards-callout-rail: var(--cards-accent-solid);
+    --cards-callout-border: var(--cards-accent-border);
+    --cards-callout-bg: var(--cards-accent-bg);
+    --cards-callout-color: var(--cards-accent-text);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-space-1);
+    padding: var(--cards-space-3) var(--cards-space-4);
+    border: var(--cards-border-width-thin) solid var(--cards-callout-border);
+    border-left: 3px solid var(--cards-callout-rail);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-callout-bg);
+    color: var(--cards-text-primary);
+    min-width: 0;
+  }
+
+  .cards-callout--info {
+    --cards-callout-rail: var(--cards-status-info);
+    --cards-callout-border: var(--cards-status-info-border);
+    --cards-callout-bg: var(--cards-status-info-bg);
+    --cards-callout-color: var(--cards-status-info);
+  }
+
+  .cards-callout--warning {
+    --cards-callout-rail: var(--cards-status-warning);
+    --cards-callout-border: var(--cards-status-warning-border);
+    --cards-callout-bg: var(--cards-status-warning-bg);
+    --cards-callout-color: var(--cards-status-warning);
+  }
+
+  .cards-callout--success {
+    --cards-callout-rail: var(--cards-status-success);
+    --cards-callout-border: var(--cards-status-success-border);
+    --cards-callout-bg: var(--cards-status-success-bg);
+    --cards-callout-color: var(--cards-status-success);
+  }
+
+  .cards-callout--danger {
+    --cards-callout-rail: var(--cards-status-danger);
+    --cards-callout-border: var(--cards-status-danger-border);
+    --cards-callout-bg: var(--cards-status-danger-bg);
+    --cards-callout-color: var(--cards-status-danger);
+  }
+
+  .cards-callout__kicker {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--cards-callout-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-callout__body {
+    margin: 0;
+    font-size: var(--cards-text-sm);
+    line-height: var(--cards-leading-normal);
+    color: var(--cards-text-primary);
+  }
+
+  /* 2. Meta Strip (.cards-meta-strip) */
+  .cards-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    padding: var(--cards-space-2) var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-inset);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    line-height: var(--cards-leading-snug);
+    color: var(--cards-text-secondary);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+
+  .cards-meta-strip__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cards-space-1);
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-meta-strip__label {
+    color: var(--cards-text-muted);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .cards-meta-strip__value {
+    color: var(--cards-text-primary);
+    font-weight: var(--cards-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-meta-strip__value--accent {
+    color: var(--cards-accent-text);
+  }
+
+  .cards-meta-strip__action {
+    appearance: none;
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cards-space-1);
+    padding: var(--cards-space-1) 0;
+    border: 0;
+    border-radius: var(--cards-radius-sm);
+    background: transparent;
+    color: var(--cards-accent-text);
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-semibold);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--cards-duration-fast) var(--cards-ease-standard);
+  }
+
+  .cards-meta-strip__action:hover {
+    color: var(--cards-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cards-meta-strip__action:focus-visible {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @container cards-surface (min-width: 24rem) {
+    .cards-meta-strip__item + .cards-meta-strip__item {
+      padding-inline-start: var(--cards-space-3);
+      border-inline-start: var(--cards-border-width-thin) solid var(--cards-border-default);
+    }
+  }
+
+  /* 3. Compact Note / Buffer (.cards-note) */
+  .cards-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--cards-space-1) var(--cards-space-3);
+    padding: var(--cards-space-2) var(--cards-space-3);
+    border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+    border-radius: var(--cards-radius-sm);
+    background-color: var(--cards-bg-surface-subtle);
+    color: var(--cards-text-secondary);
+    font-size: var(--cards-text-sm);
+    line-height: var(--cards-leading-normal);
+    min-width: 0;
+  }
+
+  .cards-note__tag {
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    font-weight: var(--cards-weight-medium);
+    line-height: var(--cards-leading-none);
+    letter-spacing: var(--cards-tracking-wide);
+    text-transform: uppercase;
+    color: var(--cards-text-muted);
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+
+  .cards-note__text {
+    margin: 0;
+    flex: 1 1 12rem;
+    min-width: 0;
+    color: var(--cards-text-secondary);
+  }
+
+  .cards-note__meta {
+    margin: 0;
+    font-family: var(--cards-font-mono);
+    font-size: var(--cards-text-xs);
+    color: var(--cards-text-muted);
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 639px), (pointer: coarse) {
+    .cards-meta-strip__action {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards-meta-strip__action {
+      transition: none;
+    }
+  }
+}
