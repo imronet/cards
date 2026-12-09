@@ -97,11 +97,6 @@ test("dist/cards.css defines focus-visible, prefers-reduced-motion, a11y utiliti
     "@layer cards.base must zero --cards-duration-slow under prefers-reduced-motion",
   );
   assert.match(
-    baseCss,
-    /::view-transition-group\(\*\)/,
-    "@layer cards.base must neutralize View Transitions under prefers-reduced-motion",
-  );
-  assert.match(
     componentsCss,
     /@media\s*\(prefers-reduced-motion\s*:\s*reduce\)/,
     "@layer cards.components must disable animations under prefers-reduced-motion",
@@ -180,7 +175,36 @@ test("dist/cards.css defines focus-visible, prefers-reduced-motion, a11y utiliti
     ".cards-overlay-backdrop must derive scrim from var(--cards-bg-canvas) via color-mix()",
   );
 
-  // 6. M1 layout fixes: list fill, viewport scroll hygiene, custom scrollbars, canvas transitions
+  // 6. M1 layout & motion contract: collapsible grid motion, hardened headers, list fill, zero view-transition remnants
+  assert.ok(
+    componentsCss.includes(".cards-card__collapsible"),
+    "Expected .cards-card__collapsible inside @layer cards.components",
+  );
+  assert.match(
+    componentsCss,
+    /\.cards-card__collapsible\s*\{[\s\S]*?display\s*:\s*grid\s*;[\s\S]*?grid-template-rows\s*:\s*1fr\s*;/,
+    ".cards-card__collapsible must animate open state with CSS Grid 1fr row",
+  );
+  assert.match(
+    componentsCss,
+    /\[data-cards-collapsed="true"\]\s*>\s*\.cards-card__collapsible[\s\S]*?grid-template-rows\s*:\s*0fr\s*;/,
+    "[data-cards-collapsed=\"true\"] > .cards-card__collapsible must collapse to grid-template-rows: 0fr",
+  );
+  assert.match(
+    componentsCss,
+    /\.cards-card__actions\s*\{[\s\S]*?flex-shrink\s*:\s*0\s*;/,
+    ".cards-card__actions must enforce flex-shrink: 0 so collapse/expand controls never clip",
+  );
+  assert.match(
+    componentsCss,
+    /@container\s+cards-surface\s*\(max-width\s*:\s*24rem\)\s*\{[\s\S]*?\.cards-card__summary[\s\S]*?display\s*:\s*none\s*;/,
+    "@layer cards.components must hide .cards-card__summary on narrow collapsed cards via @container cards-surface",
+  );
+  assert.equal(
+    /view-transition/i.test(css),
+    false,
+    "dist/cards.css must contain zero view-transition-name or ::view-transition remnants",
+  );
   assert.match(
     componentsCss,
     /\.cards-bento\s+\.cards-list__items[\s\S]*?flex\s*:\s*1 1 0\s*;/,

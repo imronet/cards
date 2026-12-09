@@ -108,12 +108,25 @@
       padding: var(--cards-space-3);
     }
 
-    [data-cards-canvas="viewport"] .cards-viewport-workspace,
+    [data-cards-canvas="viewport"] .cards-workspace,
     [data-cards-canvas="viewport"] > .cards-bento,
     [data-cards-canvas="viewport"] .cards-canvas > .cards-bento,
     [data-cards-canvas="viewport"] > .cards-shell,
     [data-cards-canvas="viewport"] .cards-canvas > .cards-shell {
       flex: 1 1 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    [data-cards-canvas="viewport"] .cards-workspace {
+      align-items: stretch;
+      height: 100%;
+    }
+
+    [data-cards-canvas="viewport"] .cards-workspace__primary,
+    [data-cards-canvas="viewport"] .cards-workspace__secondary {
+      height: 100%;
+      max-height: 100%;
       min-height: 0;
       overflow: hidden;
     }
@@ -124,7 +137,7 @@
     }
 
     [data-cards-canvas="viewport"] .cards-bento > .cards-stack,
-    [data-cards-canvas="viewport"] .cards-viewport-workspace .cards-stack {
+    [data-cards-canvas="viewport"] .cards-workspace .cards-stack {
       height: 100%;
       min-height: 0;
       overflow: hidden;
@@ -427,6 +440,77 @@
   }
 
   /* ==========================================================================
+     3B. Compartmentalized 65/35 Workspace (.cards-workspace)
+     ========================================================================== */
+
+  .cards-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cards-density-gap);
+    align-items: start;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .cards-workspace > * {
+    min-width: 0;
+  }
+
+  .cards-workspace__primary,
+  .cards-workspace__secondary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cards-density-gap);
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+  }
+
+  .cards-workspace__primary > *,
+  .cards-workspace__secondary > * {
+    min-width: 0;
+  }
+
+  .cards-workspace__primary > .cards-bento {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 1023px) {
+    .cards-workspace__primary > .cards-stack__fill,
+    .cards-workspace__secondary > .cards-stack__fill {
+      flex: 0 0 auto;
+      height: auto;
+    }
+  }
+
+  @media (max-height: 759px) {
+    [data-cards-canvas="viewport"] .cards-workspace__primary > .cards-stack__fill,
+    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-stack__fill {
+      flex: 0 0 auto;
+      height: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cards-workspace {
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    [data-cards-canvas="fluid"] .cards-workspace__secondary,
+    [data-cards-canvas="contained"] .cards-workspace__secondary {
+      position: sticky;
+      top: var(--cards-workspace-sticky-top, var(--cards-space-4));
+      height: calc(100dvh - var(--cards-workspace-sticky-offset, 5.5rem));
+      max-height: calc(100dvh - var(--cards-workspace-sticky-offset, 5.5rem));
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+
+  /* ==========================================================================
      4. Bento Grid, Dense Live-Tile Packing & Safe Span Clamping
      ========================================================================== */
 
@@ -623,7 +707,10 @@
       padding-inline: var(--cards-space-3);
     }
 
-    .cards-bento {
+    .cards-bento,
+    .cards-workspace,
+    .cards-workspace__primary,
+    .cards-workspace__secondary {
       gap: var(--cards-space-3);
     }
 
@@ -662,5 +749,21 @@
     min-width: 0;
     overflow-wrap: anywhere;
     word-break: normal;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-cards-canvas="fluid"]:not(html),
+    html[data-cards-canvas="fluid"] > body,
+    .cards-canvas,
+    [data-cards-canvas="contained"]:not(html),
+    html[data-cards-canvas="contained"] > body,
+    html[data-cards-canvas="contained"] .cards-canvas,
+    [data-cards-canvas="viewport"]:not(html),
+    html[data-cards-canvas="viewport"] > body,
+    html[data-cards-canvas="viewport"] .cards-canvas,
+    .cards-surface--interactive,
+    .cards-card--interactive {
+      transition: none;
+    }
   }
 }

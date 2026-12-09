@@ -24,7 +24,8 @@
     align-items: center;
     gap: var(--cards-space-2);
     min-width: 0;
-    flex: 1 1 12rem;
+    flex: 1 1 auto;
+    overflow: hidden;
   }
 
   .cards-step__index {
@@ -50,6 +51,8 @@
     align-items: center;
     gap: var(--cards-space-1);
     margin-inline-start: auto;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .cards-step__fields {

@@ -95,7 +95,9 @@ test("dist/cards.css defines required layout, canvas mode, and dense tile primit
     ".cards-stack",
     ".cards-stack__fill",
     ".cards-stack__fit",
-    ".cards-viewport-workspace",
+    ".cards-workspace",
+    ".cards-workspace__primary",
+    ".cards-workspace__secondary",
     ".cards-split",
     ".cards-subgrid",
     ".cards-bento",
@@ -187,6 +189,21 @@ test("dist/cards.css declares dense tile packing, container queries, inline-size
     layoutCss,
     /overflow\s*:\s*hidden\s*;/,
     "@layer cards.layout must lock desktop Viewport mode to overflow: hidden",
+  );
+  assert.match(
+    layoutCss,
+    /\.cards-workspace\s*\{[\s\S]*?grid-template-columns\s*:\s*minmax\(0,\s*1\.85fr\)\s+minmax\(0,\s*1fr\)\s*;/,
+    "@layer cards.layout must define 65/35 asymmetric desktop grid (1.85fr / 1fr) on .cards-workspace",
+  );
+  assert.match(
+    layoutCss,
+    /\[data-cards-canvas="fluid"\]\s+\.cards-workspace__secondary[\s\S]*?position\s*:\s*sticky\s*;/,
+    "@layer cards.layout must make .cards-workspace__secondary a sticky rail in Fluid and Contained modes",
+  );
+  assert.match(
+    layoutCss,
+    /calc\(100dvh\s*-\s*var\(--cards-workspace-sticky-offset,\s*5\.5rem\)\)/,
+    "@layer cards.layout must bound sticky secondary rail height with --cards-workspace-sticky-offset",
   );
 });
 

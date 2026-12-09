@@ -11,7 +11,7 @@
     min-height: 0;
   }
 
-  .cards-list > .cards-card__body {
+  .cards-list .cards-card__body {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -35,9 +35,10 @@
     background-color: var(--cards-bg-inset);
   }
 
-  .cards-bento .cards-list > .cards-card__body,
-  .cards-shell .cards-list > .cards-card__body,
-  .cards-stack > .cards-list > .cards-card__body {
+  .cards-bento .cards-list .cards-card__body,
+  .cards-shell .cards-list .cards-card__body,
+  .cards-stack .cards-list .cards-card__body,
+  .cards-workspace .cards-list .cards-card__body {
     flex: 1 1 0;
     min-height: 0;
     display: flex;
@@ -46,14 +47,15 @@
 
   .cards-bento .cards-list__items,
   .cards-shell .cards-list__items,
-  .cards-stack > .cards-list .cards-list__items {
+  .cards-stack .cards-list__items,
+  .cards-workspace .cards-list__items {
     flex: 1 1 0;
     min-height: 0;
     max-height: none;
     overflow-y: auto;
   }
 
-  .cards-overlay-dialog .cards-list > .cards-card__body {
+  .cards-overlay-dialog .cards-list .cards-card__body {
     flex: 1 1 auto;
     min-height: 0;
   }
@@ -66,7 +68,7 @@
   }
 
   @container cards-bento (max-width: 37.999rem) {
-    .cards-bento .cards-list > .cards-card__body {
+    .cards-bento .cards-list .cards-card__body {
       flex: 1 1 auto;
     }
 
@@ -77,11 +79,33 @@
   }
 
   @media (max-width: 39.999rem) {
-    .cards-bento .cards-list > .cards-card__body {
+    .cards-bento .cards-list .cards-card__body {
       flex: 1 1 auto;
     }
 
     .cards-bento .cards-list__items {
+      flex: 1 1 auto;
+      max-height: 24rem;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .cards-workspace .cards-list .cards-card__body {
+      flex: 1 1 auto;
+    }
+
+    .cards-workspace .cards-list__items {
+      flex: 1 1 auto;
+      max-height: 24rem;
+    }
+  }
+
+  @media (max-height: 759px) {
+    [data-cards-canvas="viewport"] .cards-workspace .cards-list .cards-card__body {
+      flex: 1 1 auto;
+    }
+
+    [data-cards-canvas="viewport"] .cards-workspace .cards-list__items {
       flex: 1 1 auto;
       max-height: 24rem;
     }
