@@ -2,7 +2,7 @@
 
 **Context-Aware Responsive Design System**
 
-Version: `0.4.0-beta.1` | Idioma: Espanol | [English (README.md)](./README.md)
+Version: `1.0.0-rc.1` | Idioma: Espanol | [English (README.md)](./README.md)
 
 C.A.R.D.S. es un sistema de diseno CSS-first, guiado por JSON Schema y Vanilla-first, construido para interfaces de tarjetas adaptativas que responden al contexto del contenedor en lugar de depender solo de breakpoints de viewport.
 
