@@ -1,10 +1,7 @@
 import "@cards/css";
 import "./style.css";
-import { CARDS_VERSION } from "@cards/core";
 
 type ThemeName = "dark" | "light";
-type AccentName = "signal" | "transit" | "monochrome";
-type DensityName = "comfortable" | "compact";
 type StatusTone = "accent" | "success" | "warning" | "danger" | "info";
 type TornamesaId = "zona-g" | "av-chile";
 type Calle8Mode = "ambos" | "uno-outdoor";
@@ -43,19 +40,8 @@ interface DaySpec {
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const THEMES: readonly { value: ThemeName; label: string }[] = [
-  { value: "dark", label: "Dark" },
-  { value: "light", label: "Light" },
-];
-
-const ACCENTS: readonly { value: AccentName; label: string }[] = [
-  { value: "signal", label: "Signal" },
-  { value: "transit", label: "Transit" },
-  { value: "monochrome", label: "Monochrome" },
-];
-
-const DENSITIES: readonly { value: DensityName; label: string }[] = [
-  { value: "comfortable", label: "Comfortable" },
-  { value: "compact", label: "Compact" },
+  { value: "dark", label: "Oscuro" },
+  { value: "light", label: "Claro" },
 ];
 
 const TORNAMESA_OPTIONS: Record<
@@ -70,29 +56,29 @@ const TORNAMESA_OPTIONS: Record<
     title: "Tornamesa Zona G",
     meta: "4.8 | LIBRERÍA + VINILOS + CAFÉ | HASTA 19:00",
     stop: {
-      name: "Tornamesa Zona G (Seleccionada)",
+      name: "Tornamesa Zona G",
       badges: [
         { label: "4.8", tone: "success" },
         { label: "LIBRERÍA + VINILOS + CAFÉ", tone: "accent" },
         { label: "HASTA 19:00" },
       ],
       description:
-        "Punto medio ideal: libros de psicología y literatura junto a vinilos y café de especialidad antes de arrancar la noche.",
+        "Librería independiente, discos en vinilo y café de especialidad en un mismo espacio para perderse la tarde entera.",
     },
   },
   "av-chile": {
     title: "Tornamesa Av. Chile",
     meta: "4.8 | SECTOR 72 | HASTA 19:00",
     stop: {
-      name: "Tornamesa Av. Chile (Seleccionada)",
+      name: "Tornamesa Av. Chile",
       badges: [
         { label: "4.8", tone: "success" },
-        { label: "BOOKSTORE", tone: "accent" },
+        { label: "LIBRERÍA + VINILOS", tone: "accent" },
         { label: "SECTOR 72" },
         { label: "HASTA 19:00" },
       ],
       description:
-        "Misma esencia de libros y música si la logística del día favorece el corredor de la Calle 72.",
+        "Alternativa en el sector de la 72 con la misma mezcla de libros, música y café si queda mejor por ruta.",
     },
   },
 };
@@ -102,34 +88,34 @@ const DAYS: readonly DaySpec[] = [
     id: "day-01",
     index: "01",
     dateLabel: "MIÉRCOLES 16 DIC",
-    title: "Centro histórico y cultura",
+    title: "Centro histórico y arte",
     shortTitle: "Centro histórico",
     venueSubtitle: "La Candelaria + Museo Botero",
-    tag: "PRESUPUESTO BAJO",
+    tag: "CULTURA",
     tagTone: "success",
-    statusPill: "BAJO",
+    statusPill: "CULTURA",
     statusTone: "success",
-    summary: "Candelaria + Botero (entrada libre)",
+    summary: "La Candelaria + Museo Botero",
     stops: [
       {
         name: "La Candelaria",
         badges: [
-          { label: "CAMINATA" },
+          { label: "RECORRIDO" },
           { label: "ENTRADA LIBRE", tone: "success" },
         ],
         description:
-          "Caminata urbana, arquitectura colonial, murales y cafés independientes; movimiento suave para su lado atlético sin plan deportivo pesado.",
+          "Caminata tranquila entre arquitectura colonial, murales y cafés independientes para arrancar la semana con la esencia clásica de Bogotá.",
       },
       {
         name: "Museo Botero",
         badges: [
           { label: "4.8", tone: "success" },
-          { label: "ARTE", tone: "accent" },
-          { label: "ENTRADA GRATUITA", tone: "success" },
+          { label: "MUSEO DE ARTE", tone: "accent" },
+          { label: "ENTRADA LIBRE", tone: "success" },
           { label: "MIÉ-SÁB HASTA 19:00" },
         ],
         description:
-          "Plan tranquilo, visual e introspectivo afín a lectura y psicología.",
+          "Parada clásica a pocos pasos, ideal para recorrer con calma y conversar entre salas.",
       },
     ],
   },
@@ -137,29 +123,29 @@ const DAYS: readonly DaySpec[] = [
     id: "day-02",
     index: "02",
     dateLabel: "JUEVES 17 DIC",
-    title: "Día de descanso",
-    shortTitle: "Descanso activo",
-    venueSubtitle: "Buffer energía / ventana concierto",
-    tag: "REST BUFFER",
+    title: "Día libre",
+    shortTitle: "Día libre",
+    venueSubtitle: "Descanso o plan espontáneo",
+    tag: "PAUSA",
     tagTone: "info",
-    statusPill: "REST",
+    statusPill: "LIBRE",
     statusTone: "info",
-    summary: "Pausa para recargar batería social",
+    summary: "Pausa abierta en medio de la semana",
     restMessage:
-      "Pausa para recargar energía, hacer pendientes propios o acomodar el concierto si cae por estas fechas.",
+      "Día abierto para descansar, hacer planes espontáneos o acomodar el concierto si coincide en estas fechas.",
   },
   {
     id: "day-03",
     index: "03",
     dateLabel: "VIERNES 18 DIC",
-    title: "Atardecer en las alturas + previa electrónica chill",
+    title: "Atardecer en las alturas y música chill",
     shortTitle: "Colpatria + Mad Radio",
     venueSubtitle: "Mirador PH + Bar / Estudio",
     tag: "TARDE / NOCHE",
     tagTone: "accent",
-    statusPill: "CHILL",
+    statusPill: "NOCHE",
     statusTone: "accent",
-    summary: "Colpatria PH + Mad Radio Bogotá",
+    summary: "Mirador Colpatria PH + Mad Radio Bogotá",
     stops: [
       {
         name: "Mirador Edificio Colpatria PH",
@@ -170,18 +156,17 @@ const DAYS: readonly DaySpec[] = [
           { label: "VIE 17:00-21:00" },
         ],
         description:
-          "Datazo de diciembre: pista de patinaje sobre hielo sintético en el helipuerto para su lado atlético. Aviso: llevar buena chaqueta por viento fuerte al caer la tarde.",
+          "Vista panorámica de la ciudad al atardecer. Dato especial de diciembre: pista de patinaje sobre hielo sintético en el helipuerto. Nota: llevar buena chaqueta porque el viento pega fuerte arriba.",
       },
       {
         name: "Mad Radio Bogotá",
         badges: [
           { label: "4.4", tone: "info" },
           { label: "BAR / ESTUDIO", tone: "accent" },
-          { label: "COP 40K-100K" },
           { label: "MIÉ-SÁB DESDE 20:00" },
         ],
         description:
-          "Curaduría electrónica y house en ambiente chill donde aún se puede charlar sin agotar la batería social.",
+          "Curaduría de electrónica y house en un formato bar-estudio perfecto para tomar algo, escuchar buena música y conversar cómodos.",
       },
     ],
   },
@@ -189,26 +174,25 @@ const DAYS: readonly DaySpec[] = [
     id: "day-04",
     index: "04",
     dateLabel: "SÁBADO 19 DIC",
-    title: "Día de pago, libros/vinilos y noche de rave",
+    title: "Libros, vinilos y noche de electrónica",
     shortTitle: "Tornamesa + Video Club",
     venueSubtitle: "Zona G / Av. Chile + Chapinero",
-    tag: "DÍA DE PAGO // RAVE",
+    tag: "VINILOS / CLUB",
     tagTone: "warning",
-    statusPill: "RAVE",
+    statusPill: "CLUB",
     statusTone: "warning",
-    summary: "Tornamesa (elegible) + Video Club",
+    summary: "Tornamesa + Video Club",
     hasTornamesaToggle: true,
     stops: [
       {
         name: "Video Club",
         badges: [
           { label: "4.3", tone: "info" },
-          { label: "CLUB / RAVE", tone: "warning" },
-          { label: "COP 20K-100K" },
+          { label: "CLUB", tone: "warning" },
           { label: "DESDE 21:00" },
         ],
         description:
-          "Dos salas de electrónica, house e indie dance más terraza al aire libre clave para respirar y bajar ruido cuando haga falta.",
+          "Dos salas con electrónica, house e indie dance, más terraza al aire libre para salir a tomar aire entre sets.",
       },
     ],
   },
@@ -216,15 +200,16 @@ const DAYS: readonly DaySpec[] = [
     id: "day-05",
     index: "05",
     dateLabel: "DOMINGO 20 DIC",
-    title: "Día de descanso",
-    shortTitle: "Recuperación post-rave",
+    title: "Día libre",
+    shortTitle: "Domingo tranquilo",
     venueSubtitle: "Sin agenda fija",
-    tag: "RECUPERACIÓN",
+    tag: "DESCANSO",
     tagTone: "info",
-    statusPill: "REST",
+    statusPill: "LIBRE",
     statusTone: "info",
-    summary: "Recuperación obligatoria post-rave",
-    restMessage: "Recuperación obligatoria post-rave.",
+    summary: "Descanso sin afán después del sábado",
+    restMessage:
+      "Jornada tranquila para dormir hasta tarde, almorzar sin afán y recargar energías después del sábado.",
   },
   {
     id: "day-06",
@@ -233,22 +218,21 @@ const DAYS: readonly DaySpec[] = [
     title: "Primera parada temática en la 8va Sur",
     shortTitle: "Universo de Alicia",
     venueSubtitle: "Calle 8 Sur // Reservar mesa",
-    tag: "RESERVAR MESA",
+    tag: "RESERVAR",
     tagTone: "danger",
     statusPill: "RESERVAR",
     statusTone: "danger",
-    summary: "Alicia y su conejo (reserva previa)",
+    summary: "El universo de Alicia y su conejo",
     stops: [
       {
         name: "Restaurante El universo de Alicia y su conejo",
         badges: [
           { label: "4.9", tone: "success" },
-          { label: "RESTAURANTE TEMÁTICO", tone: "accent" },
-          { label: "COP 40K-80K" },
+          { label: "TEMÁTICO", tone: "accent" },
           { label: "DESDE 12:00" },
         ],
         description:
-          "Decoración en blanco y negro estilo libro ilustrado, cócteles temáticos y platos variados. Dividido en días separados para no quemar la Calle 8 Sur. Nota: reservar con anticipación.",
+          "Ambientación completa en blanco y negro estilo libro ilustrado, cócteles de autor y carta variada. Recomendación: reservar mesa con anticipación.",
       },
     ],
   },
@@ -256,16 +240,16 @@ const DAYS: readonly DaySpec[] = [
     id: "day-07",
     index: "07",
     dateLabel: "MARTES 22 DIC",
-    title: "Día de descanso",
-    shortTitle: "Pausa pre-Navidad",
-    venueSubtitle: "Respiro antes de cierre",
-    tag: "PAUSA PRE-NAVIDAD",
+    title: "Día libre",
+    shortTitle: "Pausa en la semana",
+    venueSubtitle: "Tarde abierta o café pendiente",
+    tag: "PAUSA",
     tagTone: "info",
-    statusPill: "REST",
+    statusPill: "LIBRE",
     statusTone: "info",
-    summary: "Respiro previo a días navideños",
+    summary: "Espacio libre antes de los días navideños",
     restMessage:
-      "Pausa para no saturar la semana antes de los días navideños.",
+      "Espacio libre antes de los días navideños para bajar el ritmo o improvisar algún café pendiente.",
   },
   {
     id: "day-08",
@@ -274,22 +258,21 @@ const DAYS: readonly DaySpec[] = [
     title: "Cierre literario en la 8va Sur",
     shortTitle: "Universo del Principito",
     venueSubtitle: "Calle 8 Sur // Reservar mesa",
-    tag: "RESERVAR MESA",
+    tag: "RESERVAR",
     tagTone: "danger",
     statusPill: "RESERVAR",
     statusTone: "danger",
-    summary: "El Principito (cierre literario)",
+    summary: "El universo del principito",
     stops: [
       {
         name: "Restaurante el universo del principito",
         badges: [
           { label: "4.9", tone: "success" },
           { label: "COCINA ECLÉCTICA", tone: "accent" },
-          { label: "COP 60K-100K" },
           { label: "DESDE 12:00" },
         ],
         description:
-          "Cierre literario acogedor con cocina internacional y asiática, espacios cuidados para fotos y conversación larga. Nota: reservar mesa antes de ir.",
+          "Cierre acogedor de inspiración literaria con cocina internacional y asiática, pensado para fotos y sobremesa larga. Recomendación: reservar mesa antes de ir.",
       },
     ],
   },
@@ -488,10 +471,7 @@ function createCardHeader(
   return header;
 }
 
-function createFooter(
-  leftText: string,
-  rightText: string,
-): HTMLElement {
+function createFooter(leftText: string, rightText: string): HTMLElement {
   const footer = document.createElement("footer");
   footer.className = "cards-card__footer";
 
@@ -711,7 +691,7 @@ function buildRestEmptyBlock(message: string): HTMLDivElement {
 
   const title = document.createElement("p");
   title.className = "cards-empty__title";
-  title.textContent = "REST // SIN PARADAS FIJAS";
+  title.textContent = "DÍA LIBRE // SIN HORARIOS FIJOS";
 
   const desc = document.createElement("p");
   desc.className = "cards-empty__description cards-prose";
@@ -742,23 +722,23 @@ function buildHeroCard(): HTMLElement {
 
   const kicker = document.createElement("p");
   kicker.className = "cards-card__kicker";
-  kicker.textContent = "BOGOTA CIRCUIT // DIC 16 - DIC 23";
+  kicker.textContent = "BOGOTÁ // 16 AL 23 DE DICIEMBRE";
 
   const title = document.createElement("h1");
   title.className = "cards-hero__title";
-  title.textContent = "Oritinerary: Cultura, Electrónica y Literatura";
+  title.textContent = "Ruta Bogotá: Cultura, Música y Cafés";
 
   const subtitle = document.createElement("p");
   subtitle.className = "cards-card__subtitle cards-prose";
   subtitle.textContent =
-    "Plan equilibrado combinando música electrónica/house, planes visuales y circuitos literarios, cuidando el presupuesto antes del día de pago (19 dic) y protegiendo la batería social con días de descanso intercalados.";
+    "Una semana intercalando recorridos históricos, miradores, vinilos, electrónica y cenas temáticas, dejando días libres en el medio para disfrutar cada plan sin afán.";
 
   const meta = document.createElement("div");
   meta.className = "cards-hero__meta";
   meta.appendChild(createBadge("8 DÍAS", "accent"));
-  meta.appendChild(createBadge("5 ACTIVOS / 3 DESCANSO", "success"));
-  meta.appendChild(createBadge("DÍA DE PAGO: 19 DIC", "warning"));
-  meta.appendChild(createBadge("MODO FLUID"));
+  meta.appendChild(createBadge("5 JORNADAS", "success"));
+  meta.appendChild(createBadge("3 DÍAS LIBRES", "info"));
+  meta.appendChild(createBadge("5 SECTORES"));
 
   content.appendChild(kicker);
   content.appendChild(title);
@@ -769,10 +749,7 @@ function buildHeroCard(): HTMLElement {
   top.appendChild(content);
   body.appendChild(top);
 
-  const footer = createFooter(
-    "MYTHIC SIGNAL 02 // FLUID SHOWCASE",
-    "BOGOTÁ D.C. // DIC 16 - 23",
-  );
+  const footer = createFooter("GUÍA DE VIAJE // BOGOTÁ", "16 - 23 DE DICIEMBRE");
 
   card.appendChild(body);
   card.appendChild(footer);
@@ -787,12 +764,12 @@ function buildDossierContent(): HTMLDivElement {
   grid.className = "cards-dossier__grid";
 
   const entries: readonly [string, string][] = [
-    ["VENTANA", "16 DIC -> 23 DIC"],
-    ["FASE 1 (16-18)", "Presupuesto bajo"],
-    ["FASE 2 (19-23)", "Presupuesto liberado"],
-    ["CADENCIA", "1:1 con pausas activas"],
-    ["CRUCE MUSICAL", "Electrónica / House / Indie"],
-    ["ALERTA CLIMA", "Chaqueta obligatoria en PH"],
+    ["FECHAS", "16 dic -> 23 dic"],
+    ["RITMO", "Planes + días libres intercalados"],
+    ["AMBIENTE", "Arte, vinilos, electrónica y café"],
+    ["RESERVAS", "2 restaurantes por agendar"],
+    ["RECOMENDACIÓN", "Chaqueta abrigada para el mirador"],
+    ["CIUDAD", "Bogotá D.C. (2.600 m)"],
   ];
 
   for (const [key, value] of entries) {
@@ -843,24 +820,21 @@ function buildDossierCard(
   body.className = "cards-card__body";
   body.appendChild(buildDossierContent());
 
-  const footer = createFooter(
-    "CALIBRACIÓN DUAL // 5 ZONAS",
-    "FASE 1 BAJA -> FASE 2 LIBERADA",
-  );
+  const footer = createFooter("RESUMEN DEL PLAN", "5 SECTORES DE BOGOTÁ");
   const collapsible = createCollapsibleSection(body, footer);
   const collapse = createCollapseTrigger(
     card,
     collapsible,
-    "Parámetros del Circuito",
+    "Detalles del recorrido",
   );
 
-  const expandBtn = createExpandTrigger("Ampliar Parámetros del Circuito", () => {
+  const expandBtn = createExpandTrigger("Ampliar Detalles del recorrido", () => {
     onExpand(
       {
-        kicker: "BRIEFING // CALIBRACIÓN DUAL",
-        title: "Parámetros del Circuito",
-        badge: createBadge("6 PARÁMETROS", "accent"),
-        footerLeft: "CALIBRACIÓN DUAL // 5 ZONAS",
+        kicker: "RESUMEN DEL PLAN",
+        title: "Detalles del recorrido",
+        badge: createBadge("GUÍA", "accent"),
+        footerLeft: "RESUMEN DEL PLAN // 5 SECTORES",
         buildContent: buildDossierContent,
       },
       expandBtn,
@@ -868,11 +842,11 @@ function buildDossierCard(
   });
 
   const header = createCardHeader(
-    "BRIEFING // CALIBRACIÓN DUAL",
-    "Parámetros del Circuito",
-    createSummaryTag("16-23 Dic | 2 fases | 5 zonas"),
+    "RESUMEN DEL PLAN",
+    "Detalles del recorrido",
+    createSummaryTag("16-23 dic | 5 sectores | 2 reservas"),
     createHeaderTools(
-      createBadge("6 PARÁMETROS", "accent"),
+      createBadge("GUÍA", "accent"),
       createHeaderActions(collapse.button, expandBtn),
     ),
   );
@@ -914,7 +888,9 @@ function buildDayCard(
         for (const [id, btn] of buttons) {
           btn.setAttribute("aria-pressed", String(id === selected));
         }
-        detailHost.replaceChildren(buildStopBlock(TORNAMESA_OPTIONS[selected].stop));
+        detailHost.replaceChildren(
+          buildStopBlock(TORNAMESA_OPTIONS[selected].stop),
+        );
       };
 
       for (const id of ["zona-g", "av-chile"] as const) {
@@ -1015,18 +991,18 @@ function buildCalibrationCard(): HTMLElement {
   const textQuestions: readonly { id: string; label: string; placeholder: string }[] = [
     {
       id: "cal-concierto",
-      label: "1. Fecha y zona del concierto de Oriana",
-      placeholder: "Ej. Jue 17 en Movistar Arena (bloquea descanso posterior)",
+      label: "1. Fecha y lugar del concierto",
+      placeholder: "Ej. Jueves 17 — para acomodar el día libre",
     },
     {
       id: "cal-salida",
-      label: "2. Fecha de salida / hasta cuándo se queda en Bogotá",
-      placeholder: "Ej. Vuelo el 24 dic en la tarde",
+      label: "2. Último día en Bogotá / vuelo de regreso",
+      placeholder: "Ej. Jueves 24 en la tarde",
     },
     {
       id: "cal-horarios",
-      label: "3. Disponibilidad de horarios entre semana",
-      placeholder: "Ej. Tardes y noches libres, vacaciones o ajuste a turno",
+      label: "3. Horarios disponibles entre semana",
+      placeholder: "Ej. Tardes y noches libres, o salida después de las 17:00",
     },
   ];
 
@@ -1055,12 +1031,12 @@ function buildCalibrationCard(): HTMLElement {
 
   const choiceLabel = document.createElement("span");
   choiceLabel.className = "cards-label";
-  choiceLabel.textContent = "4. Circuito Calle 8 Sur";
+  choiceLabel.textContent = "4. Plan en la Calle 8 Sur";
 
   const choiceGrid = document.createElement("div");
   choiceGrid.className = "cards-choice-grid";
   choiceGrid.setAttribute("role", "group");
-  choiceGrid.setAttribute("aria-label", "Estrategia para Calle 8 Sur");
+  choiceGrid.setAttribute("aria-label", "Preferencia para Calle 8 Sur");
 
   let calle8Mode: Calle8Mode = "ambos";
   const modeButtons = new Map<Calle8Mode, HTMLButtonElement>();
@@ -1074,20 +1050,20 @@ function buildCalibrationCard(): HTMLElement {
     }
     modeReadout.textContent =
       calle8Mode === "ambos"
-        ? "Modo activo: Alicia (Lun 21) y Principito (Mié 23) separados por pausa el Mar 22."
-        : "Modo activo: Elegir un solo restaurante en la 8va Sur y abrir espacio para un plan outdoor atlético.";
+        ? "Plan seleccionado: Alicia el lunes 21 y El Principito el miércoles 23, con el martes 22 libre en el medio."
+        : "Plan seleccionado: elegir uno de los dos restaurantes y aprovechar el otro día para un plan al aire libre.";
   };
 
   const calle8Options: readonly { id: Calle8Mode; title: string; meta: string }[] = [
     {
       id: "ambos",
-      title: "Ambos restaurantes en días separados",
-      meta: "Alicia (Lun 21) + pausa + Principito (Mié 23)",
+      title: "Los dos restaurantes en días separados",
+      meta: "Alicia (Lun 21) + día libre + Principito (Mié 23)",
     },
     {
       id: "uno-outdoor",
-      title: "Elegir uno + sumar plan outdoor atlético",
-      meta: "Libera un día para caminata o bici urbana",
+      title: "Elegir uno + sumar un plan al aire libre",
+      meta: "Deja un día abierto para caminata o parque",
     },
   ];
 
@@ -1120,23 +1096,16 @@ function buildCalibrationCard(): HTMLElement {
   body.appendChild(fields);
   body.appendChild(choiceField);
 
-  const footer = createFooter(
-    "NOTAS LOCALES // SIN BACKEND",
-    "4 PARÁMETROS ABIERTOS",
-  );
+  const footer = createFooter("NOTAS COMPARTIDAS", "DETALLES POR CONFIRMAR");
   const collapsible = createCollapsibleSection(body, footer);
-  const collapse = createCollapseTrigger(
-    card,
-    collapsible,
-    "Parámetros por Confirmar",
-  );
+  const collapse = createCollapseTrigger(card, collapsible, "Notas del viaje");
 
   const header = createCardHeader(
-    "AJUSTE FINO // 4 PREGUNTAS ABIERTAS",
-    "Parámetros por Confirmar",
-    createSummaryTag("Concierto, salida, horarios y Calle 8 Sur"),
+    "POR COORDINAR // DETALLES ABIERTOS",
+    "Notas del viaje",
+    createSummaryTag("Concierto, regreso, horarios y Calle 8 Sur"),
     createHeaderTools(
-      createBadge("CALIBRACIÓN", "info"),
+      createBadge("FLEXIBLE", "info"),
       createHeaderActions(collapse.button),
     ),
   );
@@ -1161,16 +1130,16 @@ function buildTelemetryContent(): HTMLDivElement {
     tone?: StatusTone;
   }[] = [
     {
-      label: "DÍAS ACTIVOS",
+      label: "JORNADAS CON PLAN",
       value: "5 / 8",
-      delta: "37.5% descanso",
+      delta: "3 días libres",
       accent: true,
       tone: "success",
     },
     {
-      label: "RATING PROMEDIO",
+      label: "CALIFICACIÓN MEDIA",
       value: "4.7",
-      delta: "7 sitios calificados",
+      delta: "7 lugares seleccionados",
       tone: "info",
     },
   ];
@@ -1209,13 +1178,13 @@ function buildTelemetryContent(): HTMLDivElement {
     tone: StatusTone;
   }[] = [
     {
-      label: "Cobertura de descanso",
+      label: "Días libres",
       readout: "3 / 8 días (38%)",
       percent: 38,
       tone: "info",
     },
     {
-      label: "Sitios con reserva previa",
+      label: "Lugares con reserva",
       readout: "2 / 8 paradas (25%)",
       percent: 25,
       tone: "warning",
@@ -1277,20 +1246,20 @@ function buildTelemetryContent(): HTMLDivElement {
       tone: "success",
     },
     {
-      label: "RESERVA PREVIA",
-      value: "2 locales",
+      label: "CON RESERVA",
+      value: "2 cenas",
       meta: "Alicia + Principito",
       tone: "warning",
     },
     {
-      label: "ESCENA NOCTURNA",
-      value: "2 stops",
+      label: "MÚSICA Y NOCHE",
+      value: "2 paradas",
       meta: "Mad Radio + Video Club",
     },
     {
-      label: "BONUS DICIEMBRE",
+      label: "EXTRA DICIEMBRE",
       value: "Helipuerto",
-      meta: "Pista hielo Colpatria",
+      meta: "Pista de hielo Colpatria",
       tone: "info",
     },
   ];
@@ -1334,20 +1303,21 @@ function buildTelemetryCard(
   body.className = "cards-card__body";
   body.appendChild(buildTelemetryContent());
 
-  const footer = createFooter(
-    "BALANCE ENERGÍA // PRESUPUESTO",
-    "5 ACTIVOS / 3 REST",
-  );
+  const footer = createFooter("RITMO DE LA SEMANA", "5 JORNADAS / 3 LIBRES");
   const collapsible = createCollapsibleSection(body, footer);
-  const collapse = createCollapseTrigger(card, collapsible, "Ritmo y Presupuesto");
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Balance del itinerario",
+  );
 
-  const expandBtn = createExpandTrigger("Ampliar Ritmo y Presupuesto", () => {
+  const expandBtn = createExpandTrigger("Ampliar Balance del itinerario", () => {
     onExpand(
       {
-        kicker: "TELEMETRÍA // BALANCE DEL PLAN",
-        title: "Ritmo y Presupuesto",
-        badge: createBadge("4.7 AVG", "success"),
-        footerLeft: "BALANCE ENERGÍA // PRESUPUESTO",
+        kicker: "RITMO DE LA SEMANA",
+        title: "Balance del itinerario",
+        badge: createBadge("4.7 MEDIA", "success"),
+        footerLeft: "RITMO DE LA SEMANA // 16 - 23 DIC",
         buildContent: buildTelemetryContent,
       },
       expandBtn,
@@ -1355,11 +1325,11 @@ function buildTelemetryCard(
   });
 
   const header = createCardHeader(
-    "TELEMETRÍA // BALANCE DEL PLAN",
-    "Ritmo y Presupuesto",
-    createSummaryTag("5/8 activos | 4.7 rating"),
+    "RITMO DE LA SEMANA",
+    "Balance del itinerario",
+    createSummaryTag("5 jornadas | 3 días libres | 4.7"),
     createHeaderTools(
-      createBadge("4.7 AVG", "success"),
+      createBadge("4.7 MEDIA", "success"),
       createHeaderActions(collapse.button, expandBtn),
     ),
   );
@@ -1446,21 +1416,21 @@ function buildTimelineCard(
   body.className = "cards-card__body";
   body.appendChild(buildTimelineList(onSelectDay, activeDayId, registerRow));
 
-  const footer = createFooter("ÍNDICE INTERACTIVO", "8 DÍAS // DIC 16-23");
+  const footer = createFooter("MAPA DE DÍAS", "16 - 23 DE DICIEMBRE");
   const collapsible = createCollapsibleSection(body, footer);
   const collapse = createCollapseTrigger(
     card,
     collapsible,
-    "Timeline Dic 16 - Dic 23",
+    "Agenda 16 - 23 Dic",
   );
 
-  const expandBtn = createExpandTrigger("Ampliar Timeline Dic 16 - Dic 23", () => {
+  const expandBtn = createExpandTrigger("Ampliar Agenda 16 - 23 Dic", () => {
     onExpand(
       {
-        kicker: "ÍNDICE CRONOLÓGICO // 8 DÍAS",
-        title: "Timeline Dic 16 - Dic 23",
+        kicker: "MAPA DE DÍAS // 8 JORNADAS",
+        title: "Agenda 16 - 23 Dic",
         badge: createBadge("8 DÍAS", "accent"),
-        footerLeft: "ÍNDICE INTERACTIVO // DIC 16-23",
+        footerLeft: "MAPA DE DÍAS // 16 - 23 DE DICIEMBRE",
         buildContent: () => buildTimelineList(onSelectDay, activeDayId),
       },
       expandBtn,
@@ -1468,9 +1438,9 @@ function buildTimelineCard(
   });
 
   const header = createCardHeader(
-    "ÍNDICE CRONOLÓGICO // 8 DÍAS",
-    "Timeline Dic 16 - Dic 23",
-    createSummaryTag("Dic 16 -> Dic 23 (click para saltar)"),
+    "MAPA DE DÍAS // 8 JORNADAS",
+    "Agenda 16 - 23 Dic",
+    createSummaryTag("Toca cualquier día para ir directo"),
     createHeaderTools(
       createBadge("8 DÍAS", "accent"),
       createHeaderActions(collapse.button, expandBtn),
@@ -1496,7 +1466,10 @@ function bootstrap(): void {
 
   let selectedTornamesa: TornamesaId = "zona-g";
   let activeDayId = DAYS[0]?.id ?? "day-01";
-  const dayHandles = new Map<string, { element: HTMLElement; collapse: CollapseHandle }>();
+  const dayHandles = new Map<
+    string,
+    { element: HTMLElement; collapse: CollapseHandle }
+  >();
   const timelineRows = new Map<string, HTMLLIElement>();
 
   const setActiveTimelineRow = (dayId: string) => {
@@ -1527,7 +1500,7 @@ function bootstrap(): void {
     });
   };
 
-  // Top chrome bar
+  // Minimal top bar
   const topbar = document.createElement("header");
   topbar.className = "cards-surface ori-topbar";
 
@@ -1536,18 +1509,9 @@ function bootstrap(): void {
 
   const wordmark = document.createElement("p");
   wordmark.className = "ori-topbar__wordmark";
-  wordmark.textContent = "ORITINERARY // BOGOTA";
-
-  const releaseBadge = createBadge(`v${CARDS_VERSION}`, "accent");
-
-  const backLink = document.createElement("a");
-  backLink.className = "cards-button cards-button--sm";
-  backLink.href = "/";
-  backLink.textContent = "Catalogo";
+  wordmark.textContent = "BOGOTÁ // 16 - 23 DIC";
 
   brand.appendChild(wordmark);
-  brand.appendChild(releaseBadge);
-  brand.appendChild(backLink);
 
   const controls = document.createElement("div");
   controls.className = "ori-topbar__controls";
@@ -1557,23 +1521,9 @@ function bootstrap(): void {
       rootEl.setAttribute("data-cards-theme", theme);
     }),
   );
-  controls.appendChild(
-    createToggleGroup("Acento", ACCENTS, "signal", (accent) => {
-      rootEl.setAttribute("data-cards-accent", accent);
-    }),
-  );
-  controls.appendChild(
-    createToggleGroup("Densidad", DENSITIES, "comfortable", (density) => {
-      rootEl.setAttribute("data-cards-density", density);
-    }),
-  );
 
   const batchGroup = document.createElement("div");
   batchGroup.className = "ori-control-group";
-
-  const batchLabel = document.createElement("span");
-  batchLabel.className = "ori-control-label";
-  batchLabel.textContent = "Días";
 
   const batchRow = document.createElement("div");
   batchRow.className = "ori-button-row";
@@ -1581,7 +1531,7 @@ function bootstrap(): void {
   const expandAllBtn = document.createElement("button");
   expandAllBtn.type = "button";
   expandAllBtn.className = "cards-button cards-button--sm";
-  expandAllBtn.textContent = "Expandir todos";
+  expandAllBtn.textContent = "Expandir todo";
   expandAllBtn.addEventListener("click", () => {
     for (const handle of dayHandles.values()) {
       handle.collapse.setCollapsed(false);
@@ -1591,7 +1541,7 @@ function bootstrap(): void {
   const collapseAllBtn = document.createElement("button");
   collapseAllBtn.type = "button";
   collapseAllBtn.className = "cards-button cards-button--sm";
-  collapseAllBtn.textContent = "Colapsar todos";
+  collapseAllBtn.textContent = "Colapsar todo";
   collapseAllBtn.addEventListener("click", () => {
     for (const handle of dayHandles.values()) {
       handle.collapse.setCollapsed(true);
@@ -1600,7 +1550,6 @@ function bootstrap(): void {
 
   batchRow.appendChild(expandAllBtn);
   batchRow.appendChild(collapseAllBtn);
-  batchGroup.appendChild(batchLabel);
   batchGroup.appendChild(batchRow);
   controls.appendChild(batchGroup);
 
@@ -1614,7 +1563,7 @@ function bootstrap(): void {
 
   const primary = document.createElement("section");
   primary.className = "cards-workspace__primary cards-stack";
-  primary.setAttribute("aria-label", "Itinerario cronológico");
+  primary.setAttribute("aria-label", "Itinerario día por día");
 
   primary.appendChild(buildHeroCard());
   primary.appendChild(buildDossierCard(overlay.open));
@@ -1636,7 +1585,7 @@ function bootstrap(): void {
 
   const secondary = document.createElement("aside");
   secondary.className = "cards-workspace__secondary cards-stack";
-  secondary.setAttribute("aria-label", "Telemetría e índice");
+  secondary.setAttribute("aria-label", "Resumen y mapa de días");
 
   secondary.appendChild(buildTelemetryCard(overlay.open));
   secondary.appendChild(
