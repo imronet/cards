@@ -1,3 +1,4 @@
+import { isSafeUrl } from "./sanitize.js";
 import {
   CALENDAR_DAY_STATUSES,
   CALENDAR_LEGEND_VARIANTS,
@@ -8,12 +9,15 @@ import {
   CARD_DENSITIES,
   CARD_ID_PATTERN,
   CARD_PRIORITIES,
+  CARD_SLOT_ID_PATTERN,
+  CARD_SLOT_NAMES,
   CARD_STATES,
   CARD_TILES,
   CARD_TONES,
   CARD_ZONES,
   GALLERY_ASPECT_RATIOS,
   GALLERY_LAYOUTS,
+  LOCALE_KEY_PATTERN,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
 } from "./types.js";
@@ -23,6 +27,7 @@ import type {
   CardValidationError,
   CardValidationErrorCode,
   CardValidationResult,
+  UrlSanitizationContext,
 } from "./types.js";
 
 type JsonObject = Record<string, unknown>;
@@ -43,6 +48,7 @@ const BASE_KEYS = [
   "collapsedSummary",
   "expandable",
   "state",
+  "slots",
   "header",
   "metaStrip",
   "callouts",
@@ -72,6 +78,8 @@ const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
   map: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.map]),
   calendar: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.calendar]),
 };
+
+const ALL_SLOT_KEYS: ReadonlySet<string> = new Set(CARD_SLOT_NAMES);
 
 const HEADER_KEYS = new Set(["kicker", "title", "subtitle", "badge", "status"]);
 const BADGE_KEYS = new Set(["label", "variant"]);
@@ -192,6 +200,122 @@ function checkNonEmptyString(
   }
 
   return val;
+}
+
+function checkSafeUrl(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  required: boolean,
+  context: UrlSanitizationContext,
+  errors: CardValidationError[],
+): string | undefined {
+  const val = checkNonEmptyString(obj, key, basePath, required, errors);
+  if (val !== undefined && !isSafeUrl(val, context)) {
+    pushError(
+      errors,
+      joinPath(basePath, key),
+      key,
+      "UNSAFE_URL",
+      `Unsafe or disallowed URL for "${key}" in "${context}" context.`,
+    );
+    return undefined;
+  }
+  return val;
+}
+
+function validateLocalizedTextValue(
+  val: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (typeof val === "string") {
+    if (val.trim().length === 0) {
+      pushError(errors, path, field, "EMPTY_STRING", `Expected "${field}" to be a non-empty string.`);
+    }
+    return;
+  }
+
+  if (!isPlainObject(val)) {
+    pushError(
+      errors,
+      path,
+      field,
+      "INVALID_TYPE",
+      `Expected "${field}" to be a string or a localized text dictionary.`,
+    );
+    return;
+  }
+
+  const localeKeys = Object.keys(val).sort();
+  if (localeKeys.length === 0) {
+    pushError(
+      errors,
+      path,
+      field,
+      "EMPTY_LOCALIZED_TEXT",
+      `Expected "${field}" localized dictionary to contain at least one locale entry.`,
+    );
+    return;
+  }
+
+  for (const localeKey of localeKeys) {
+    const localePath = joinPath(path, localeKey);
+    if (!LOCALE_KEY_PATTERN.test(localeKey)) {
+      pushError(
+        errors,
+        localePath,
+        localeKey,
+        "INVALID_LOCALE",
+        `Invalid locale key "${localeKey}" (must match ${LOCALE_KEY_PATTERN.source}).`,
+      );
+      continue;
+    }
+
+    const entry = val[localeKey];
+    if (typeof entry !== "string") {
+      pushError(
+        errors,
+        localePath,
+        localeKey,
+        "INVALID_TYPE",
+        `Expected localized text for "${localeKey}" to be a string.`,
+      );
+    } else if (entry.trim().length === 0) {
+      pushError(
+        errors,
+        localePath,
+        localeKey,
+        "EMPTY_STRING",
+        `Expected localized text for "${localeKey}" to be a non-empty string.`,
+      );
+    }
+  }
+}
+
+function checkLocalizedText(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  required: boolean,
+  errors: CardValidationError[],
+): void {
+  const path = joinPath(basePath, key);
+  if (!hasOwn(obj, key)) {
+    if (required) {
+      pushError(
+        errors,
+        path,
+        key,
+        "REQUIRED_FIELD",
+        `Missing required localized text "${key}".`,
+      );
+    }
+    return;
+  }
+
+  validateLocalizedTextValue(obj[key], path, key, errors);
 }
 
 function checkOptionalRawString(
@@ -422,6 +546,49 @@ function checkArray<T = unknown>(
   }
 }
 
+function validateSlots(
+  value: unknown,
+  path: string,
+  archetype: CardArchetype | undefined,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, "slots", "INVALID_TYPE", 'Expected "slots" to be an object.');
+    return;
+  }
+
+  const keys = Object.keys(value).sort();
+  for (const key of keys) {
+    const slotPath = joinPath(path, key);
+    if (!ALL_SLOT_KEYS.has(key)) {
+      pushError(errors, slotPath, key, "UNKNOWN_PROPERTY", `Unknown slot key "${key}".`);
+      continue;
+    }
+
+    if (key === "map-canvas" && archetype !== undefined && archetype !== "map") {
+      pushError(
+        errors,
+        slotPath,
+        key,
+        "INVALID_SLOT",
+        'Slot "map-canvas" is only allowed on cards with type "map".',
+      );
+      continue;
+    }
+
+    const slotId = checkNonEmptyString(value, key, path, true, errors);
+    if (slotId !== undefined && !CARD_SLOT_ID_PATTERN.test(slotId)) {
+      pushError(
+        errors,
+        slotPath,
+        key,
+        "INVALID_PATTERN",
+        `Invalid slot identifier "${slotId}" for "${key}" (must match ${CARD_SLOT_ID_PATTERN.source}).`,
+      );
+    }
+  }
+}
+
 function validateBadge(
   value: unknown,
   path: string,
@@ -433,7 +600,7 @@ function validateBadge(
     return;
   }
   checkUnknownProperties(value, BADGE_KEYS, path, errors);
-  checkNonEmptyString(value, "label", path, true, errors);
+  checkLocalizedText(value, "label", path, true, errors);
   checkEnum(value, "variant", path, SEMANTIC_VARIANTS, false, errors);
 }
 
@@ -448,7 +615,7 @@ function validateStatus(
     return;
   }
   checkUnknownProperties(value, STATUS_KEYS, path, errors);
-  checkNonEmptyString(value, "label", path, true, errors);
+  checkLocalizedText(value, "label", path, true, errors);
   checkEnum(value, "variant", path, SEMANTIC_VARIANTS, false, errors);
   checkBoolean(value, "pulse", path, false, errors);
 }
@@ -465,9 +632,9 @@ function validateAction(
   }
   checkUnknownProperties(value, ACTION_KEYS, path, errors);
   checkNonEmptyString(value, "id", path, true, errors);
-  checkNonEmptyString(value, "label", path, true, errors);
+  checkLocalizedText(value, "label", path, true, errors);
   checkEnum(value, "variant", path, CARD_ACTION_VARIANTS, false, errors);
-  checkNonEmptyString(value, "href", path, false, errors);
+  checkSafeUrl(value, "href", path, false, "link", errors);
   checkBoolean(value, "disabled", path, false, errors);
 }
 
@@ -481,9 +648,9 @@ function validateHeader(
     return;
   }
   checkUnknownProperties(value, HEADER_KEYS, path, errors);
-  checkNonEmptyString(value, "kicker", path, false, errors);
-  checkNonEmptyString(value, "title", path, true, errors);
-  checkNonEmptyString(value, "subtitle", path, false, errors);
+  checkLocalizedText(value, "kicker", path, false, errors);
+  checkLocalizedText(value, "title", path, true, errors);
+  checkLocalizedText(value, "subtitle", path, false, errors);
   if (hasOwn(value, "badge")) {
     validateBadge(value.badge, joinPath(path, "badge"), "badge", errors);
   }
@@ -503,10 +670,10 @@ function validateMetaItem(
     return;
   }
   checkUnknownProperties(value, META_ITEM_KEYS, path, errors);
-  checkNonEmptyString(value, "label", path, false, errors);
-  checkNonEmptyString(value, "value", path, true, errors);
+  checkLocalizedText(value, "label", path, false, errors);
+  checkLocalizedText(value, "value", path, true, errors);
   checkBoolean(value, "accent", path, false, errors);
-  checkNonEmptyString(value, "href", path, false, errors);
+  checkSafeUrl(value, "href", path, false, "link", errors);
   checkNonEmptyString(value, "actionId", path, false, errors);
 }
 
@@ -522,8 +689,8 @@ function validateCallout(
   }
   checkUnknownProperties(value, CALLOUT_KEYS, path, errors);
   checkEnum(value, "variant", path, CARD_CALLOUT_VARIANTS, true, errors);
-  checkNonEmptyString(value, "title", path, false, errors);
-  checkNonEmptyString(value, "text", path, true, errors);
+  checkLocalizedText(value, "title", path, false, errors);
+  checkLocalizedText(value, "text", path, true, errors);
 }
 
 function validateNote(
@@ -536,8 +703,8 @@ function validateNote(
     return;
   }
   checkUnknownProperties(value, NOTE_KEYS, path, errors);
-  checkNonEmptyString(value, "kicker", path, false, errors);
-  checkNonEmptyString(value, "text", path, true, errors);
+  checkLocalizedText(value, "kicker", path, false, errors);
+  checkLocalizedText(value, "text", path, true, errors);
 }
 
 function validateEmptyState(
@@ -551,8 +718,8 @@ function validateEmptyState(
   }
   checkUnknownProperties(value, EMPTY_STATE_KEYS, path, errors);
   checkNonEmptyString(value, "code", path, false, errors);
-  checkNonEmptyString(value, "message", path, true, errors);
-  checkNonEmptyString(value, "actionLabel", path, false, errors);
+  checkLocalizedText(value, "message", path, true, errors);
+  checkLocalizedText(value, "actionLabel", path, false, errors);
   checkNonEmptyString(value, "actionId", path, false, errors);
 }
 
@@ -566,8 +733,8 @@ function validateFooter(
     return;
   }
   checkUnknownProperties(value, FOOTER_KEYS, path, errors);
-  checkNonEmptyString(value, "left", path, false, errors);
-  checkNonEmptyString(value, "right", path, false, errors);
+  checkLocalizedText(value, "left", path, false, errors);
+  checkLocalizedText(value, "right", path, false, errors);
   checkArray(
     value,
     "actions",
@@ -592,8 +759,8 @@ function validateHero(obj: JsonObject, errors: CardValidationError[]): void {
         checkNonEmptyString(emblem, "value", emblemPath, true, errors);
       } else if (kind === "image") {
         checkUnknownProperties(emblem, HERO_IMAGE_EMBLEM_KEYS, emblemPath, errors);
-        checkNonEmptyString(emblem, "src", emblemPath, true, errors);
-        checkNonEmptyString(emblem, "alt", emblemPath, true, errors);
+        checkSafeUrl(emblem, "src", emblemPath, true, "media", errors);
+        checkLocalizedText(emblem, "alt", emblemPath, true, errors);
       }
     }
   }
@@ -631,9 +798,9 @@ function validateTelemetry(obj: JsonObject, errors: CardValidationError[]): void
         return;
       }
       checkUnknownProperties(item, TELEMETRY_KPI_KEYS, itemPath, errors);
-      checkNonEmptyString(item, "label", itemPath, true, errors);
-      checkNonEmptyString(item, "value", itemPath, true, errors);
-      checkNonEmptyString(item, "delta", itemPath, false, errors);
+      checkLocalizedText(item, "label", itemPath, true, errors);
+      checkLocalizedText(item, "value", itemPath, true, errors);
+      checkLocalizedText(item, "delta", itemPath, false, errors);
       checkEnum(item, "variant", itemPath, SEMANTIC_VARIANTS, false, errors);
     },
     errors,
@@ -657,10 +824,10 @@ function validateTelemetry(obj: JsonObject, errors: CardValidationError[]): void
         return;
       }
       checkUnknownProperties(item, TELEMETRY_METER_KEYS, itemPath, errors);
-      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkLocalizedText(item, "label", itemPath, true, errors);
       checkNumber(item, "used", itemPath, { required: true, min: 0 }, errors);
       checkNumber(item, "total", itemPath, { required: true, exclusiveMin: 0 }, errors);
-      checkNonEmptyString(item, "unit", itemPath, false, errors);
+      checkLocalizedText(item, "unit", itemPath, false, errors);
       checkEnum(item, "variant", itemPath, SEMANTIC_VARIANTS, false, errors);
     },
     errors,
@@ -684,9 +851,9 @@ function validateTelemetry(obj: JsonObject, errors: CardValidationError[]): void
         return;
       }
       checkUnknownProperties(item, TELEMETRY_NODE_KEYS, itemPath, errors);
-      checkNonEmptyString(item, "label", itemPath, true, errors);
-      checkNonEmptyString(item, "value", itemPath, true, errors);
-      checkNonEmptyString(item, "meta", itemPath, false, errors);
+      checkLocalizedText(item, "label", itemPath, true, errors);
+      checkLocalizedText(item, "value", itemPath, true, errors);
+      checkLocalizedText(item, "meta", itemPath, false, errors);
       checkEnum(item, "variant", itemPath, SEMANTIC_VARIANTS, false, errors);
     },
     errors,
@@ -712,14 +879,14 @@ function validateDossier(obj: JsonObject, errors: CardValidationError[]): void {
         return;
       }
       checkUnknownProperties(item, DOSSIER_FIELD_KEYS, itemPath, errors);
-      checkNonEmptyString(item, "key", itemPath, true, errors);
-      checkNonEmptyString(item, "value", itemPath, true, errors);
+      checkLocalizedText(item, "key", itemPath, true, errors);
+      checkLocalizedText(item, "value", itemPath, true, errors);
       checkBoolean(item, "mono", itemPath, false, errors);
     },
     errors,
   );
 
-  checkNonEmptyString(obj, "bio", "$", false, errors);
+  checkLocalizedText(obj, "bio", "$", false, errors);
 
   checkArray(
     obj,
@@ -728,23 +895,7 @@ function validateDossier(obj: JsonObject, errors: CardValidationError[]): void {
     false,
     0,
     (item, itemPath, field) => {
-      if (typeof item !== "string") {
-        pushError(
-          errors,
-          itemPath,
-          field,
-          "INVALID_TYPE",
-          'Expected "chips" item to be a string.',
-        );
-      } else if (item.trim().length === 0) {
-        pushError(
-          errors,
-          itemPath,
-          field,
-          "EMPTY_STRING",
-          'Expected "chips" item to be a non-empty string.',
-        );
-      }
+      validateLocalizedTextValue(item, itemPath, field, errors);
     },
     errors,
   );
@@ -771,12 +922,12 @@ function validateList(obj: JsonObject, errors: CardValidationError[]): void {
       checkUnknownProperties(item, LIST_ITEM_KEYS, itemPath, errors);
       checkNonEmptyString(item, "id", itemPath, true, errors);
       checkNonEmptyString(item, "index", itemPath, false, errors);
-      checkNonEmptyString(item, "title", itemPath, true, errors);
-      checkNonEmptyString(item, "subtitle", itemPath, false, errors);
+      checkLocalizedText(item, "title", itemPath, true, errors);
+      checkLocalizedText(item, "subtitle", itemPath, false, errors);
       if (hasOwn(item, "badge")) {
         validateBadge(item.badge, joinPath(itemPath, "badge"), "badge", errors);
       }
-      checkNonEmptyString(item, "meta", itemPath, false, errors);
+      checkLocalizedText(item, "meta", itemPath, false, errors);
       checkNonEmptyString(item, "actionId", itemPath, false, errors);
       checkBoolean(item, "active", itemPath, false, errors);
     },
@@ -812,8 +963,8 @@ function validateStep(obj: JsonObject, errors: CardValidationError[]): void {
         return;
       }
       checkUnknownProperties(item, STEP_SECTION_KEYS, itemPath, errors);
-      checkNonEmptyString(item, "title", itemPath, true, errors);
-      checkNonEmptyString(item, "body", itemPath, false, errors);
+      checkLocalizedText(item, "title", itemPath, true, errors);
+      checkLocalizedText(item, "body", itemPath, false, errors);
       checkArray(
         item,
         "metaStrip",
@@ -856,7 +1007,7 @@ function validateStep(obj: JsonObject, errors: CardValidationError[]): void {
       }
       checkUnknownProperties(group, STEP_CHOICE_GROUP_KEYS, groupPath, errors);
       checkNonEmptyString(group, "id", groupPath, true, errors);
-      checkNonEmptyString(group, "label", groupPath, true, errors);
+      checkLocalizedText(group, "label", groupPath, true, errors);
       checkArray(
         group,
         "options",
@@ -876,8 +1027,8 @@ function validateStep(obj: JsonObject, errors: CardValidationError[]): void {
           }
           checkUnknownProperties(opt, STEP_CHOICE_OPTION_KEYS, optPath, errors);
           checkNonEmptyString(opt, "value", optPath, true, errors);
-          checkNonEmptyString(opt, "title", optPath, true, errors);
-          checkNonEmptyString(opt, "description", optPath, false, errors);
+          checkLocalizedText(opt, "title", optPath, true, errors);
+          checkLocalizedText(opt, "description", optPath, false, errors);
           checkBoolean(opt, "selected", optPath, false, errors);
         },
         errors,
@@ -905,8 +1056,8 @@ function validateStep(obj: JsonObject, errors: CardValidationError[]): void {
       }
       checkUnknownProperties(item, STEP_FIELD_KEYS, itemPath, errors);
       checkNonEmptyString(item, "id", itemPath, true, errors);
-      checkNonEmptyString(item, "label", itemPath, true, errors);
-      checkOptionalRawString(item, "placeholder", itemPath, errors);
+      checkLocalizedText(item, "label", itemPath, true, errors);
+      checkLocalizedText(item, "placeholder", itemPath, false, errors);
       checkOptionalRawString(item, "value", itemPath, errors);
       checkEnum(item, "kind", itemPath, STEP_FIELD_KINDS, false, errors);
     },
@@ -938,23 +1089,23 @@ function validateGallery(obj: JsonObject, errors: CardValidationError[]): void {
       }
       checkUnknownProperties(item, GALLERY_ITEM_KEYS, itemPath, errors);
       checkNonEmptyString(item, "id", itemPath, true, errors);
-      checkNonEmptyString(item, "src", itemPath, true, errors);
-      checkNonEmptyString(item, "alt", itemPath, true, errors);
-      checkNonEmptyString(item, "title", itemPath, false, errors);
-      checkNonEmptyString(item, "caption", itemPath, false, errors);
-      checkNonEmptyString(item, "meta", itemPath, false, errors);
+      checkSafeUrl(item, "src", itemPath, true, "media", errors);
+      checkLocalizedText(item, "alt", itemPath, true, errors);
+      checkLocalizedText(item, "title", itemPath, false, errors);
+      checkLocalizedText(item, "caption", itemPath, false, errors);
+      checkLocalizedText(item, "meta", itemPath, false, errors);
     },
     errors,
   );
 }
 
 function validateMap(obj: JsonObject, errors: CardValidationError[]): void {
-  checkNonEmptyString(obj, "place", "$", true, errors);
-  checkNonEmptyString(obj, "sector", "$", false, errors);
+  checkLocalizedText(obj, "place", "$", true, errors);
+  checkLocalizedText(obj, "sector", "$", false, errors);
   checkNumber(obj, "lat", "$", { required: true, min: -90, max: 90 }, errors);
   checkNumber(obj, "lng", "$", { required: true, min: -180, max: 180 }, errors);
-  checkNonEmptyString(obj, "externalUrl", "$", false, errors);
-  checkNonEmptyString(obj, "embedUrl", "$", false, errors);
+  checkSafeUrl(obj, "externalUrl", "$", false, "link", errors);
+  checkSafeUrl(obj, "embedUrl", "$", false, "embed", errors);
   checkBoolean(obj, "adaptiveFilter", "$", false, errors);
 
   checkArray(
@@ -976,12 +1127,12 @@ function validateMap(obj: JsonObject, errors: CardValidationError[]): void {
       }
       checkUnknownProperties(item, MAP_WAYPOINT_KEYS, itemPath, errors);
       checkNonEmptyString(item, "id", itemPath, true, errors);
-      checkNonEmptyString(item, "label", itemPath, true, errors);
-      checkNonEmptyString(item, "sector", itemPath, false, errors);
+      checkLocalizedText(item, "label", itemPath, true, errors);
+      checkLocalizedText(item, "sector", itemPath, false, errors);
       checkNumber(item, "lat", itemPath, { required: true, min: -90, max: 90 }, errors);
       checkNumber(item, "lng", itemPath, { required: true, min: -180, max: 180 }, errors);
-      checkNonEmptyString(item, "externalUrl", itemPath, false, errors);
-      checkNonEmptyString(item, "embedUrl", itemPath, false, errors);
+      checkSafeUrl(item, "externalUrl", itemPath, false, "link", errors);
+      checkSafeUrl(item, "embedUrl", itemPath, false, "embed", errors);
     },
     errors,
   );
@@ -1010,7 +1161,7 @@ function validateCalendar(obj: JsonObject, errors: CardValidationError[]): void 
         return;
       }
       checkUnknownProperties(item, CALENDAR_LEGEND_KEYS, itemPath, errors);
-      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkLocalizedText(item, "label", itemPath, true, errors);
       checkEnum(item, "variant", itemPath, CALENDAR_LEGEND_VARIANTS, true, errors);
     },
     errors,
@@ -1048,7 +1199,7 @@ function validateCalendar(obj: JsonObject, errors: CardValidationError[]): void 
 
       checkEnum(item, "status", itemPath, CALENDAR_DAY_STATUSES, true, errors);
       checkBoolean(item, "marker", itemPath, false, errors);
-      checkNonEmptyString(item, "label", itemPath, false, errors);
+      checkLocalizedText(item, "label", itemPath, false, errors);
       checkNonEmptyString(item, "actionId", itemPath, false, errors);
     },
     errors,
@@ -1085,9 +1236,13 @@ export function validateCardSpec(input: unknown): CardValidationResult {
   checkEnum(input, "priority", "$", CARD_PRIORITIES, false, errors);
   checkBoolean(input, "collapsible", "$", false, errors);
   checkBoolean(input, "defaultCollapsed", "$", false, errors);
-  checkNonEmptyString(input, "collapsedSummary", "$", false, errors);
+  checkLocalizedText(input, "collapsedSummary", "$", false, errors);
   checkBoolean(input, "expandable", "$", false, errors);
   checkEnum(input, "state", "$", CARD_STATES, false, errors);
+
+  if (hasOwn(input, "slots")) {
+    validateSlots(input.slots, "$.slots", archetype, errors);
+  }
 
   if (!hasOwn(input, "header")) {
     pushError(errors, "$.header", "header", "REQUIRED_FIELD", 'Missing required object "header".');

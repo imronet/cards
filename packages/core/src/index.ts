@@ -12,12 +12,16 @@ export {
   CARD_PRIORITIES,
   CARD_SCHEMA_DRAFT,
   CARD_SCHEMA_ID,
+  CARD_SLOT_ID_PATTERN,
+  CARD_SLOT_NAMES,
+  CARD_STANDARD_SLOT_NAMES,
   CARD_STATES,
   CARD_TILES,
   CARD_TONES,
   CARD_ZONES,
   GALLERY_ASPECT_RATIOS,
   GALLERY_LAYOUTS,
+  LOCALE_KEY_PATTERN,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
 } from "./types.js";
@@ -43,7 +47,10 @@ export type {
   CardMetaItem,
   CardNote,
   CardPriority,
+  CardSlotName,
+  CardSlots,
   CardSpec,
+  CardStandardSlotName,
   CardState,
   CardStatus,
   CardTile,
@@ -64,6 +71,8 @@ export type {
   HeroTextEmblem,
   ListCardSpec,
   ListItem,
+  LocalizedText,
+  LocalizedTextMap,
   MapCardSpec,
   MapWaypoint,
   SemanticVariant,
@@ -77,6 +86,9 @@ export type {
   TelemetryKpi,
   TelemetryMeter,
   TelemetryNode,
+  UrlSanitizationContext,
 } from "./types.js";
 
+export { isLocalizedText, resolveLocalizedText } from "./i18n.js";
+export { isSafeUrl, sanitizePlainText, sanitizeUrl } from "./sanitize.js";
 export { assertCardSpec, isValidIsoDate, validateCardSpec } from "./validator.js";

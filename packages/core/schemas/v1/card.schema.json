@@ -26,11 +26,50 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "LocalizedTextMap": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z]{2}(-[A-Z]{2})?$": { "$ref": "#/$defs/NonEmptyString" }
+      },
+      "additionalProperties": false
+    },
+    "LocalizedText": {
+      "oneOf": [
+        { "$ref": "#/$defs/NonEmptyString" },
+        { "$ref": "#/$defs/LocalizedTextMap" }
+      ]
+    },
     "CardId": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
       "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    },
+    "SlotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    },
+    "CardSlots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "header-actions": { "$ref": "#/$defs/SlotId" },
+        "body-inject": { "$ref": "#/$defs/SlotId" },
+        "footer": { "$ref": "#/$defs/SlotId" }
+      }
+    },
+    "MapCardSlots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "header-actions": { "$ref": "#/$defs/SlotId" },
+        "body-inject": { "$ref": "#/$defs/SlotId" },
+        "footer": { "$ref": "#/$defs/SlotId" },
+        "map-canvas": { "$ref": "#/$defs/SlotId" }
+      }
     },
     "CardArchetype": {
       "type": "string",
@@ -125,7 +164,7 @@
       "required": ["label"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/SemanticVariant" }
       }
     },
@@ -134,7 +173,7 @@
       "required": ["label"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/SemanticVariant" },
         "pulse": { "type": "boolean" }
       }
@@ -145,7 +184,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/NonEmptyString" },
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/CardActionVariant" },
         "href": { "$ref": "#/$defs/NonEmptyString" },
         "disabled": { "type": "boolean" }
@@ -156,9 +195,9 @@
       "required": ["title"],
       "additionalProperties": false,
       "properties": {
-        "kicker": { "$ref": "#/$defs/NonEmptyString" },
-        "title": { "$ref": "#/$defs/NonEmptyString" },
-        "subtitle": { "$ref": "#/$defs/NonEmptyString" },
+        "kicker": { "$ref": "#/$defs/LocalizedText" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "subtitle": { "$ref": "#/$defs/LocalizedText" },
         "badge": { "$ref": "#/$defs/CardBadge" },
         "status": { "$ref": "#/$defs/CardStatus" }
       }
@@ -168,8 +207,8 @@
       "required": ["value"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
-        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "value": { "$ref": "#/$defs/LocalizedText" },
         "accent": { "type": "boolean" },
         "href": { "$ref": "#/$defs/NonEmptyString" },
         "actionId": { "$ref": "#/$defs/NonEmptyString" }
@@ -181,8 +220,8 @@
       "additionalProperties": false,
       "properties": {
         "variant": { "$ref": "#/$defs/CardCalloutVariant" },
-        "title": { "$ref": "#/$defs/NonEmptyString" },
-        "text": { "$ref": "#/$defs/NonEmptyString" }
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "text": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "CardNote": {
@@ -190,8 +229,8 @@
       "required": ["text"],
       "additionalProperties": false,
       "properties": {
-        "kicker": { "$ref": "#/$defs/NonEmptyString" },
-        "text": { "$ref": "#/$defs/NonEmptyString" }
+        "kicker": { "$ref": "#/$defs/LocalizedText" },
+        "text": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "CardEmptyState": {
@@ -200,8 +239,8 @@
       "additionalProperties": false,
       "properties": {
         "code": { "$ref": "#/$defs/NonEmptyString" },
-        "message": { "$ref": "#/$defs/NonEmptyString" },
-        "actionLabel": { "$ref": "#/$defs/NonEmptyString" },
+        "message": { "$ref": "#/$defs/LocalizedText" },
+        "actionLabel": { "$ref": "#/$defs/LocalizedText" },
         "actionId": { "$ref": "#/$defs/NonEmptyString" }
       }
     },
@@ -209,8 +248,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "left": { "$ref": "#/$defs/NonEmptyString" },
-        "right": { "$ref": "#/$defs/NonEmptyString" },
+        "left": { "$ref": "#/$defs/LocalizedText" },
+        "right": { "$ref": "#/$defs/LocalizedText" },
         "actions": {
           "type": "array",
           "items": { "$ref": "#/$defs/CardAction" }
@@ -233,7 +272,7 @@
       "properties": {
         "kind": { "const": "image" },
         "src": { "$ref": "#/$defs/NonEmptyString" },
-        "alt": { "$ref": "#/$defs/NonEmptyString" }
+        "alt": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "HeroEmblem": {
@@ -247,9 +286,9 @@
       "required": ["label", "value"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
-        "value": { "$ref": "#/$defs/NonEmptyString" },
-        "delta": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "value": { "$ref": "#/$defs/LocalizedText" },
+        "delta": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/SemanticVariant" }
       }
     },
@@ -258,10 +297,10 @@
       "required": ["label", "used", "total"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "used": { "type": "number", "minimum": 0 },
         "total": { "type": "number", "exclusiveMinimum": 0 },
-        "unit": { "$ref": "#/$defs/NonEmptyString" },
+        "unit": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/SemanticVariant" }
       }
     },
@@ -270,9 +309,9 @@
       "required": ["label", "value"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
-        "value": { "$ref": "#/$defs/NonEmptyString" },
-        "meta": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "value": { "$ref": "#/$defs/LocalizedText" },
+        "meta": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/SemanticVariant" }
       }
     },
@@ -281,8 +320,8 @@
       "required": ["key", "value"],
       "additionalProperties": false,
       "properties": {
-        "key": { "$ref": "#/$defs/NonEmptyString" },
-        "value": { "$ref": "#/$defs/NonEmptyString" },
+        "key": { "$ref": "#/$defs/LocalizedText" },
+        "value": { "$ref": "#/$defs/LocalizedText" },
         "mono": { "type": "boolean" }
       }
     },
@@ -293,10 +332,10 @@
       "properties": {
         "id": { "$ref": "#/$defs/NonEmptyString" },
         "index": { "$ref": "#/$defs/NonEmptyString" },
-        "title": { "$ref": "#/$defs/NonEmptyString" },
-        "subtitle": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "subtitle": { "$ref": "#/$defs/LocalizedText" },
         "badge": { "$ref": "#/$defs/CardBadge" },
-        "meta": { "$ref": "#/$defs/NonEmptyString" },
+        "meta": { "$ref": "#/$defs/LocalizedText" },
         "actionId": { "$ref": "#/$defs/NonEmptyString" },
         "active": { "type": "boolean" }
       }
@@ -306,8 +345,8 @@
       "required": ["title"],
       "additionalProperties": false,
       "properties": {
-        "title": { "$ref": "#/$defs/NonEmptyString" },
-        "body": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "body": { "$ref": "#/$defs/LocalizedText" },
         "metaStrip": {
           "type": "array",
           "items": { "$ref": "#/$defs/CardMetaItem" }
@@ -324,8 +363,8 @@
       "additionalProperties": false,
       "properties": {
         "value": { "$ref": "#/$defs/NonEmptyString" },
-        "title": { "$ref": "#/$defs/NonEmptyString" },
-        "description": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
         "selected": { "type": "boolean" }
       }
     },
@@ -335,7 +374,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/NonEmptyString" },
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "options": {
           "type": "array",
           "minItems": 1,
@@ -349,8 +388,8 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/NonEmptyString" },
-        "label": { "$ref": "#/$defs/NonEmptyString" },
-        "placeholder": { "type": "string" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "placeholder": { "$ref": "#/$defs/LocalizedText" },
         "value": { "type": "string" },
         "kind": { "$ref": "#/$defs/StepFieldKind" }
       }
@@ -362,10 +401,10 @@
       "properties": {
         "id": { "$ref": "#/$defs/NonEmptyString" },
         "src": { "$ref": "#/$defs/NonEmptyString" },
-        "alt": { "$ref": "#/$defs/NonEmptyString" },
-        "title": { "$ref": "#/$defs/NonEmptyString" },
-        "caption": { "$ref": "#/$defs/NonEmptyString" },
-        "meta": { "$ref": "#/$defs/NonEmptyString" }
+        "alt": { "$ref": "#/$defs/LocalizedText" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "caption": { "$ref": "#/$defs/LocalizedText" },
+        "meta": { "$ref": "#/$defs/LocalizedText" }
       }
     },
     "MapWaypoint": {
@@ -374,8 +413,8 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/NonEmptyString" },
-        "label": { "$ref": "#/$defs/NonEmptyString" },
-        "sector": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "sector": { "$ref": "#/$defs/LocalizedText" },
         "lat": { "$ref": "#/$defs/Latitude" },
         "lng": { "$ref": "#/$defs/Longitude" },
         "externalUrl": { "$ref": "#/$defs/NonEmptyString" },
@@ -387,7 +426,7 @@
       "required": ["label", "variant"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "variant": { "$ref": "#/$defs/CalendarLegendVariant" }
       }
     },
@@ -399,7 +438,7 @@
         "date": { "$ref": "#/$defs/IsoDate" },
         "status": { "$ref": "#/$defs/CalendarDayStatus" },
         "marker": { "type": "boolean" },
-        "label": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
         "actionId": { "$ref": "#/$defs/NonEmptyString" }
       }
     },
@@ -418,9 +457,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -459,9 +499,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -503,9 +544,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -523,10 +565,10 @@
           "minItems": 1,
           "items": { "$ref": "#/$defs/DossierField" }
         },
-        "bio": { "$ref": "#/$defs/NonEmptyString" },
+        "bio": { "$ref": "#/$defs/LocalizedText" },
         "chips": {
           "type": "array",
-          "items": { "$ref": "#/$defs/NonEmptyString" }
+          "items": { "$ref": "#/$defs/LocalizedText" }
         }
       }
     },
@@ -545,9 +587,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -587,9 +630,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -633,9 +677,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -673,9 +718,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/MapCardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
@@ -688,8 +734,8 @@
         "note": { "$ref": "#/$defs/CardNote" },
         "emptyState": { "$ref": "#/$defs/CardEmptyState" },
         "footer": { "$ref": "#/$defs/CardFooter" },
-        "place": { "$ref": "#/$defs/NonEmptyString" },
-        "sector": { "$ref": "#/$defs/NonEmptyString" },
+        "place": { "$ref": "#/$defs/LocalizedText" },
+        "sector": { "$ref": "#/$defs/LocalizedText" },
         "lat": { "$ref": "#/$defs/Latitude" },
         "lng": { "$ref": "#/$defs/Longitude" },
         "externalUrl": { "$ref": "#/$defs/NonEmptyString" },
@@ -716,9 +762,10 @@
         "priority": { "$ref": "#/$defs/CardPriority" },
         "collapsible": { "type": "boolean" },
         "defaultCollapsed": { "type": "boolean" },
-        "collapsedSummary": { "$ref": "#/$defs/NonEmptyString" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
         "expandable": { "type": "boolean" },
         "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
         "header": { "$ref": "#/$defs/CardHeader" },
         "metaStrip": {
           "type": "array",
