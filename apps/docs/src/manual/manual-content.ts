@@ -231,7 +231,7 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
                 en: "Edit this JSON in the Playground to test live schema validation, bilingual switching, and Container Query adaptation.",
                 es: "Edita este JSON en el Playground para probar validación de esquema en vivo, cambio bilingüe y adaptación por Container Queries.",
               },
-              badge: { label: "v1.0.0-rc.1", variant: "accent" },
+              badge: { label: "v1.0.0", variant: "accent" },
             },
             badges: [
               { label: { en: "CSS-FIRST", es: "CSS-FIRST" }, variant: "success" },
@@ -835,8 +835,8 @@ const card = mountCard(container, mapSpec, {
             es: "Lista de Accesibilidad: navegación completa por teclado, bloqueo inert del fondo en modales, cumplimiento de prefers-reduced-motion y áreas táctiles >= 44px en dispositivos móviles.",
           },
           {
-            en: "Synchronized SemVer Policy: @cards/css, @cards/core, @cards/vanilla, and @cards/docs share one locked version (currently 1.0.0-rc.1), enforced automatically by pnpm check.",
-            es: "Política SemVer Sincronizada: @cards/css, @cards/core, @cards/vanilla y @cards/docs comparten una única versión bloqueada (actualmente 1.0.0-rc.1), validada automáticamente por pnpm check.",
+            en: "Synchronized SemVer Policy: @cards/css, @cards/core, @cards/vanilla, and @cards/docs share one locked version (currently 1.0.0), enforced automatically by pnpm check.",
+            es: "Política SemVer Sincronizada: @cards/css, @cards/core, @cards/vanilla y @cards/docs comparten una única versión bloqueada (actualmente 1.0.0), validada automáticamente por pnpm check.",
           },
           {
             en: "Contributor Gate: run pnpm check (hygiene, SemVer parity, typecheck, unit tests, bundle budget, and production build) and confirm exit code 0 before opening any Pull Request.",

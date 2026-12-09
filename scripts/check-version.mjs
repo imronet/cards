@@ -13,6 +13,9 @@ const IGNORED_DIRS = new Set([
   ".git",
   ".vite",
   "coverage",
+  "release-dist",
+  "playwright-report",
+  "test-results",
 ]);
 
 const TEXT_EXTENSIONS = new Set([

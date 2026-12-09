@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-09
+
+### Highlights — General Availability (v1.0.0)
+
+C.A.R.D.S. (*Context-Aware Responsive Design System* — *Mythic Signal 02*) reaches `v1.0.0` General Availability across all synchronized monorepo workspaces (`@cards/css`, `@cards/core`, `@cards/vanilla`, and `@cards/docs`):
+
+- **Design Tokens & 5-Layer CSS Engine (`@cards/css`)**: Mythic Signal 02 design tokens (`--cards-*`) inside explicit `@layer` cascade order (`cards.tokens`, `cards.base`, `cards.layout`, `cards.components`, `cards.utilities`), Dark/Light themes (`data-cards-theme`), three semantic accent packs (`signal`, `transit`, `monochrome`), Container Query-first surfaces (`@container cards-surface`), compartmentalized 65/35 Workspace (`.cards-workspace`) with independent sticky secondary rail, three Canvas modes (`fluid`, `viewport`, `contained`), and pure CSS 3-state card lifecycle (`Collapsed` <-> `Default` <-> `Expanded`).
+- **8 Adaptive Archetypes & 3 Micro-Primitives**: `hero`, `telemetry`, `dossier`, `list`, `step`, `gallery`, `map`, and `calendar`, plus shared **Callout**, **Meta Strip**, and **Note** micro-primitives and full operational states (`ready`, `loading`, `empty`, `disabled`).
+- **JSON Schema Draft 2020-12 v1 & Zero-Dep Core (`@cards/core`)**: Strict `card.schema.json` and `deck.schema.json` published at `https://cards.ronet.site/schemas/v1/`, TypeScript contracts, deterministic validators (`validateCardSpec()`, `validateDeckSpec()`), named slots (`header-actions`, `body-inject`, `footer`, `map-canvas`), bilingual `LocalizedText` resolution (EN / ES), and strict XSS URL/text sanitization.
+- **9.93 KB Gzipped Vanilla DOM Adapter & 6 Context-Aware Primitives (`@cards/vanilla`)**: Safe DOM renderer (`mountCard()`, `mountDeck()`) built strictly with `createElement`/`textContent` (zero `innerHTML`, zero runtime dependencies outside `workspace:*`), paired with `createOverlayController()` (Expand & Lightbox), `attachScrollSpy()`, `attachAutoCollapse()`, `attachTooltip()`, `attachListFilter()`, and `createCardsPreferences()`.
+- **Bilingual Documentation Platform (`cards.ronet.site`)**: Interactive UI Catalog (`#catalog`) with Container Query Width Resizer, split-screen Live JSON Playground (`#playground`) with real-time schema validation and code snippet export, and 7-chapter Open-Source Manual (`#manual`) with direct `Open in Playground` deep-linking.
+
+### Added
+
+- Deterministic Playwright + `@axe-core/playwright` E2E & WCAG 2.1 AA QA gate (`playwright.config.ts`, `tests/e2e/cards.spec.ts`, `pnpm test:e2e`) running against the production `apps/docs/dist/` bundle across 4 viewports (`360x800`, `768x1024`, `1280x800`, `1440x900`), verifying zero horizontal overflow, all 8 archetypes, Contained-mode collapsed header button bounds, zero-scroll Viewport mode lock, EN/ES parity, Gallery Lightbox & Expand overlay Escape/focus restoration, Playground invalid-JSON/XSS resilience, Manual chapters & Playground deep-linking, published Draft 2020-12 schemas, `/oritinerary/` MPA route integrity, and zero critical/serious axe-core violations across Dark and Light themes.
+- Automated Playwright + axe-core execution in GitHub Actions CI (`.github/workflows/ci.yml`).
+- Zero-dependency GitHub Release artifact packager (`scripts/package-release.mjs` with unit test `scripts/package-release.test.mjs`) generating versioned `.tar.gz` archives (`cards-css`, `cards-core`, `cards-vanilla`, `cards-schemas`), standalone direct downloads (`cards.css`, `cards-vanilla.min.js`, `card.schema.json`, `deck.schema.json`), and native Node `crypto` `SHA256SUMS.txt`.
+- Automated GitHub Release workflow (`.github/workflows/release.yml`) triggered on `v*.*.*` tags and `workflow_dispatch` with tag-version parity verification, full `pnpm check` + `pnpm test:e2e` gates, release bundle packaging, and `CHANGELOG.md` release notes publication.
+
+### Changed
+
+- Promoted synchronized monorepo SemVer across all packages, `packages/core/src/version.ts`, documentation, and manuals from `1.0.0-rc.1` to `1.0.0`.
+
 ## [1.0.0-rc.1] - 2026-12-09
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@cards/docs",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Documentation and playground application for C.A.R.D.S.",
   "private": true,
   "type": "module",

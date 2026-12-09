@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify, Package, and Publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify Git tag matches synced package version
+        shell: bash
+        run: |
+          PKG_VERSION=$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")
+          echo "Synced package version: ${PKG_VERSION}"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+            EXPECTED_TAG="v${PKG_VERSION}"
+            if [[ "${TAG_NAME}" != "${EXPECTED_TAG}" ]]; then
+              echo "ERROR: Git tag '${TAG_NAME}' does not match package.json version '${EXPECTED_TAG}'."
+              exit 1
+            fi
+          fi
+
+      - name: Run full check pipeline
+        run: pnpm check
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E and axe-core accessibility suite
+        run: pnpm test:e2e
+
+      - name: Package release bundles and SHA256SUMS.txt
+        shell: bash
+        run: node scripts/package-release.mjs --notes-out "${RUNNER_TEMP}/release-notes.md"
+
+      - name: Verify SHA256SUMS.txt
+        shell: bash
+        run: |
+          cd release-dist
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: ${{ runner.temp }}/release-notes.md
+          files: release-dist/*
+          generate_release_notes: false
