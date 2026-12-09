@@ -1,10 +1,19 @@
 import "@cards/css";
 import "./style.css";
+import { GALLERY_PLATES, type GalleryPlate } from "./plates";
 
 type ThemeName = "dark" | "light";
 type StatusTone = "accent" | "success" | "warning" | "danger" | "info";
 type TornamesaId = "zona-g" | "av-chile";
 type Calle8Mode = "ambos" | "uno-outdoor";
+type MapStopId =
+  | "candelaria-botero"
+  | "colpatria"
+  | "mad-radio"
+  | "tornamesa-zona-g"
+  | "tornamesa-av-chile"
+  | "video-club"
+  | "calle-8-sur";
 
 interface ExpandedCardSpec {
   kicker: string;
@@ -12,16 +21,32 @@ interface ExpandedCardSpec {
   badge?: HTMLElement;
   footerLeft: string;
   buildContent: () => HTMLElement;
+  onKeyDown?: (event: KeyboardEvent) => void;
+}
+
+interface CalloutSpec {
+  tone: "info" | "warning" | "success" | "danger";
+  kicker: string;
+  body: string;
+}
+
+interface MetaStripItem {
+  label: string;
+  value: string;
+  accent?: boolean;
 }
 
 interface StopBlock {
   name: string;
-  badges: readonly { label: string; tone?: StatusTone }[];
+  meta: readonly MetaStripItem[];
+  mapStopId: MapStopId;
   description: string;
+  callouts?: readonly CalloutSpec[];
 }
 
 interface DaySpec {
   id: string;
+  dayNumber: number;
   index: string;
   dateLabel: string;
   title: string;
@@ -32,9 +57,22 @@ interface DaySpec {
   statusPill: string;
   statusTone: StatusTone;
   summary: string;
+  isRest?: boolean;
+  needsReservation?: boolean;
+  restTag?: string;
+  restMeta?: string;
   restMessage?: string;
   stops?: readonly StopBlock[];
   hasTornamesaToggle?: boolean;
+}
+
+interface MapWaypoint {
+  id: MapStopId;
+  index: string;
+  name: string;
+  sector: string;
+  lat: number;
+  lon: number;
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -42,6 +80,65 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const THEMES: readonly { value: ThemeName; label: string }[] = [
   { value: "dark", label: "Oscuro" },
   { value: "light", label: "Claro" },
+];
+
+const MAP_WAYPOINTS: readonly MapWaypoint[] = [
+  {
+    id: "candelaria-botero",
+    index: "01",
+    name: "La Candelaria y Museo Botero",
+    sector: "Centro Histórico",
+    lat: 4.5968,
+    lon: -74.0731,
+  },
+  {
+    id: "colpatria",
+    index: "02",
+    name: "Mirador Torre Colpatria PH",
+    sector: "Centro Internacional",
+    lat: 4.611,
+    lon: -74.0703,
+  },
+  {
+    id: "mad-radio",
+    index: "03",
+    name: "Mad Radio Bogotá",
+    sector: "Chapinero",
+    lat: 4.6515,
+    lon: -74.058,
+  },
+  {
+    id: "tornamesa-zona-g",
+    index: "04",
+    name: "Tornamesa Zona G",
+    sector: "Chapinero",
+    lat: 4.6525,
+    lon: -74.0566,
+  },
+  {
+    id: "tornamesa-av-chile",
+    index: "05",
+    name: "Tornamesa Av. Chile",
+    sector: "Sector 72",
+    lat: 4.6578,
+    lon: -74.0585,
+  },
+  {
+    id: "video-club",
+    index: "06",
+    name: "Video Club",
+    sector: "Chapinero",
+    lat: 4.6512,
+    lon: -74.0642,
+  },
+  {
+    id: "calle-8-sur",
+    index: "07",
+    name: "Circuito Calle 8 Sur",
+    sector: "Alicia y El Principito",
+    lat: 4.5965,
+    lon: -74.104,
+  },
 ];
 
 const TORNAMESA_OPTIONS: Record<
@@ -57,10 +154,11 @@ const TORNAMESA_OPTIONS: Record<
     meta: "4.8 | LIBRERÍA + VINILOS + CAFÉ | HASTA 19:00",
     stop: {
       name: "Tornamesa Zona G",
-      badges: [
-        { label: "4.8", tone: "success" },
-        { label: "LIBRERÍA + VINILOS + CAFÉ", tone: "accent" },
-        { label: "HASTA 19:00" },
+      mapStopId: "tornamesa-zona-g",
+      meta: [
+        { label: "RATING", value: "4.8", accent: true },
+        { label: "TIPO", value: "Librería, vinilos y café" },
+        { label: "HORARIO", value: "Hasta 19:00" },
       ],
       description:
         "Librería independiente, discos en vinilo y café de especialidad en un mismo espacio para perderse la tarde entera.",
@@ -71,11 +169,11 @@ const TORNAMESA_OPTIONS: Record<
     meta: "4.8 | SECTOR 72 | HASTA 19:00",
     stop: {
       name: "Tornamesa Av. Chile",
-      badges: [
-        { label: "4.8", tone: "success" },
-        { label: "LIBRERÍA + VINILOS", tone: "accent" },
-        { label: "SECTOR 72" },
-        { label: "HASTA 19:00" },
+      mapStopId: "tornamesa-av-chile",
+      meta: [
+        { label: "RATING", value: "4.8", accent: true },
+        { label: "TIPO", value: "Librería y vinilos · Sector 72" },
+        { label: "HORARIO", value: "Hasta 19:00" },
       ],
       description:
         "Alternativa en el sector de la 72 con la misma mezcla de libros, música y café si queda mejor por ruta.",
@@ -86,6 +184,7 @@ const TORNAMESA_OPTIONS: Record<
 const DAYS: readonly DaySpec[] = [
   {
     id: "day-01",
+    dayNumber: 16,
     index: "01",
     dateLabel: "MIÉRCOLES 16 DIC",
     title: "Centro histórico y arte",
@@ -99,20 +198,22 @@ const DAYS: readonly DaySpec[] = [
     stops: [
       {
         name: "La Candelaria",
-        badges: [
-          { label: "RECORRIDO" },
-          { label: "ENTRADA LIBRE", tone: "success" },
+        mapStopId: "candelaria-botero",
+        meta: [
+          { label: "TIPO", value: "Recorrido a pie" },
+          { label: "ACCESO", value: "Entrada libre", accent: true },
+          { label: "SECTOR", value: "Centro Histórico" },
         ],
         description:
           "Caminata tranquila entre arquitectura colonial, murales y cafés independientes para arrancar la semana con la esencia clásica de Bogotá.",
       },
       {
         name: "Museo Botero",
-        badges: [
-          { label: "4.8", tone: "success" },
-          { label: "MUSEO DE ARTE", tone: "accent" },
-          { label: "ENTRADA LIBRE", tone: "success" },
-          { label: "MIÉ-SÁB HASTA 19:00" },
+        mapStopId: "candelaria-botero",
+        meta: [
+          { label: "RATING", value: "4.8", accent: true },
+          { label: "TIPO", value: "Museo de arte · Entrada libre" },
+          { label: "HORARIO", value: "Mié–Sáb hasta 19:00" },
         ],
         description:
           "Parada clásica a pocos pasos, ideal para recorrer con calma y conversar entre salas.",
@@ -121,6 +222,7 @@ const DAYS: readonly DaySpec[] = [
   },
   {
     id: "day-02",
+    dayNumber: 17,
     index: "02",
     dateLabel: "JUEVES 17 DIC",
     title: "Día libre",
@@ -131,11 +233,15 @@ const DAYS: readonly DaySpec[] = [
     statusPill: "LIBRE",
     statusTone: "info",
     summary: "Pausa abierta en medio de la semana",
+    isRest: true,
+    restTag: "PAUSA",
+    restMeta: "SIN HORARIOS FIJOS",
     restMessage:
       "Día abierto para descansar, hacer planes espontáneos o acomodar el concierto si coincide en estas fechas.",
   },
   {
     id: "day-03",
+    dayNumber: 18,
     index: "03",
     dateLabel: "VIERNES 18 DIC",
     title: "Atardecer en las alturas y música chill",
@@ -149,21 +255,34 @@ const DAYS: readonly DaySpec[] = [
     stops: [
       {
         name: "Mirador Edificio Colpatria PH",
-        badges: [
-          { label: "4.7", tone: "success" },
-          { label: "MIRADOR", tone: "accent" },
-          { label: "JUE-DOM" },
-          { label: "VIE 17:00-21:00" },
+        mapStopId: "colpatria",
+        meta: [
+          { label: "RATING", value: "4.7", accent: true },
+          { label: "TIPO", value: "Mirador panorámico" },
+          { label: "HORARIO", value: "Vie 17:00–21:00" },
         ],
         description:
-          "Vista panorámica de la ciudad al atardecer. Dato especial de diciembre: pista de patinaje sobre hielo sintético en el helipuerto. Nota: llevar buena chaqueta porque el viento pega fuerte arriba.",
+          "Vista panorámica de la ciudad al atardecer desde uno de los puntos más emblemáticos del Centro Internacional.",
+        callouts: [
+          {
+            tone: "info",
+            kicker: "EXTRA DE DICIEMBRE // HELIPUERTO",
+            body: "En temporada decembrina habilitan una pista de patinaje sobre hielo sintético en el helipuerto del mirador.",
+          },
+          {
+            tone: "warning",
+            kicker: "RECOMENDACIÓN DE CLIMA",
+            body: "Llevar buena chaqueta abrigada porque el viento en la terraza pega fuerte al caer la tarde.",
+          },
+        ],
       },
       {
         name: "Mad Radio Bogotá",
-        badges: [
-          { label: "4.4", tone: "info" },
-          { label: "BAR / ESTUDIO", tone: "accent" },
-          { label: "MIÉ-SÁB DESDE 20:00" },
+        mapStopId: "mad-radio",
+        meta: [
+          { label: "RATING", value: "4.4", accent: true },
+          { label: "TIPO", value: "Bar / Estudio" },
+          { label: "HORARIO", value: "Mié–Sáb desde 20:00" },
         ],
         description:
           "Curaduría de electrónica y house en un formato bar-estudio perfecto para tomar algo, escuchar buena música y conversar cómodos.",
@@ -172,6 +291,7 @@ const DAYS: readonly DaySpec[] = [
   },
   {
     id: "day-04",
+    dayNumber: 19,
     index: "04",
     dateLabel: "SÁBADO 19 DIC",
     title: "Libros, vinilos y noche de electrónica",
@@ -186,10 +306,11 @@ const DAYS: readonly DaySpec[] = [
     stops: [
       {
         name: "Video Club",
-        badges: [
-          { label: "4.3", tone: "info" },
-          { label: "CLUB", tone: "warning" },
-          { label: "DESDE 21:00" },
+        mapStopId: "video-club",
+        meta: [
+          { label: "RATING", value: "4.3", accent: true },
+          { label: "TIPO", value: "Club · 2 salas + terraza" },
+          { label: "HORARIO", value: "Desde 21:00" },
         ],
         description:
           "Dos salas con electrónica, house e indie dance, más terraza al aire libre para salir a tomar aire entre sets.",
@@ -198,6 +319,7 @@ const DAYS: readonly DaySpec[] = [
   },
   {
     id: "day-05",
+    dayNumber: 20,
     index: "05",
     dateLabel: "DOMINGO 20 DIC",
     title: "Día libre",
@@ -208,11 +330,15 @@ const DAYS: readonly DaySpec[] = [
     statusPill: "LIBRE",
     statusTone: "info",
     summary: "Descanso sin afán después del sábado",
+    isRest: true,
+    restTag: "DESCANSO",
+    restMeta: "RITMO TRANQUILO",
     restMessage:
-      "Jornada tranquila para dormir hasta tarde, almorzar sin afán y recargar energías después del sábado.",
+      "Jornada tranquila para dormir hasta tarde, almorzar sin afán y recuperar fuerzas después del sábado.",
   },
   {
     id: "day-06",
+    dayNumber: 21,
     index: "06",
     dateLabel: "LUNES 21 DIC",
     title: "Primera parada temática en la 8va Sur",
@@ -223,21 +349,31 @@ const DAYS: readonly DaySpec[] = [
     statusPill: "RESERVAR",
     statusTone: "danger",
     summary: "El universo de Alicia y su conejo",
+    needsReservation: true,
     stops: [
       {
         name: "Restaurante El universo de Alicia y su conejo",
-        badges: [
-          { label: "4.9", tone: "success" },
-          { label: "TEMÁTICO", tone: "accent" },
-          { label: "DESDE 12:00" },
+        mapStopId: "calle-8-sur",
+        meta: [
+          { label: "RATING", value: "4.9", accent: true },
+          { label: "TIPO", value: "Restaurante temático" },
+          { label: "HORARIO", value: "Desde 12:00" },
         ],
         description:
-          "Ambientación completa en blanco y negro estilo libro ilustrado, cócteles de autor y carta variada. Recomendación: reservar mesa con anticipación.",
+          "Ambientación completa en blanco y negro estilo libro ilustrado, cócteles de autor y carta variada para disfrutar sin prisa.",
+        callouts: [
+          {
+            tone: "warning",
+            kicker: "RESERVA PREVIA RECOMENDADA",
+            body: "Conviene reservar mesa con anticipación, especialmente en la semana previa a Navidad.",
+          },
+        ],
       },
     ],
   },
   {
     id: "day-07",
+    dayNumber: 22,
     index: "07",
     dateLabel: "MARTES 22 DIC",
     title: "Día libre",
@@ -248,11 +384,15 @@ const DAYS: readonly DaySpec[] = [
     statusPill: "LIBRE",
     statusTone: "info",
     summary: "Espacio libre antes de los días navideños",
+    isRest: true,
+    restTag: "PAUSA",
+    restMeta: "TARDE ABIERTA",
     restMessage:
       "Espacio libre antes de los días navideños para bajar el ritmo o improvisar algún café pendiente.",
   },
   {
     id: "day-08",
+    dayNumber: 23,
     index: "08",
     dateLabel: "MIÉRCOLES 23 DIC",
     title: "Cierre literario en la 8va Sur",
@@ -263,22 +403,35 @@ const DAYS: readonly DaySpec[] = [
     statusPill: "RESERVAR",
     statusTone: "danger",
     summary: "El universo del principito",
+    needsReservation: true,
     stops: [
       {
         name: "Restaurante el universo del principito",
-        badges: [
-          { label: "4.9", tone: "success" },
-          { label: "COCINA ECLÉCTICA", tone: "accent" },
-          { label: "DESDE 12:00" },
+        mapStopId: "calle-8-sur",
+        meta: [
+          { label: "RATING", value: "4.9", accent: true },
+          { label: "TIPO", value: "Cocina ecléctica" },
+          { label: "HORARIO", value: "Desde 12:00" },
         ],
         description:
-          "Cierre acogedor de inspiración literaria con cocina internacional y asiática, pensado para fotos y sobremesa larga. Recomendación: reservar mesa antes de ir.",
+          "Cierre acogedor de inspiración literaria con cocina internacional y asiática, pensado para fotos y sobremesa larga.",
+        callouts: [
+          {
+            tone: "warning",
+            kicker: "RESERVA PREVIA RECOMENDADA",
+            body: "Asegurar mesa antes de ir para evitar esperas en víspera de Nochebuena.",
+          },
+        ],
       },
     ],
   },
 ];
 
-function createIconSvg(kind: "plus" | "close" | "chevron"): SVGSVGElement {
+const DAY_BY_NUMBER = new Map<number, DaySpec>(
+  DAYS.map((day) => [day.dayNumber, day]),
+);
+
+function createIconSvg(kind: "plus" | "close" | "chevron" | "external"): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");
@@ -288,6 +441,22 @@ function createIconSvg(kind: "plus" | "close" | "chevron"): SVGSVGElement {
     const polyline = document.createElementNS(SVG_NS, "polyline");
     polyline.setAttribute("points", "4 6 8 10 12 6");
     svg.appendChild(polyline);
+    return svg;
+  }
+
+  if (kind === "external") {
+    const box = document.createElementNS(SVG_NS, "polyline");
+    box.setAttribute("points", "9 3 13 3 13 7");
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", "7");
+    line.setAttribute("y1", "9");
+    line.setAttribute("x2", "13");
+    line.setAttribute("y2", "3");
+    const frame = document.createElementNS(SVG_NS, "path");
+    frame.setAttribute("d", "M12 9.5V13H3V4H6.5");
+    svg.appendChild(box);
+    svg.appendChild(line);
+    svg.appendChild(frame);
     return svg;
   }
 
@@ -497,12 +666,12 @@ function createOverlayController(
   skipLink: HTMLElement | null,
 ): OverlayController {
   let activeTrigger: HTMLButtonElement | null = null;
-  let escapeHandler: ((event: KeyboardEvent) => void) | null = null;
+  let keydownHandler: ((event: KeyboardEvent) => void) | null = null;
 
   const close = () => {
-    if (escapeHandler) {
-      document.removeEventListener("keydown", escapeHandler);
-      escapeHandler = null;
+    if (keydownHandler) {
+      document.removeEventListener("keydown", keydownHandler);
+      keydownHandler = null;
     }
 
     overlayRoot.replaceChildren();
@@ -594,13 +763,15 @@ function createOverlayController(
       }
     });
 
-    escapeHandler = (event: KeyboardEvent) => {
+    keydownHandler = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         close();
+        return;
       }
+      spec.onKeyDown?.(event);
     };
-    document.addEventListener("keydown", escapeHandler);
+    document.addEventListener("keydown", keydownHandler);
 
     overlayRoot.replaceChildren(backdrop);
     appRoot.inert = true;
@@ -656,7 +827,63 @@ function createToggleGroup<T extends string>(
   return group;
 }
 
-function buildStopBlock(stop: StopBlock): HTMLDivElement {
+function createCallout(spec: CalloutSpec): HTMLDivElement {
+  const box = document.createElement("div");
+  box.className = `cards-callout cards-callout--${spec.tone}`;
+
+  const kicker = document.createElement("p");
+  kicker.className = "cards-callout__kicker";
+  kicker.textContent = spec.kicker;
+
+  const body = document.createElement("p");
+  body.className = "cards-callout__body";
+  body.textContent = spec.body;
+
+  box.appendChild(kicker);
+  box.appendChild(body);
+  return box;
+}
+
+function createMetaStrip(
+  items: readonly MetaStripItem[],
+  onViewMap: () => void,
+): HTMLDivElement {
+  const strip = document.createElement("div");
+  strip.className = "cards-meta-strip";
+
+  for (const entry of items) {
+    const item = document.createElement("span");
+    item.className = "cards-meta-strip__item";
+
+    const label = document.createElement("span");
+    label.className = "cards-meta-strip__label";
+    label.textContent = entry.label;
+
+    const value = document.createElement("span");
+    value.className = entry.accent
+      ? "cards-meta-strip__value cards-meta-strip__value--accent"
+      : "cards-meta-strip__value";
+    value.textContent = entry.value;
+
+    item.appendChild(label);
+    item.appendChild(value);
+    strip.appendChild(item);
+  }
+
+  const action = document.createElement("button");
+  action.type = "button";
+  action.className = "cards-meta-strip__action";
+  action.textContent = "Ver en mapa";
+  action.addEventListener("click", onViewMap);
+  strip.appendChild(action);
+
+  return strip;
+}
+
+function buildStopBlock(
+  stop: StopBlock,
+  onFocusMap: (stopId: MapStopId) => void,
+): HTMLDivElement {
   const nested = document.createElement("div");
   nested.className = "cards-step__nested";
 
@@ -666,40 +893,51 @@ function buildStopBlock(stop: StopBlock): HTMLDivElement {
   const title = document.createElement("h3");
   title.className = "ori-stop__title";
   title.textContent = stop.name;
-
-  const badges = document.createElement("div");
-  badges.className = "ori-stop__badges";
-  for (const b of stop.badges) {
-    badges.appendChild(createBadge(b.label, b.tone));
-  }
-
   header.appendChild(title);
-  header.appendChild(badges);
+
+  const metaStrip = createMetaStrip(stop.meta, () => onFocusMap(stop.mapStopId));
 
   const note = document.createElement("p");
   note.className = "ori-stop__note cards-prose";
   note.textContent = stop.description;
 
   nested.appendChild(header);
+  nested.appendChild(metaStrip);
   nested.appendChild(note);
+
+  if (stop.callouts) {
+    for (const callout of stop.callouts) {
+      nested.appendChild(createCallout(callout));
+    }
+  }
+
   return nested;
 }
 
-function buildRestEmptyBlock(message: string): HTMLDivElement {
-  const empty = document.createElement("div");
-  empty.className = "cards-empty";
+function buildRestNoteBlock(
+  tagText: string,
+  message: string,
+  metaText: string,
+): HTMLDivElement {
+  const note = document.createElement("div");
+  note.className = "cards-note";
 
-  const title = document.createElement("p");
-  title.className = "cards-empty__title";
-  title.textContent = "DÍA LIBRE // SIN HORARIOS FIJOS";
+  const tag = document.createElement("span");
+  tag.className = "cards-note__tag";
+  tag.textContent = tagText;
 
-  const desc = document.createElement("p");
-  desc.className = "cards-empty__description cards-prose";
-  desc.textContent = message;
+  const text = document.createElement("p");
+  text.className = "cards-note__text";
+  text.textContent = message;
 
-  empty.appendChild(title);
-  empty.appendChild(desc);
-  return empty;
+  const meta = document.createElement("span");
+  meta.className = "cards-note__meta";
+  meta.textContent = metaText;
+
+  note.appendChild(tag);
+  note.appendChild(text);
+  note.appendChild(meta);
+  return note;
 }
 
 function buildHeroCard(): HTMLElement {
@@ -856,10 +1094,397 @@ function buildDossierCard(
   return card;
 }
 
+function buildOsmEmbedUrl(lat: number, lon: number): string {
+  const dLon = 0.006;
+  const dLat = 0.004;
+  const left = (lon - dLon).toFixed(4);
+  const bottom = (lat - dLat).toFixed(4);
+  const right = (lon + dLon).toFixed(4);
+  const top = (lat + dLat).toFixed(4);
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${left}%2C${bottom}%2C${right}%2C${top}&layer=mapnik&marker=${lat.toFixed(4)}%2C${lon.toFixed(4)}`;
+}
+
+function buildGoogleMapsUrl(lat: number, lon: number): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(4)},${lon.toFixed(4)}`;
+}
+
+function formatCoords(lat: number, lon: number): string {
+  return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+}
+
+interface MapCardController {
+  element: HTMLElement;
+  collapse: CollapseHandle;
+  selectStop: (stopId: MapStopId) => void;
+}
+
+function buildMapContent(
+  initialStopId: MapStopId,
+  onSelectChange?: (stopId: MapStopId) => void,
+): { container: HTMLDivElement; applyStop: (stopId: MapStopId) => void } {
+  const container = document.createElement("div");
+  container.className = "cards-stack";
+
+  const mapHeader = document.createElement("div");
+  mapHeader.className = "cards-map__header";
+
+  const meta = document.createElement("div");
+  meta.className = "cards-map__meta";
+
+  const place = document.createElement("p");
+  place.className = "cards-map__place";
+
+  const coords = document.createElement("p");
+  coords.className = "cards-map__coords";
+
+  meta.appendChild(place);
+  meta.appendChild(coords);
+
+  const external = document.createElement("a");
+  external.className = "cards-map__external";
+  external.target = "_blank";
+  external.rel = "noopener noreferrer";
+  const extText = document.createElement("span");
+  extText.textContent = "Abrir en Google Maps";
+  external.appendChild(extText);
+  external.appendChild(createIconSvg("external"));
+
+  mapHeader.appendChild(meta);
+  mapHeader.appendChild(external);
+
+  const frame = document.createElement("div");
+  frame.className = "cards-map__frame";
+
+  const iframe = document.createElement("iframe");
+  iframe.className = "cards-map__embed";
+  iframe.loading = "lazy";
+  iframe.referrerPolicy = "no-referrer";
+  iframe.setAttribute("data-cards-map-filter", "adaptive");
+  frame.appendChild(iframe);
+
+  const waypointsList = document.createElement("ul");
+  waypointsList.className = "cards-map__waypoints";
+  waypointsList.setAttribute("aria-label", "Paradas del recorrido");
+
+  const buttons = new Map<MapStopId, HTMLButtonElement>();
+
+  const applyStop = (stopId: MapStopId) => {
+    const wp =
+      MAP_WAYPOINTS.find((item) => item.id === stopId) ?? MAP_WAYPOINTS[0];
+    if (!wp) {
+      return;
+    }
+
+    place.textContent = `${wp.name} · ${wp.sector}`;
+    coords.textContent = formatCoords(wp.lat, wp.lon);
+    external.href = buildGoogleMapsUrl(wp.lat, wp.lon);
+    iframe.title = `Mapa de ${wp.name} en ${wp.sector}`;
+    iframe.src = buildOsmEmbedUrl(wp.lat, wp.lon);
+
+    for (const [id, btn] of buttons) {
+      const selected = id === wp.id;
+      btn.setAttribute("aria-pressed", String(selected));
+      if (selected) {
+        btn.setAttribute("data-selected", "true");
+      } else {
+        btn.removeAttribute("data-selected");
+      }
+    }
+  };
+
+  for (const wp of MAP_WAYPOINTS) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-map__waypoint";
+
+    const idx = document.createElement("span");
+    idx.className = "cards-map__waypoint-index";
+    idx.textContent = wp.index;
+
+    const label = document.createElement("span");
+    label.textContent = wp.name;
+
+    btn.appendChild(idx);
+    btn.appendChild(label);
+    btn.addEventListener("click", () => {
+      applyStop(wp.id);
+      onSelectChange?.(wp.id);
+    });
+
+    buttons.set(wp.id, btn);
+    li.appendChild(btn);
+    waypointsList.appendChild(li);
+  }
+
+  applyStop(initialStopId);
+
+  container.appendChild(mapHeader);
+  container.appendChild(frame);
+  container.appendChild(waypointsList);
+  return { container, applyStop };
+}
+
+function buildMapCard(
+  onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
+): MapCardController {
+  const card = document.createElement("article");
+  card.id = "route-map";
+  card.className = "cards-card cards-map cards-stack__fit";
+
+  let currentStopId: MapStopId = MAP_WAYPOINTS[0]?.id ?? "candelaria-botero";
+
+  const mainView = buildMapContent(currentStopId, (nextId) => {
+    currentStopId = nextId;
+  });
+
+  const body = document.createElement("div");
+  body.className = "cards-card__body";
+  body.appendChild(mainView.container);
+
+  const footer = createFooter("UBICACIONES // BOGOTÁ", "7 PARADAS EN RUTA");
+  const collapsible = createCollapsibleSection(body, footer);
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Mapa de sectores y paradas",
+  );
+
+  const expandBtn = createExpandTrigger(
+    "Ampliar Mapa de sectores y paradas",
+    () => {
+      onExpand(
+        {
+          kicker: "UBICACIONES // BOGOTÁ",
+          title: "Mapa de sectores y paradas",
+          badge: createBadge("7 PARADAS", "accent"),
+          footerLeft: "UBICACIONES // OPENSTREETMAP + GOOGLE MAPS",
+          buildContent: () =>
+            buildMapContent(currentStopId, (nextId) => {
+              currentStopId = nextId;
+              mainView.applyStop(nextId);
+            }).container,
+        },
+        expandBtn,
+      );
+    },
+  );
+
+  const header = createCardHeader(
+    "UBICACIONES // BOGOTÁ",
+    "Mapa de sectores y paradas",
+    createSummaryTag("7 paradas | Centro, Chapinero y 8va Sur"),
+    createHeaderTools(
+      createBadge("7 PARADAS", "accent"),
+      createHeaderActions(collapse.button, expandBtn),
+    ),
+  );
+
+  card.appendChild(header);
+  card.appendChild(collapsible);
+
+  return {
+    element: card,
+    collapse,
+    selectStop: (stopId: MapStopId) => {
+      currentStopId = stopId;
+      mainView.applyStop(stopId);
+    },
+  };
+}
+
+function openGalleryLightbox(
+  plates: readonly GalleryPlate[],
+  startIndex: number,
+  trigger: HTMLButtonElement,
+  onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
+): void {
+  let index = startIndex;
+
+  const figure = document.createElement("figure");
+  figure.className = "cards-lightbox__figure";
+
+  const img = document.createElement("img");
+  img.className = "cards-lightbox__img";
+
+  const caption = document.createElement("figcaption");
+  caption.className = "cards-lightbox__caption";
+
+  const captionTitle = document.createElement("p");
+  captionTitle.className = "cards-lightbox__title";
+
+  const captionMeta = document.createElement("p");
+  captionMeta.className = "cards-lightbox__meta";
+
+  caption.appendChild(captionTitle);
+  caption.appendChild(captionMeta);
+
+  const nav = document.createElement("div");
+  nav.className = "ori-lightbox-nav";
+
+  const prevBtn = document.createElement("button");
+  prevBtn.type = "button";
+  prevBtn.className = "cards-button cards-button--sm";
+  prevBtn.textContent = "Anterior";
+
+  const counter = document.createElement("span");
+  counter.className = "ori-lightbox-counter";
+
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.className = "cards-button cards-button--sm";
+  nextBtn.textContent = "Siguiente";
+
+  const renderPlate = (nextIndex: number) => {
+    const total = plates.length;
+    index = ((nextIndex % total) + total) % total;
+    const plate = plates[index];
+    if (!plate) {
+      return;
+    }
+    img.src = plate.src;
+    img.alt = plate.alt;
+    captionTitle.textContent = `${plate.title} — ${plate.subtitle}`;
+    captionMeta.textContent = `${plate.sector} · ${plate.dayLabel}`;
+    counter.textContent = `${plate.index} / 0${total}`;
+  };
+
+  prevBtn.addEventListener("click", () => renderPlate(index - 1));
+  nextBtn.addEventListener("click", () => renderPlate(index + 1));
+
+  nav.appendChild(prevBtn);
+  nav.appendChild(counter);
+  nav.appendChild(nextBtn);
+
+  figure.appendChild(img);
+  figure.appendChild(caption);
+  figure.appendChild(nav);
+
+  renderPlate(startIndex);
+
+  const initialPlate = plates[startIndex] ?? plates[0];
+
+  onExpand(
+    {
+      kicker: "POSTALES DEL RECORRIDO",
+      title: initialPlate ? initialPlate.title : "Postales del recorrido",
+      badge: createBadge("6 POSTALES", "accent"),
+      footerLeft: "FLECHAS IZQUIERDA / DERECHA PARA NAVEGAR",
+      buildContent: () => figure,
+      onKeyDown: (event: KeyboardEvent) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          renderPlate(index - 1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          renderPlate(index + 1);
+        }
+      },
+    },
+    trigger,
+  );
+}
+
+function buildGalleryGrid(
+  onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
+): HTMLDivElement {
+  const grid = document.createElement("div");
+  grid.className = "cards-gallery__grid";
+
+  GALLERY_PLATES.forEach((plate, idx) => {
+    const item = document.createElement("figure");
+    item.className = "cards-gallery__item";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "cards-gallery__trigger";
+    trigger.setAttribute("aria-label", `Abrir postal: ${plate.title}`);
+
+    const img = document.createElement("img");
+    img.className = "cards-gallery__media";
+    img.src = plate.src;
+    img.alt = plate.alt;
+    img.loading = "lazy";
+
+    const caption = document.createElement("figcaption");
+    caption.className = "cards-gallery__caption";
+
+    const title = document.createElement("p");
+    title.className = "cards-gallery__title";
+    title.textContent = plate.title;
+
+    const meta = document.createElement("p");
+    meta.className = "cards-gallery__meta";
+    meta.textContent = `${plate.dayLabel} · ${plate.sector}`;
+
+    caption.appendChild(title);
+    caption.appendChild(meta);
+
+    trigger.appendChild(img);
+    trigger.appendChild(caption);
+    trigger.addEventListener("click", () => {
+      openGalleryLightbox(GALLERY_PLATES, idx, trigger, onExpand);
+    });
+
+    item.appendChild(trigger);
+    grid.appendChild(item);
+  });
+
+  return grid;
+}
+
+function buildGalleryCard(
+  onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
+): HTMLElement {
+  const card = document.createElement("article");
+  card.id = "route-gallery";
+  card.className = "cards-card cards-gallery cards-stack__fit";
+
+  const body = document.createElement("div");
+  body.className = "cards-card__body";
+  body.appendChild(buildGalleryGrid(onExpand));
+
+  const footer = createFooter("POSTALES // BOGOTÁ", "TOCA CUALQUIER POSTAL PARA AMPLIAR");
+  const collapsible = createCollapsibleSection(body, footer);
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Postales del recorrido",
+  );
+
+  const expandBtn = createExpandTrigger("Ampliar Postales del recorrido", () => {
+    onExpand(
+      {
+        kicker: "POSTALES // BOGOTÁ",
+        title: "Postales del recorrido",
+        badge: createBadge("6 POSTALES", "accent"),
+        footerLeft: "POSTALES DEL RECORRIDO // 6 ESCENAS",
+        buildContent: () => buildGalleryGrid(onExpand),
+      },
+      expandBtn,
+    );
+  });
+
+  const header = createCardHeader(
+    "POSTALES // BOGOTÁ",
+    "Postales del recorrido",
+    createSummaryTag("6 escenas ilustradas de la semana"),
+    createHeaderTools(
+      createBadge("6 POSTALES", "accent"),
+      createHeaderActions(collapse.button, expandBtn),
+    ),
+  );
+
+  card.appendChild(header);
+  card.appendChild(collapsible);
+  return card;
+}
+
 function buildDayCard(
   day: DaySpec,
   getTornamesa: () => TornamesaId,
   setTornamesa: (next: TornamesaId) => void,
+  onFocusMap: (stopId: MapStopId) => void,
   onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
 ): { element: HTMLElement; collapse: CollapseHandle } {
   const card = document.createElement("article");
@@ -871,7 +1496,13 @@ function buildDayCard(
     container.className = "cards-stack";
 
     if (day.restMessage) {
-      container.appendChild(buildRestEmptyBlock(day.restMessage));
+      container.appendChild(
+        buildRestNoteBlock(
+          day.restTag ?? "PAUSA",
+          day.restMessage,
+          day.restMeta ?? "DÍA LIBRE",
+        ),
+      );
       return container;
     }
 
@@ -889,7 +1520,7 @@ function buildDayCard(
           btn.setAttribute("aria-pressed", String(id === selected));
         }
         detailHost.replaceChildren(
-          buildStopBlock(TORNAMESA_OPTIONS[selected].stop),
+          buildStopBlock(TORNAMESA_OPTIONS[selected].stop, onFocusMap),
         );
       };
 
@@ -924,7 +1555,7 @@ function buildDayCard(
 
     if (day.stops) {
       for (const stop of day.stops) {
-        container.appendChild(buildStopBlock(stop));
+        container.appendChild(buildStopBlock(stop, onFocusMap));
       }
     }
 
@@ -1098,11 +1729,15 @@ function buildCalibrationCard(): HTMLElement {
 
   const footer = createFooter("NOTAS COMPARTIDAS", "DETALLES POR CONFIRMAR");
   const collapsible = createCollapsibleSection(body, footer);
-  const collapse = createCollapseTrigger(card, collapsible, "Notas del viaje");
+  const collapse = createCollapseTrigger(
+    card,
+    collapsible,
+    "Detalles por coordinar",
+  );
 
   const header = createCardHeader(
     "POR COORDINAR // DETALLES ABIERTOS",
-    "Notas del viaje",
+    "Detalles por coordinar",
     createSummaryTag("Concierto, regreso, horarios y Calle 8 Sur"),
     createHeaderTools(
       createBadge("FLEXIBLE", "info"),
@@ -1115,228 +1750,218 @@ function buildCalibrationCard(): HTMLElement {
   return card;
 }
 
-function buildTelemetryContent(): HTMLDivElement {
+interface CalendarController {
+  element: HTMLElement;
+  setActiveDay: (dayId: string) => void;
+}
+
+function buildCalendarContent(
+  onSelectDay: (dayId: string) => void,
+  activeDayId: () => string,
+  registerDayButton?: (dayId: string, button: HTMLButtonElement) => void,
+): HTMLDivElement {
   const wrap = document.createElement("div");
   wrap.className = "cards-stack";
 
-  const kpiRow = document.createElement("div");
-  kpiRow.className = "cards-kpi-row";
+  const calHeader = document.createElement("div");
+  calHeader.className = "cards-calendar__header";
 
-  const kpis: readonly {
-    label: string;
-    value: string;
-    delta: string;
-    accent?: boolean;
-    tone?: StatusTone;
-  }[] = [
-    {
-      label: "JORNADAS CON PLAN",
-      value: "5 / 8",
-      delta: "3 días libres",
-      accent: true,
-      tone: "success",
-    },
-    {
-      label: "CALIFICACIÓN MEDIA",
-      value: "4.7",
-      delta: "7 lugares seleccionados",
-      tone: "info",
-    },
-  ];
+  const month = document.createElement("p");
+  month.className = "cards-calendar__month";
+  month.textContent = "Diciembre 2026";
 
-  for (const item of kpis) {
-    const kpi = document.createElement("div");
-    kpi.className = "cards-kpi";
+  const range = document.createElement("span");
+  range.className = "cards-calendar__range";
+  range.textContent = "16 - 23 DIC";
 
-    const label = document.createElement("span");
-    label.className = "cards-kpi__label";
-    label.textContent = item.label;
+  calHeader.appendChild(month);
+  calHeader.appendChild(range);
 
-    const value = document.createElement("span");
-    value.className = item.accent
-      ? "cards-kpi__value cards-kpi__value--accent"
-      : "cards-kpi__value";
-    value.textContent = item.value;
+  const weekdaysRow = document.createElement("div");
+  weekdaysRow.className = "cards-calendar__weekdays";
+  weekdaysRow.setAttribute("aria-hidden", "true");
 
-    const delta = document.createElement("span");
-    delta.className = "cards-kpi__delta";
-    if (item.tone) {
-      delta.setAttribute("data-cards-status", item.tone);
-    }
-    delta.textContent = item.delta;
-
-    kpi.appendChild(label);
-    kpi.appendChild(value);
-    kpi.appendChild(delta);
-    kpiRow.appendChild(kpi);
+  const weekdays = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  for (const wd of weekdays) {
+    const cell = document.createElement("span");
+    cell.className = "cards-calendar__weekday";
+    cell.textContent = wd;
+    weekdaysRow.appendChild(cell);
   }
 
-  const meters: readonly {
-    label: string;
-    readout: string;
-    percent: number;
-    tone: StatusTone;
-  }[] = [
-    {
-      label: "Días libres",
-      readout: "3 / 8 días (38%)",
-      percent: 38,
-      tone: "info",
-    },
-    {
-      label: "Lugares con reserva",
-      readout: "2 / 8 paradas (25%)",
-      percent: 25,
-      tone: "warning",
-    },
-  ];
+  const grid = document.createElement("div");
+  grid.className = "cards-calendar__grid";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Calendario de diciembre 2026");
 
-  wrap.appendChild(kpiRow);
-
-  for (const m of meters) {
-    const meter = document.createElement("div");
-    meter.className = "cards-meter";
-    meter.setAttribute("data-cards-status", m.tone);
-
-    const header = document.createElement("div");
-    header.className = "cards-meter__header";
-
-    const label = document.createElement("span");
-    label.className = "cards-meter__label";
-    label.textContent = m.label;
-
-    const readout = document.createElement("span");
-    readout.className = "cards-meter__readout";
-    readout.textContent = m.readout;
-
-    header.appendChild(label);
-    header.appendChild(readout);
-
-    const track = document.createElement("div");
-    track.className = "cards-meter__track";
-    track.setAttribute("role", "progressbar");
-    track.setAttribute("aria-label", m.label);
-    track.setAttribute("aria-valuemin", "0");
-    track.setAttribute("aria-valuemax", "100");
-    track.setAttribute("aria-valuenow", String(m.percent));
-
-    const fill = document.createElement("div");
-    fill.className = "cards-meter__fill";
-    fill.style.setProperty("--cards-meter-value", `${m.percent}%`);
-
-    track.appendChild(fill);
-    meter.appendChild(header);
-    meter.appendChild(track);
-    wrap.appendChild(meter);
+  // Dec 1, 2026 is Tuesday -> 1 leading outside-month cell (Nov 30)
+  const leadingOutside = [30];
+  for (const num of leadingOutside) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-calendar__day";
+    btn.setAttribute("data-cards-day", "outside");
+    btn.disabled = true;
+    btn.textContent = String(num);
+    grid.appendChild(btn);
   }
 
-  const subgrid = document.createElement("div");
-  subgrid.className = "cards-telemetry__grid";
+  for (let dayNum = 1; dayNum <= 31; dayNum += 1) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-calendar__day";
 
-  const nodes: readonly {
-    label: string;
-    value: string;
-    meta: string;
-    tone?: StatusTone;
-  }[] = [
-    {
-      label: "ENTRADA LIBRE",
-      value: "2 paradas",
-      meta: "Candelaria + Botero",
-      tone: "success",
-    },
-    {
-      label: "CON RESERVA",
-      value: "2 cenas",
-      meta: "Alicia + Principito",
-      tone: "warning",
-    },
-    {
-      label: "MÚSICA Y NOCHE",
-      value: "2 paradas",
-      meta: "Mad Radio + Video Club",
-    },
-    {
-      label: "EXTRA DICIEMBRE",
-      value: "Helipuerto",
-      meta: "Pista de hielo Colpatria",
-      tone: "info",
-    },
-  ];
+    const numSpan = document.createElement("span");
+    numSpan.textContent = String(dayNum);
+    btn.appendChild(numSpan);
 
-  for (const n of nodes) {
-    const node = document.createElement("div");
-    node.className = "cards-node";
-    if (n.tone) {
-      node.setAttribute("data-cards-status", n.tone);
+    const daySpec = DAY_BY_NUMBER.get(dayNum);
+    if (daySpec) {
+      const baseState = daySpec.isRest ? "rest" : "active";
+      const isSelected = daySpec.id === activeDayId();
+      btn.setAttribute("data-cards-day", isSelected ? "selected" : baseState);
+      btn.setAttribute("aria-pressed", String(isSelected));
+      btn.setAttribute(
+        "aria-label",
+        `${dayNum} de diciembre: ${daySpec.shortTitle}`,
+      );
+
+      if (daySpec.needsReservation) {
+        const dots = document.createElement("span");
+        dots.className = "cards-calendar__dots";
+        dots.setAttribute("aria-hidden", "true");
+
+        const dot = document.createElement("span");
+        dot.className = "cards-calendar__dot";
+        dot.setAttribute("data-cards-status", "warning");
+        dots.appendChild(dot);
+        btn.appendChild(dots);
+      }
+
+      btn.addEventListener("click", () => onSelectDay(daySpec.id));
+      registerDayButton?.(daySpec.id, btn);
+    } else {
+      btn.disabled = true;
+      btn.setAttribute("aria-label", `${dayNum} de diciembre`);
     }
 
-    const label = document.createElement("span");
-    label.className = "cards-node__label";
-    label.textContent = n.label;
-
-    const value = document.createElement("span");
-    value.className = "cards-node__value";
-    value.textContent = n.value;
-
-    const meta = document.createElement("span");
-    meta.className = "cards-node__meta";
-    meta.textContent = n.meta;
-
-    node.appendChild(label);
-    node.appendChild(value);
-    node.appendChild(meta);
-    subgrid.appendChild(node);
+    grid.appendChild(btn);
   }
 
-  wrap.appendChild(subgrid);
+  // Dec 31, 2026 is Thursday -> 3 trailing outside-month cells (Jan 1, 2, 3)
+  const trailingOutside = [1, 2, 3];
+  for (const num of trailingOutside) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cards-calendar__day";
+    btn.setAttribute("data-cards-day", "outside");
+    btn.disabled = true;
+    btn.textContent = String(num);
+    grid.appendChild(btn);
+  }
+
+  const legend = document.createElement("div");
+  legend.className = "cards-calendar__legend";
+
+  const legendItems: readonly { swatchClass: string; label: string; isDot?: boolean }[] = [
+    { swatchClass: "cards-calendar__swatch cards-calendar__swatch--active", label: "Con plan" },
+    { swatchClass: "cards-calendar__swatch cards-calendar__swatch--rest", label: "Día libre" },
+    { swatchClass: "cards-calendar__dot", label: "Reserva previa", isDot: true },
+  ];
+
+  for (const entry of legendItems) {
+    const item = document.createElement("span");
+    item.className = "cards-calendar__legend-item";
+
+    const swatch = document.createElement("span");
+    swatch.className = entry.swatchClass;
+    swatch.setAttribute("aria-hidden", "true");
+    if (entry.isDot) {
+      swatch.setAttribute("data-cards-status", "warning");
+    }
+
+    const text = document.createElement("span");
+    text.textContent = entry.label;
+
+    item.appendChild(swatch);
+    item.appendChild(text);
+    legend.appendChild(item);
+  }
+
+  wrap.appendChild(calHeader);
+  wrap.appendChild(weekdaysRow);
+  wrap.appendChild(grid);
+  wrap.appendChild(legend);
   return wrap;
 }
 
-function buildTelemetryCard(
+function buildCalendarCard(
+  onSelectDay: (dayId: string) => void,
+  activeDayId: () => string,
   onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
-): HTMLElement {
+): CalendarController {
   const card = document.createElement("article");
-  card.className = "cards-card cards-telemetry cards-stack__fit";
+  card.className = "cards-card cards-calendar cards-stack__fit";
+
+  const dayButtons = new Map<string, HTMLButtonElement>();
 
   const body = document.createElement("div");
   body.className = "cards-card__body";
-  body.appendChild(buildTelemetryContent());
+  body.appendChild(
+    buildCalendarContent(onSelectDay, activeDayId, (dayId, button) => {
+      dayButtons.set(dayId, button);
+    }),
+  );
 
-  const footer = createFooter("RITMO DE LA SEMANA", "5 JORNADAS / 3 LIBRES");
+  const footer = createFooter("DICIEMBRE 2026 // AGENDA", "5 PLANES · 3 LIBRES");
   const collapsible = createCollapsibleSection(body, footer);
   const collapse = createCollapseTrigger(
     card,
     collapsible,
-    "Balance del itinerario",
+    "Diciembre 2026 // Agenda",
   );
 
-  const expandBtn = createExpandTrigger("Ampliar Balance del itinerario", () => {
+  const expandBtn = createExpandTrigger("Ampliar Diciembre 2026 // Agenda", () => {
     onExpand(
       {
-        kicker: "RITMO DE LA SEMANA",
-        title: "Balance del itinerario",
-        badge: createBadge("4.7 MEDIA", "success"),
-        footerLeft: "RITMO DE LA SEMANA // 16 - 23 DIC",
-        buildContent: buildTelemetryContent,
+        kicker: "DICIEMBRE 2026 // AGENDA",
+        title: "Calendario del recorrido",
+        badge: createBadge("16 - 23 DIC", "accent"),
+        footerLeft: "DICIEMBRE 2026 // TOCA UN DÍA PARA IR DIRECTO",
+        buildContent: () => buildCalendarContent(onSelectDay, activeDayId),
       },
       expandBtn,
     );
   });
 
   const header = createCardHeader(
-    "RITMO DE LA SEMANA",
-    "Balance del itinerario",
-    createSummaryTag("5 jornadas | 3 días libres | 4.7"),
+    "DICIEMBRE 2026 // AGENDA",
+    "Calendario del recorrido",
+    createSummaryTag("16-23 dic | 2 reservas previas"),
     createHeaderTools(
-      createBadge("4.7 MEDIA", "success"),
+      createBadge("16 - 23 DIC", "accent"),
       createHeaderActions(collapse.button, expandBtn),
     ),
   );
 
   card.appendChild(header);
   card.appendChild(collapsible);
-  return card;
+
+  return {
+    element: card,
+    setActiveDay: (selectedId: string) => {
+      for (const day of DAYS) {
+        const btn = dayButtons.get(day.id);
+        if (!btn) {
+          continue;
+        }
+        const isSelected = day.id === selectedId;
+        const baseState = day.isRest ? "rest" : "active";
+        btn.setAttribute("data-cards-day", isSelected ? "selected" : baseState);
+        btn.setAttribute("aria-pressed", String(isSelected));
+      }
+    },
+  };
 }
 
 function buildTimelineList(
@@ -1471,8 +2096,24 @@ function bootstrap(): void {
     { element: HTMLElement; collapse: CollapseHandle }
   >();
   const timelineRows = new Map<string, HTMLLIElement>();
+  let calendarController: CalendarController | null = null;
 
-  const setActiveTimelineRow = (dayId: string) => {
+  const mapCard = buildMapCard(overlay.open);
+
+  const focusMapStop = (stopId: MapStopId) => {
+    overlay.close();
+    mapCard.selectStop(stopId);
+    if (mapCard.collapse.isCollapsed()) {
+      mapCard.collapse.setCollapsed(false);
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    mapCard.element.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
+  const setActiveDayUI = (dayId: string) => {
     activeDayId = dayId;
     for (const [id, row] of timelineRows) {
       if (id === dayId) {
@@ -1481,11 +2122,12 @@ function bootstrap(): void {
         row.removeAttribute("data-active");
       }
     }
+    calendarController?.setActiveDay(dayId);
   };
 
   const selectDay = (dayId: string) => {
     overlay.close();
-    setActiveTimelineRow(dayId);
+    setActiveDayUI(dayId);
     const target = dayHandles.get(dayId);
     if (!target) {
       return;
@@ -1556,7 +2198,7 @@ function bootstrap(): void {
   topbar.appendChild(brand);
   topbar.appendChild(controls);
 
-  // 65 / 35 Fluid Workspace
+  // Primary & Secondary Workspace
   const workspace = document.createElement("main");
   workspace.id = "workspace";
   workspace.className = "cards-workspace";
@@ -1567,6 +2209,8 @@ function bootstrap(): void {
 
   primary.appendChild(buildHeroCard());
   primary.appendChild(buildDossierCard(overlay.open));
+  primary.appendChild(mapCard.element);
+  primary.appendChild(buildGalleryCard(overlay.open));
 
   for (const day of DAYS) {
     const handle = buildDayCard(
@@ -1575,6 +2219,7 @@ function bootstrap(): void {
       (next) => {
         selectedTornamesa = next;
       },
+      focusMapStop,
       overlay.open,
     );
     dayHandles.set(day.id, handle);
@@ -1585,9 +2230,14 @@ function bootstrap(): void {
 
   const secondary = document.createElement("aside");
   secondary.className = "cards-workspace__secondary cards-stack";
-  secondary.setAttribute("aria-label", "Resumen y mapa de días");
+  secondary.setAttribute("aria-label", "Calendario y agenda de días");
 
-  secondary.appendChild(buildTelemetryCard(overlay.open));
+  calendarController = buildCalendarCard(
+    selectDay,
+    () => activeDayId,
+    overlay.open,
+  );
+  secondary.appendChild(calendarController.element);
   secondary.appendChild(
     buildTimelineCard(
       selectDay,
