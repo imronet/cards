@@ -13,11 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated Container Query Width Resizer (`320px`, `480px`, `768px`, `100%`) with a live archetype switcher (`apps/docs/src/catalog/cqi-simulator.ts`) rendering real `mountCard()` instances inside `@container cards-surface` frames.
 - Live single-source-of-truth JSON Schema publishing in the `apps/docs` Vite pipeline copying `packages/core/schemas/v1/card.schema.json` and `packages/core/schemas/v1/deck.schema.json` directly to `/schemas/v1/*.schema.json` (served in dev and emitted to `apps/docs/dist/schemas/v1/`).
 - Automated catalog, EN/ES i18n key parity, build artifact, and static hygiene tests in `apps/docs/test/catalog.test.mjs`.
+- Live split-screen JSON Playground (`#playground`) on `cards.ronet.site` (`apps/docs/src/playground/`) featuring a zero-dependency JetBrains Mono JSON editor with scroll-synced line-number gutter, real-time `@cards/core` validation (`validateDeckSpec()` / `validateCardSpec()` auto-detection with exact JSON error paths and error codes without wiping the last valid preview), live `@cards/vanilla` rendering with `createOverlayController()` expand/lightbox support, and one-click `Format`, `Reset`, `Copy JSON`, and `Copy Snippet` HTML/ESM generator.
+- Four curated bilingual (EN / ES) synthetic `DeckSpec` presets (`homelab-cockpit`, `developer-dossier` with bundled local SVG plates, `transit-builder`, and `city-itinerary`) plus a standalone `single-telemetry` `CardSpec` preset in `apps/docs/src/playground/presets.ts`, alongside full EN/ES UI copy in `apps/docs/src/i18n/playground-copy.ts` and automated validation/snippet/i18n parity tests in `apps/docs/test/playground.test.mjs`.
 
 ### Changed
 
 - Bumped synced monorepo release candidate version from `0.4.0-beta.1` to `1.0.0-rc.1` for Milestone 4.
-- Replaced the legacy hand-coded HTML showcase in `apps/docs/src/main.ts` with a modular catalog architecture (`i18n/catalog-copy.ts`, `catalog/catalog-deck.ts`, `catalog/cqi-simulator.ts`) wired to `createOverlayController()`, `attachScrollSpy()`, `attachAutoCollapse()`, `attachListFilter()`, `attachTooltip()`, and `createCardsPreferences()`, with a clean view-shell stub ready for US-012 (Playground) and US-013 (Manual).
+- Replaced the legacy hand-coded HTML showcase in `apps/docs/src/main.ts` with a modular catalog architecture (`i18n/catalog-copy.ts`, `catalog/catalog-deck.ts`, `catalog/catalog-view.ts`, `catalog/cqi-simulator.ts`) wired to `createOverlayController()`, `attachScrollSpy()`, `attachAutoCollapse()`, `attachListFilter()`, `attachTooltip()`, and `createCardsPreferences()`, plus top-bar hash view switching (`#catalog` <-> `#playground`) with deterministic `destroy()` teardown on every route transition.
 
 ## [0.4.0-beta.1] - 2026-12-09
 

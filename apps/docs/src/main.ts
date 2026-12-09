@@ -1,58 +1,36 @@
 import "@cards/css";
 import "./style.css";
 import { CARDS_VERSION } from "@cards/core";
-import type { CardState } from "@cards/core";
-import {
-  attachAutoCollapse,
-  attachListFilter,
-  attachScrollSpy,
-  attachTooltip,
-  createCardsPreferences,
-  createOverlayController,
-  mountCard,
-  mountDeck,
-} from "@cards/vanilla";
-import type {
-  AutoCollapseHandle,
-  CardActionEvent,
-  CardsPreferences,
-  ListFilterHandle,
-  MountedCardHandle,
-  MountedDeckHandle,
-  OverlayController,
-  ScrollSpyHandle,
-  SlotMount,
-  TooltipHandle,
-} from "@cards/vanilla";
-import {
-  CATALOG_ACTION_IDS,
-  CATALOG_CARD_IDS,
-  CATALOG_DECK_SPEC,
-  createStatePreviewSpec,
-} from "./catalog/catalog-deck.js";
-import { mountCqiSimulator, type CqiSimulatorHandle } from "./catalog/cqi-simulator.js";
+import { attachTooltip, createCardsPreferences } from "@cards/vanilla";
+import type { CardsPreferences, TooltipHandle } from "@cards/vanilla";
+import { mountCatalogView } from "./catalog/catalog-view.js";
 import {
   CATALOG_LOCALES,
   DEFAULT_LOCALE,
-  formatTemplate,
   getCatalogCopy,
   isCatalogLocale,
   type CatalogCopy,
   type CatalogLocale,
 } from "./i18n/catalog-copy.js";
+import { mountPlaygroundView } from "./playground/playground-view.js";
 
-type DocsViewId = "catalog";
+export type DocsViewId = "catalog" | "playground";
 type CanvasMode = CardsPreferences["canvas"];
 type ThemeName = CardsPreferences["theme"];
 type AccentName = CardsPreferences["accent"];
 type DensityName = CardsPreferences["density"];
+
+interface DocsViewHandle {
+  setLocale(nextLocale: CatalogLocale): void;
+  syncPrefs(nextPrefs: CardsPreferences): void;
+  destroy(): void;
+}
 
 const LOCALE_STORAGE_KEY = "cards.docs.locale";
 const CANVAS_MODES: readonly CanvasMode[] = ["fluid", "viewport", "contained"];
 const THEMES: readonly ThemeName[] = ["dark", "light"];
 const ACCENTS: readonly AccentName[] = ["signal", "transit", "monochrome"];
 const DENSITIES: readonly DensityName[] = ["comfortable", "compact"];
-const STATE_MODES: readonly CardState[] = ["ready", "loading", "empty", "disabled"];
 
 function loadStoredLocale(): CatalogLocale {
   try {
@@ -74,11 +52,11 @@ function saveStoredLocale(locale: CatalogLocale): void {
   }
 }
 
-/**
- * Hash-ready view resolver stub prepared for US-012 (Playground) and US-013 (Manual).
- * Routes currently resolve strictly to the live Interactive UI Catalog view.
- */
-function resolveDocsView(_hash: string): DocsViewId {
+export function resolveDocsView(hash: string): DocsViewId {
+  const normalized = hash.replace(/^#\/?/, "").trim().toLowerCase();
+  if (normalized === "playground" || normalized.startsWith("playground/")) {
+    return "playground";
+  }
   return "catalog";
 }
 
@@ -154,21 +132,11 @@ function bootDocsApp(root: HTMLElement): void {
     storageKey: "cards.docs.prefs",
   });
   const initialPrefs = prefs.get();
-  const overlay: OverlayController = createOverlayController({ backgroundRoot: root });
 
   let activeLocale: CatalogLocale = loadStoredLocale();
-  let activePreviewState: CardState = "ready";
+  let activeViewId: DocsViewId | null = null;
+  let activeViewHandle: DocsViewHandle | null = null;
   let brandTooltip: TooltipHandle | null = null;
-  let deckHandle: MountedDeckHandle | null = null;
-  let scrollSpyHandle: ScrollSpyHandle | null = null;
-  let listFilterHandle: ListFilterHandle | null = null;
-  let autoCollapseHandle: AutoCollapseHandle | null = null;
-  let cqiSimulatorHandle: CqiSimulatorHandle | null = null;
-  let activeFilterInput: HTMLInputElement | null = null;
-
-  const scheduleAutoEvaluate = (): void => {
-    requestAnimationFrame(() => autoCollapseHandle?.evaluate());
-  };
 
   // --- Top Chrome Bar ---
   const topbar = document.createElement("header");
@@ -187,19 +155,39 @@ function bootDocsApp(root: HTMLElement): void {
   brandInfoBtn.className = "cards-tooltip-trigger";
   brandInfoBtn.textContent = "(?)";
 
+  const viewNav = document.createElement("nav");
+  viewNav.className = "docs-topbar__nav";
+
+  const catalogNavLink = document.createElement("a");
+  catalogNavLink.className = "cards-button cards-button--sm docs-nav-btn";
+  catalogNavLink.href = "#catalog";
+
+  const playgroundNavLink = document.createElement("a");
+  playgroundNavLink.className = "cards-button cards-button--sm docs-nav-btn";
+  playgroundNavLink.href = "#playground";
+
+  viewNav.appendChild(catalogNavLink);
+  viewNav.appendChild(playgroundNavLink);
+
   brand.appendChild(wordmark);
   brand.appendChild(versionBadge);
   brand.appendChild(brandInfoBtn);
+  brand.appendChild(viewNav);
 
-  const controls = document.createElement("nav");
+  const controls = document.createElement("div");
   controls.className = "docs-topbar__controls";
+  controls.setAttribute("role", "region");
+
+  const notifyPrefsChanged = (): void => {
+    activeViewHandle?.syncPrefs(prefs.get());
+  };
 
   const canvasToggle = createToggleGroup<CanvasMode>(
     CANVAS_MODES,
     initialPrefs.canvas,
     (canvas) => {
       prefs.set({ canvas });
-      scheduleAutoEvaluate();
+      notifyPrefsChanged();
     },
   );
 
@@ -208,6 +196,7 @@ function bootDocsApp(root: HTMLElement): void {
     initialPrefs.theme,
     (theme) => {
       prefs.set({ theme });
+      notifyPrefsChanged();
     },
   );
 
@@ -216,6 +205,7 @@ function bootDocsApp(root: HTMLElement): void {
     initialPrefs.accent,
     (accent) => {
       prefs.set({ accent });
+      notifyPrefsChanged();
     },
   );
 
@@ -224,7 +214,7 @@ function bootDocsApp(root: HTMLElement): void {
     initialPrefs.density,
     (density) => {
       prefs.set({ density });
-      scheduleAutoEvaluate();
+      notifyPrefsChanged();
     },
   );
 
@@ -237,7 +227,8 @@ function bootDocsApp(root: HTMLElement): void {
       }
       activeLocale = nextLocale;
       saveStoredLocale(nextLocale);
-      applyLocale(nextLocale);
+      renderChromeCopy(getCatalogCopy(nextLocale));
+      activeViewHandle?.setLocale(nextLocale);
     },
   );
 
@@ -250,19 +241,11 @@ function bootDocsApp(root: HTMLElement): void {
   topbar.appendChild(brand);
   topbar.appendChild(controls);
 
-  // --- Main View Container (ready for US-012 Playground & US-013 Manual) ---
+  // --- Main View Container ---
   const viewShell = document.createElement("main");
   viewShell.id = "workspace";
   viewShell.tabIndex = -1;
   viewShell.className = "docs-view-shell";
-
-  const deckHost = document.createElement("div");
-  deckHost.className = "docs-view-shell";
-  viewShell.appendChild(deckHost);
-
-  const cqiHost = document.createElement("div");
-  cqiHost.className = "docs-cqi-host";
-  viewShell.appendChild(cqiHost);
 
   // --- Footer Bar ---
   const footer = document.createElement("footer");
@@ -303,8 +286,26 @@ function bootDocsApp(root: HTMLElement): void {
 
   root.replaceChildren(topbar, viewShell, footer);
 
+  // Keep skip-link focused cleanly on #workspace without hijacking #playground hash
+  const skipLink = document.getElementById("skip-link");
+  if (skipLink) {
+    skipLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      viewShell.focus();
+    });
+  }
+
   const setLiveStatus = (message: string): void => {
     footerStatus.textContent = message;
+  };
+
+  const applyPrefsFromView = (partial: Partial<CardsPreferences>): void => {
+    const next = prefs.set(partial);
+    canvasToggle.setValue(next.canvas, false);
+    themeToggle.setValue(next.theme, false);
+    accentToggle.setValue(next.accent, false);
+    densityToggle.setValue(next.density, false);
+    notifyPrefsChanged();
   };
 
   const resetCanvasDefaults = (): void => {
@@ -313,327 +314,25 @@ function bootDocsApp(root: HTMLElement): void {
     themeToggle.setValue(next.theme, false);
     accentToggle.setValue(next.accent, false);
     densityToggle.setValue(next.density, false);
-    autoCollapseHandle?.resetUserPins();
-
-    const primaryZone = deckHandle?.element.querySelector(
-      ".cards-workspace__primary",
-    ) as HTMLElement | null;
-    if (primaryZone) {
-      for (const card of Array.from(primaryZone.querySelectorAll(".cards-card"))) {
-        card.removeAttribute("data-cards-collapsed");
-        card.removeAttribute("data-cards-auto-collapsed");
-        const collapsible = card.querySelector(
-          ".cards-card__collapsible",
-        ) as HTMLElement | null;
-        if (collapsible) {
-          collapsible.inert = false;
-        }
-        card
-          .querySelector(".cards-card__collapse")
-          ?.setAttribute("aria-expanded", "true");
-      }
-    }
-
-    setLiveStatus(getCatalogCopy(activeLocale).liveActionReset);
-    scheduleAutoEvaluate();
+    notifyPrefsChanged();
   };
 
-  const createDeckSlots = (locale: CatalogLocale): Record<string, SlotMount> => {
-    const copy = getCatalogCopy(locale);
-
-    const stateLabelOf = (state: CardState): string => {
-      switch (state) {
-        case "ready":
-          return copy.stateReady;
-        case "loading":
-          return copy.stateLoading;
-        case "empty":
-          return copy.stateEmpty;
-        case "disabled":
-          return copy.stateDisabled;
-      }
-    };
-
-    return {
-      [`${CATALOG_CARD_IDS.telemetry}:telemetry-help`]: (slotHost: HTMLElement) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cards-tooltip-trigger";
-        btn.textContent = "(?)";
-        btn.setAttribute("aria-label", copy.telemetryTooltipAria);
-        const tip = attachTooltip(btn, copy.telemetryTooltipText);
-        slotHost.appendChild(btn);
-        return () => {
-          tip.destroy();
-          btn.remove();
-        };
-      },
-
-      [`${CATALOG_CARD_IDS.states}:states-sandbox`]: (slotHost: HTMLElement) => {
-        const wrapper = document.createElement("div");
-        wrapper.className = "docs-states-sandbox";
-
-        const bar = document.createElement("div");
-        bar.className = "docs-states-sandbox__bar";
-
-        const label = document.createElement("span");
-        label.className = "docs-control-label";
-        label.textContent = copy.statesControlsLabel;
-
-        const row = document.createElement("div");
-        row.className = "docs-button-row";
-
-        const previewHost = document.createElement("div");
-        previewHost.className = "docs-states-sandbox__preview";
-
-        let previewCard: MountedCardHandle | null = null;
-        const buttons = new Map<CardState, HTMLButtonElement>();
-        const cleanups: Array<() => void> = [];
-
-        const renderPreview = (nextState: CardState): void => {
-          activePreviewState = nextState;
-          for (const [st, btn] of buttons) {
-            btn.setAttribute("aria-pressed", String(st === nextState));
-          }
-          const nextSpec = createStatePreviewSpec(nextState);
-          const onPreviewAction = (event: CardActionEvent) => {
-            if (
-              event.type === "card-action" &&
-              event.actionId === CATALOG_ACTION_IDS.retryEmptyState
-            ) {
-              renderPreview("ready");
-              setLiveStatus(
-                formatTemplate(copy.liveActionState, {
-                  value: stateLabelOf("ready").toUpperCase(),
-                }),
-              );
-            }
-          };
-
-          if (previewCard) {
-            previewCard.update(nextSpec, {
-              locale,
-              fallbackLocale: "en",
-              onAction: onPreviewAction,
-            });
-          } else {
-            previewCard = mountCard(previewHost, nextSpec, {
-              locale,
-              fallbackLocale: "en",
-              onAction: onPreviewAction,
-            });
-          }
-        };
-
-        for (const mode of STATE_MODES) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cards-button cards-button--sm";
-          btn.textContent = stateLabelOf(mode);
-          btn.setAttribute("aria-pressed", String(mode === activePreviewState));
-          const onClick = () => {
-            renderPreview(mode);
-            setLiveStatus(
-              formatTemplate(copy.liveActionState, {
-                value: stateLabelOf(mode).toUpperCase(),
-              }),
-            );
-          };
-          btn.addEventListener("click", onClick);
-          cleanups.push(() => btn.removeEventListener("click", onClick));
-          buttons.set(mode, btn);
-          row.appendChild(btn);
-        }
-
-        bar.appendChild(label);
-        bar.appendChild(row);
-        wrapper.appendChild(bar);
-        wrapper.appendChild(previewHost);
-        slotHost.appendChild(wrapper);
-
-        renderPreview(activePreviewState);
-
-        return () => {
-          for (const cleanup of cleanups) {
-            cleanup();
-          }
-          previewCard?.destroy();
-          previewCard = null;
-          wrapper.remove();
-        };
-      },
-
-      [`${CATALOG_CARD_IDS.list}:catalog-list-filter`]: (slotHost: HTMLElement) => {
-        const filterWrap = document.createElement("div");
-        filterWrap.className = "cards-list__filter";
-
-        const input = document.createElement("input");
-        input.type = "search";
-        input.className = "cards-input";
-        input.placeholder = copy.filterPlaceholder;
-        input.setAttribute("aria-label", copy.filterAria);
-
-        filterWrap.appendChild(input);
-        slotHost.appendChild(filterWrap);
-        activeFilterInput = input;
-
-        return () => {
-          if (activeFilterInput === input) {
-            activeFilterInput = null;
-          }
-          filterWrap.remove();
-        };
-      },
-    };
-  };
-
-  const handleDeckAction = (event: CardActionEvent): void => {
-    if (deckHandle && overlay.handleAction(event, deckHandle.element)) {
-      return;
+  const syncNavAria = (view: DocsViewId): void => {
+    if (view === "catalog") {
+      catalogNavLink.setAttribute("aria-current", "page");
+      playgroundNavLink.removeAttribute("aria-current");
+    } else {
+      playgroundNavLink.setAttribute("aria-current", "page");
+      catalogNavLink.removeAttribute("aria-current");
     }
-
-    const copy = getCatalogCopy(activeLocale);
-
-    switch (event.type) {
-      case "card-action":
-        if (event.actionId === CATALOG_ACTION_IDS.resetDefaults) {
-          resetCanvasDefaults();
-        }
-        break;
-      case "choice-change":
-        setLiveStatus(
-          formatTemplate(copy.liveActionChoice, {
-            value: event.value.toUpperCase(),
-          }),
-        );
-        break;
-      case "waypoint-select":
-        setLiveStatus(
-          formatTemplate(copy.liveActionWaypoint, {
-            value: `${event.lat.toFixed(4)}, ${event.lng.toFixed(4)}`,
-          }),
-        );
-        break;
-      case "calendar-select":
-        setLiveStatus(
-          formatTemplate(copy.liveActionCalendar, { value: event.date }),
-        );
-        break;
-      case "list-select": {
-        if (event.cardId === CATALOG_CARD_IDS.list && deckHandle) {
-          const targetCard = deckHandle.element.querySelector(
-            `[data-cards-card-id="${event.itemId}"]`,
-          ) as HTMLElement | null;
-          if (targetCard) {
-            if (targetCard.getAttribute("data-cards-collapsed") === "true") {
-              targetCard.removeAttribute("data-cards-collapsed");
-              targetCard.removeAttribute("data-cards-auto-collapsed");
-              const section = targetCard.querySelector(
-                ".cards-card__collapsible",
-              ) as HTMLElement | null;
-              if (section) {
-                section.inert = false;
-              }
-              targetCard
-                .querySelector(".cards-card__collapse")
-                ?.setAttribute("aria-expanded", "true");
-            }
-            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            targetCard.scrollIntoView({
-              behavior: reduced ? "auto" : "smooth",
-              block: "start",
-            });
-          }
-          scrollSpyHandle?.setActive(event.itemId);
-        }
-        setLiveStatus(
-          formatTemplate(copy.liveActionList, {
-            value: event.itemId.toUpperCase(),
-          }),
-        );
-        break;
-      }
-      default:
-        break;
-    }
-  };
-
-  const wireDeckControllers = (locale: CatalogLocale): void => {
-    scrollSpyHandle?.destroy();
-    scrollSpyHandle = null;
-    listFilterHandle?.destroy();
-    listFilterHandle = null;
-    autoCollapseHandle?.destroy();
-    autoCollapseHandle = null;
-
-    if (!deckHandle) {
-      return;
-    }
-
-    const copy = getCatalogCopy(locale);
-    const deckRoot = deckHandle.element;
-    const primaryZone = deckRoot.querySelector(
-      ".cards-workspace__primary",
-    ) as HTMLElement | null;
-    const listCard = deckRoot.querySelector(
-      `[data-cards-card-id="${CATALOG_CARD_IDS.list}"]`,
-    ) as HTMLElement | null;
-
-    if (listCard && activeFilterInput) {
-      const badgeEl = listCard.querySelector(
-        ".cards-card__badge",
-      ) as HTMLElement | null;
-      const summaryEl = listCard.querySelector(
-        ".cards-card__summary",
-      ) as HTMLElement | null;
-
-      listFilterHandle = attachListFilter(listCard, activeFilterInput, {
-        emptyText: copy.filterEmpty,
-        onFilter: (visible, total) => {
-          const text =
-            visible === total
-              ? formatTemplate(copy.filterCountAll, { total })
-              : formatTemplate(copy.filterCountFiltered, { visible, total });
-          if (badgeEl) {
-            badgeEl.textContent = text;
-          }
-          if (summaryEl) {
-            summaryEl.textContent = text;
-          }
-        },
-      });
-    }
-
-    if (listCard && primaryZone) {
-      scrollSpyHandle = attachScrollSpy({
-        navRoot: listCard,
-        contentRoot: primaryZone,
-        itemSelector: ".cards-list__row[data-cards-item-id]",
-        targetAttr: "data-cards-item-id",
-        onActiveChange: (targetId) => {
-          setLiveStatus(
-            formatTemplate(copy.liveActionList, {
-              value: targetId.toUpperCase(),
-            }),
-          );
-        },
-      });
-    }
-
-    if (primaryZone) {
-      autoCollapseHandle = attachAutoCollapse(primaryZone, {
-        activeOnlyInViewport: true,
-        gap: 16,
-      });
-      scheduleAutoEvaluate();
-    }
+    viewShell.setAttribute("data-docs-view", view);
   };
 
   const renderChromeCopy = (copy: CatalogCopy): void => {
     document.documentElement.lang = activeLocale;
-    document.title = copy.pageTitle;
+    document.title =
+      activeViewId === "playground" ? copy.playgroundPageTitle : copy.pageTitle;
 
-    const skipLink = document.getElementById("skip-link");
     if (skipLink) {
       skipLink.textContent = copy.skipToWorkspace;
     }
@@ -643,8 +342,17 @@ function bootDocsApp(root: HTMLElement): void {
     brandTooltip?.destroy();
     brandTooltip = attachTooltip(brandInfoBtn, copy.brandInfoTooltip);
 
+    viewNav.setAttribute("aria-label", copy.navAria);
+    catalogNavLink.textContent = copy.navCatalog;
+    playgroundNavLink.textContent = copy.navPlayground;
+
     controls.setAttribute("aria-label", copy.topbarAria);
-    viewShell.setAttribute("aria-label", copy.workspaceAria);
+    viewShell.setAttribute(
+      "aria-label",
+      activeViewId === "playground"
+        ? copy.playgroundWorkspaceAria
+        : copy.workspaceAria,
+    );
 
     canvasToggle.setLabels(copy.canvasLabel, {
       fluid: copy.canvasFluid,
@@ -670,47 +378,55 @@ function bootDocsApp(root: HTMLElement): void {
     });
 
     footerContract.textContent = copy.footerContract;
-    footerStatus.textContent = copy.footerLiveStatus;
     schemasLabel.textContent = copy.footerSchemasLabel;
     cardSchemaLink.textContent = copy.footerCardSchema;
     deckSchemaLink.textContent = copy.footerDeckSchema;
     oritineraryLink.textContent = copy.footerOritinerary;
   };
 
-  const applyLocale = (locale: CatalogLocale): void => {
-    const copy = getCatalogCopy(locale);
-    renderChromeCopy(copy);
-
-    const deckOptions = {
-      locale,
-      fallbackLocale: "en",
-      slots: createDeckSlots(locale),
-      onAction: handleDeckAction,
-    };
-
-    if (deckHandle) {
-      deckHandle.update(CATALOG_DECK_SPEC, deckOptions);
-    } else {
-      deckHandle = mountDeck(deckHost, CATALOG_DECK_SPEC, deckOptions);
+  const mountView = (nextView: DocsViewId): void => {
+    if (activeViewId === nextView && activeViewHandle) {
+      return;
     }
-    wireDeckControllers(locale);
 
-    if (cqiSimulatorHandle) {
-      cqiSimulatorHandle.setLocale(locale);
+    // Always tear down previous view completely before mounting the next view
+    if (activeViewHandle) {
+      activeViewHandle.destroy();
+      activeViewHandle = null;
+    }
+    viewShell.replaceChildren();
+
+    activeViewId = nextView;
+    syncNavAria(nextView);
+    renderChromeCopy(getCatalogCopy(activeLocale));
+
+    if (nextView === "playground") {
+      activeViewHandle = mountPlaygroundView(viewShell, {
+        locale: activeLocale,
+        prefs: prefs.get(),
+        overlayBackgroundRoot: root,
+        onApplyRecommendedPrefs: applyPrefsFromView,
+        onStatusMessage: setLiveStatus,
+      });
     } else {
-      cqiSimulatorHandle = mountCqiSimulator(cqiHost, {
-        locale,
-        overlay,
-        onCardAction: handleDeckAction,
+      activeViewHandle = mountCatalogView(viewShell, {
+        locale: activeLocale,
+        overlayBackgroundRoot: root,
+        onResetCanvasDefaults: resetCanvasDefaults,
+        onStatusMessage: setLiveStatus,
       });
     }
   };
 
-  // Boot default route view
-  const activeView = resolveDocsView(window.location.hash);
-  if (activeView === "catalog") {
-    applyLocale(activeLocale);
-  }
+  window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#workspace") {
+      return;
+    }
+    mountView(resolveDocsView(window.location.hash));
+  });
+
+  // Boot active route view
+  mountView(resolveDocsView(window.location.hash));
 }
 
 const appRoot = document.getElementById("app");

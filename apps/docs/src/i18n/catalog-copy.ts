@@ -6,12 +6,17 @@ export const DEFAULT_LOCALE: CatalogLocale = "en";
 
 export interface CatalogCopy {
   pageTitle: string;
+  playgroundPageTitle: string;
   skipToWorkspace: string;
   brandWordmark: string;
   brandInfoAria: string;
   brandInfoTooltip: string;
+  navAria: string;
+  navCatalog: string;
+  navPlayground: string;
   topbarAria: string;
   workspaceAria: string;
+  playgroundWorkspaceAria: string;
   canvasLabel: string;
   canvasFluid: string;
   canvasViewport: string;
@@ -80,13 +85,18 @@ export interface CatalogCopy {
 export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
   en: {
     pageTitle: "C.A.R.D.S. — Interactive UI Catalog",
+    playgroundPageTitle: "C.A.R.D.S. — Live JSON Playground",
     skipToWorkspace: "Skip to main workspace",
     brandWordmark: "C.A.R.D.S.",
     brandInfoAria: "About catalog controls and persistence",
     brandInfoTooltip:
       "Canvas, theme, accent, density, and language persist locally. Viewport mode locks the 65/35 cockpit and auto-collapses lower-priority cards.",
+    navAria: "Primary documentation views",
+    navCatalog: "Catalog",
+    navPlayground: "Playground",
     topbarAria: "Catalog display controls",
     workspaceAria: "C.A.R.D.S. Interactive UI Catalog Workspace",
+    playgroundWorkspaceAria: "C.A.R.D.S. Live JSON Playground Workspace",
     canvasLabel: "Canvas",
     canvasFluid: "Fluid",
     canvasViewport: "Viewport",
@@ -156,13 +166,18 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
   },
   es: {
     pageTitle: "C.A.R.D.S. — Catálogo Interactivo de Interfaz",
+    playgroundPageTitle: "C.A.R.D.S. — Playground JSON en Vivo",
     skipToWorkspace: "Saltar al espacio de trabajo principal",
     brandWordmark: "C.A.R.D.S.",
     brandInfoAria: "Información sobre controles y persistencia del catálogo",
     brandInfoTooltip:
       "El lienzo, tema, acento, densidad e idioma se guardan localmente. El modo Viewport bloquea el panel 65/35 y colapsa tarjetas de menor prioridad.",
+    navAria: "Vistas principales de documentación",
+    navCatalog: "Catálogo",
+    navPlayground: "Playground",
     topbarAria: "Controles de visualización del catálogo",
     workspaceAria: "Espacio de trabajo del Catálogo Interactivo C.A.R.D.S.",
+    playgroundWorkspaceAria: "Espacio de trabajo del Playground JSON en Vivo C.A.R.D.S.",
     canvasLabel: "Lienzo",
     canvasFluid: "Fluido",
     canvasViewport: "Viewport",
