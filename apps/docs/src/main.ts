@@ -12,9 +12,10 @@ import {
   type CatalogCopy,
   type CatalogLocale,
 } from "./i18n/catalog-copy.js";
+import { mountManualView } from "./manual/manual-view.js";
 import { mountPlaygroundView } from "./playground/playground-view.js";
 
-export type DocsViewId = "catalog" | "playground";
+export type DocsViewId = "catalog" | "playground" | "manual";
 type CanvasMode = CardsPreferences["canvas"];
 type ThemeName = CardsPreferences["theme"];
 type AccentName = CardsPreferences["accent"];
@@ -56,6 +57,9 @@ export function resolveDocsView(hash: string): DocsViewId {
   const normalized = hash.replace(/^#\/?/, "").trim().toLowerCase();
   if (normalized === "playground" || normalized.startsWith("playground/")) {
     return "playground";
+  }
+  if (normalized === "manual" || normalized.startsWith("manual/")) {
+    return "manual";
   }
   return "catalog";
 }
@@ -137,6 +141,7 @@ function bootDocsApp(root: HTMLElement): void {
   let activeViewId: DocsViewId | null = null;
   let activeViewHandle: DocsViewHandle | null = null;
   let brandTooltip: TooltipHandle | null = null;
+  let pendingPlaygroundJson: string | undefined;
 
   // --- Top Chrome Bar ---
   const topbar = document.createElement("header");
@@ -166,8 +171,13 @@ function bootDocsApp(root: HTMLElement): void {
   playgroundNavLink.className = "cards-button cards-button--sm docs-nav-btn";
   playgroundNavLink.href = "#playground";
 
+  const manualNavLink = document.createElement("a");
+  manualNavLink.className = "cards-button cards-button--sm docs-nav-btn";
+  manualNavLink.href = "#manual";
+
   viewNav.appendChild(catalogNavLink);
   viewNav.appendChild(playgroundNavLink);
+  viewNav.appendChild(manualNavLink);
 
   brand.appendChild(wordmark);
   brand.appendChild(versionBadge);
@@ -318,20 +328,30 @@ function bootDocsApp(root: HTMLElement): void {
   };
 
   const syncNavAria = (view: DocsViewId): void => {
-    if (view === "catalog") {
-      catalogNavLink.setAttribute("aria-current", "page");
-      playgroundNavLink.removeAttribute("aria-current");
-    } else {
-      playgroundNavLink.setAttribute("aria-current", "page");
-      catalogNavLink.removeAttribute("aria-current");
+    const entries: Array<[DocsViewId, HTMLAnchorElement]> = [
+      ["catalog", catalogNavLink],
+      ["playground", playgroundNavLink],
+      ["manual", manualNavLink],
+    ];
+    for (const [id, link] of entries) {
+      if (id === view) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
     }
     viewShell.setAttribute("data-docs-view", view);
+    document.documentElement.setAttribute("data-docs-view", view);
   };
 
   const renderChromeCopy = (copy: CatalogCopy): void => {
     document.documentElement.lang = activeLocale;
     document.title =
-      activeViewId === "playground" ? copy.playgroundPageTitle : copy.pageTitle;
+      activeViewId === "playground"
+        ? copy.playgroundPageTitle
+        : activeViewId === "manual"
+          ? copy.manualPageTitle
+          : copy.pageTitle;
 
     if (skipLink) {
       skipLink.textContent = copy.skipToWorkspace;
@@ -345,13 +365,16 @@ function bootDocsApp(root: HTMLElement): void {
     viewNav.setAttribute("aria-label", copy.navAria);
     catalogNavLink.textContent = copy.navCatalog;
     playgroundNavLink.textContent = copy.navPlayground;
+    manualNavLink.textContent = copy.navManual;
 
     controls.setAttribute("aria-label", copy.topbarAria);
     viewShell.setAttribute(
       "aria-label",
       activeViewId === "playground"
         ? copy.playgroundWorkspaceAria
-        : copy.workspaceAria,
+        : activeViewId === "manual"
+          ? copy.manualWorkspaceAria
+          : copy.workspaceAria,
     );
 
     canvasToggle.setLabels(copy.canvasLabel, {
@@ -401,11 +424,27 @@ function bootDocsApp(root: HTMLElement): void {
     renderChromeCopy(getCatalogCopy(activeLocale));
 
     if (nextView === "playground") {
+      const initialJson = pendingPlaygroundJson;
+      pendingPlaygroundJson = undefined;
       activeViewHandle = mountPlaygroundView(viewShell, {
         locale: activeLocale,
         prefs: prefs.get(),
         overlayBackgroundRoot: root,
+        initialJson,
         onApplyRecommendedPrefs: applyPrefsFromView,
+        onStatusMessage: setLiveStatus,
+      });
+    } else if (nextView === "manual") {
+      activeViewHandle = mountManualView(viewShell, {
+        locale: activeLocale,
+        onOpenInPlayground: (json) => {
+          pendingPlaygroundJson = json;
+          if (window.location.hash !== "#playground") {
+            window.location.hash = "#playground";
+          } else {
+            mountView("playground");
+          }
+        },
         onStatusMessage: setLiveStatus,
       });
     } else {
