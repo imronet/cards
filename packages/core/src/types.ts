@@ -1,9 +1,18 @@
 export const CARD_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema" as const;
 export const CARD_SCHEMA_ID = "https://cards.ronet.site/schemas/v1/card.schema.json" as const;
+export const DECK_SCHEMA_ID = "https://cards.ronet.site/schemas/v1/deck.schema.json" as const;
 
 export const CARD_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 export const CARD_SLOT_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 export const LOCALE_KEY_PATTERN = /^[a-z]{2}(-[A-Z]{2})?$/;
+
+export const DECK_LAYOUTS = ["workspace-65-35", "bento", "stack"] as const;
+export const DECK_CANVAS_MODES = ["fluid", "viewport", "contained"] as const;
+export const DECK_THEMES = ["dark", "light"] as const;
+export const DECK_ACCENTS = ["signal", "transit", "monochrome"] as const;
+export const DECK_DENSITIES = ["comfortable", "compact"] as const;
+export const DECK_PACKING_MODES = ["dense", "standard"] as const;
+export const DECK_COLUMN_HINTS = [1, 2, 3, 12] as const;
 
 export const CARD_ARCHETYPES = [
   "hero",
@@ -379,3 +388,56 @@ export interface CardValidationError {
 export type CardValidationResult =
   | { valid: true; value: CardSpec; errors: [] }
   | { valid: false; errors: CardValidationError[] };
+
+export type DeckLayout = (typeof DECK_LAYOUTS)[number];
+export type DeckCanvas = (typeof DECK_CANVAS_MODES)[number];
+export type DeckTheme = (typeof DECK_THEMES)[number];
+export type DeckAccent = (typeof DECK_ACCENTS)[number];
+export type DeckDensity = (typeof DECK_DENSITIES)[number];
+export type DeckPacking = (typeof DECK_PACKING_MODES)[number];
+export type DeckColumns = (typeof DECK_COLUMN_HINTS)[number];
+
+export interface DeckBaseSpec {
+  $schema?: string;
+  id: string;
+  title?: LocalizedText;
+  description?: LocalizedText;
+  canvas?: DeckCanvas;
+  theme?: DeckTheme;
+  accent?: DeckAccent;
+  density?: DeckDensity;
+  locale?: string;
+  fallbackLocale?: string;
+  packing?: DeckPacking;
+  columns?: DeckColumns;
+}
+
+export interface DeckZones {
+  primary: CardSpec[];
+  secondary: CardSpec[];
+}
+
+export interface WorkspaceDeckSpec extends DeckBaseSpec {
+  layout: "workspace-65-35";
+  zones: DeckZones;
+}
+
+export interface FlatDeckSpec extends DeckBaseSpec {
+  layout: "bento" | "stack";
+  cards: CardSpec[];
+}
+
+export type DeckSpec = WorkspaceDeckSpec | FlatDeckSpec;
+
+export type DeckValidationErrorCode = CardValidationErrorCode | "DUPLICATE_CARD_ID";
+
+export interface DeckValidationError {
+  path: string;
+  field: string;
+  code: DeckValidationErrorCode;
+  message: string;
+}
+
+export type DeckValidationResult =
+  | { valid: true; value: DeckSpec; errors: [] }
+  | { valid: false; errors: DeckValidationError[] };

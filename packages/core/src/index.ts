@@ -19,6 +19,14 @@ export {
   CARD_TILES,
   CARD_TONES,
   CARD_ZONES,
+  DECK_ACCENTS,
+  DECK_CANVAS_MODES,
+  DECK_COLUMN_HINTS,
+  DECK_DENSITIES,
+  DECK_LAYOUTS,
+  DECK_PACKING_MODES,
+  DECK_SCHEMA_ID,
+  DECK_THEMES,
   GALLERY_ASPECT_RATIOS,
   GALLERY_LAYOUTS,
   LOCALE_KEY_PATTERN,
@@ -59,7 +67,21 @@ export type {
   CardValidationErrorCode,
   CardValidationResult,
   CardZone,
+  DeckAccent,
+  DeckBaseSpec,
+  DeckCanvas,
+  DeckColumns,
+  DeckDensity,
+  DeckLayout,
+  DeckPacking,
+  DeckSpec,
+  DeckTheme,
+  DeckValidationError,
+  DeckValidationErrorCode,
+  DeckValidationResult,
+  DeckZones,
   DossierCardSpec,
+  FlatDeckSpec,
   DossierField,
   GalleryAspectRatio,
   GalleryCardSpec,
@@ -87,8 +109,10 @@ export type {
   TelemetryMeter,
   TelemetryNode,
   UrlSanitizationContext,
+  WorkspaceDeckSpec,
 } from "./types.js";
 
+export { assertDeckSpec, validateDeckSpec } from "./deck-validator.js";
 export { isLocalizedText, resolveLocalizedText } from "./i18n.js";
 export { isSafeUrl, sanitizePlainText, sanitizeUrl } from "./sanitize.js";
 export { assertCardSpec, isValidIsoDate, validateCardSpec } from "./validator.js";
