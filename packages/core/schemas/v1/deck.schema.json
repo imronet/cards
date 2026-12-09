@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cards.ronet.site/schemas/v1/deck.schema.json",
+  "title": "C.A.R.D.S. Deck Schema v1",
+  "description": "Strict Draft 2020-12 JSON Schema for full C.A.R.D.S. workspace, bento, and stack compositions.",
+  "type": "object",
+  "required": ["id", "layout"],
+  "properties": {
+    "layout": {
+      "$ref": "#/$defs/DeckLayout"
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/WorkspaceDeck" },
+    { "$ref": "#/$defs/FlatDeck" }
+  ],
+  "$defs": {
+    "NonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "LocaleTag": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "LocalizedTextMap": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z]{2}(-[A-Z]{2})?$": { "$ref": "#/$defs/NonEmptyString" }
+      },
+      "additionalProperties": false
+    },
+    "LocalizedText": {
+      "oneOf": [
+        { "$ref": "#/$defs/NonEmptyString" },
+        { "$ref": "#/$defs/LocalizedTextMap" }
+      ]
+    },
+    "DeckId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    },
+    "DeckLayout": {
+      "type": "string",
+      "enum": ["workspace-65-35", "bento", "stack"]
+    },
+    "DeckCanvas": {
+      "type": "string",
+      "enum": ["fluid", "viewport", "contained"]
+    },
+    "DeckTheme": {
+      "type": "string",
+      "enum": ["dark", "light"]
+    },
+    "DeckAccent": {
+      "type": "string",
+      "enum": ["signal", "transit", "monochrome"]
+    },
+    "DeckDensity": {
+      "type": "string",
+      "enum": ["comfortable", "compact"]
+    },
+    "DeckPacking": {
+      "type": "string",
+      "enum": ["dense", "standard"]
+    },
+    "DeckColumns": {
+      "type": "integer",
+      "enum": [1, 2, 3, 12]
+    },
+    "DeckZones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary"],
+      "properties": {
+        "primary": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "./card.schema.json"
+          }
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "$ref": "./card.schema.json"
+          }
+        }
+      }
+    },
+    "WorkspaceDeck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "layout", "zones"],
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/DeckId" },
+        "layout": { "const": "workspace-65-35" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "canvas": { "$ref": "#/$defs/DeckCanvas" },
+        "theme": { "$ref": "#/$defs/DeckTheme" },
+        "accent": { "$ref": "#/$defs/DeckAccent" },
+        "density": { "$ref": "#/$defs/DeckDensity" },
+        "locale": { "$ref": "#/$defs/LocaleTag" },
+        "fallbackLocale": { "$ref": "#/$defs/LocaleTag" },
+        "packing": { "$ref": "#/$defs/DeckPacking" },
+        "columns": { "$ref": "#/$defs/DeckColumns" },
+        "zones": { "$ref": "#/$defs/DeckZones" }
+      }
+    },
+    "FlatDeck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "layout", "cards"],
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/DeckId" },
+        "layout": {
+          "type": "string",
+          "enum": ["bento", "stack"]
+        },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "description": { "$ref": "#/$defs/LocalizedText" },
+        "canvas": { "$ref": "#/$defs/DeckCanvas" },
+        "theme": { "$ref": "#/$defs/DeckTheme" },
+        "accent": { "$ref": "#/$defs/DeckAccent" },
+        "density": { "$ref": "#/$defs/DeckDensity" },
+        "locale": { "$ref": "#/$defs/LocaleTag" },
+        "fallbackLocale": { "$ref": "#/$defs/LocaleTag" },
+        "packing": { "$ref": "#/$defs/DeckPacking" },
+        "columns": { "$ref": "#/$defs/DeckColumns" },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "./card.schema.json"
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,7 +15,8 @@
       "types": "./src/index.ts",
       "import": "./dist/index.js"
     },
-    "./schemas/v1/card.schema.json": "./schemas/v1/card.schema.json"
+    "./schemas/v1/card.schema.json": "./schemas/v1/card.schema.json",
+    "./schemas/v1/deck.schema.json": "./schemas/v1/deck.schema.json"
   },
   "publishConfig": {
     "exports": {
@@ -23,7 +24,8 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
       },
-      "./schemas/v1/card.schema.json": "./schemas/v1/card.schema.json"
+      "./schemas/v1/card.schema.json": "./schemas/v1/card.schema.json",
+    "./schemas/v1/deck.schema.json": "./schemas/v1/deck.schema.json"
     }
   },
   "scripts": {
