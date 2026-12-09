@@ -81,6 +81,9 @@ test("dist/cards.css defines shared anatomy, all 8 archetypes, 3 micro-primitive
     // 1. Hero
     ".cards-hero",
     ".cards-hero__emblem",
+    ".cards-hero__emblem:has(img)",
+    ".cards-hero__emblem--media",
+    ".cards-hero__emblem img",
     // 2. Telemetry / KPI
     ".cards-telemetry",
     ".cards-kpi-row",

@@ -1,0 +1,1182 @@
+import {
+  CALENDAR_DAY_STATUSES,
+  CALENDAR_LEGEND_VARIANTS,
+  CALENDAR_WEEK_STARTS,
+  CARD_ACTION_VARIANTS,
+  CARD_ARCHETYPES,
+  CARD_CALLOUT_VARIANTS,
+  CARD_DENSITIES,
+  CARD_ID_PATTERN,
+  CARD_PRIORITIES,
+  CARD_STATES,
+  CARD_TILES,
+  CARD_TONES,
+  CARD_ZONES,
+  GALLERY_ASPECT_RATIOS,
+  GALLERY_LAYOUTS,
+  SEMANTIC_VARIANTS,
+  STEP_FIELD_KINDS,
+} from "./types.js";
+import type {
+  CardArchetype,
+  CardSpec,
+  CardValidationError,
+  CardValidationErrorCode,
+  CardValidationResult,
+} from "./types.js";
+
+type JsonObject = Record<string, unknown>;
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const BASE_KEYS = [
+  "$schema",
+  "id",
+  "type",
+  "zone",
+  "tile",
+  "density",
+  "tone",
+  "priority",
+  "collapsible",
+  "defaultCollapsed",
+  "collapsedSummary",
+  "expandable",
+  "state",
+  "header",
+  "metaStrip",
+  "callouts",
+  "note",
+  "emptyState",
+  "footer",
+] as const;
+
+const ARCHETYPE_KEYS: Record<CardArchetype, readonly string[]> = {
+  hero: ["emblem", "badges", "actions"],
+  telemetry: ["kpis", "meters", "nodes"],
+  dossier: ["fields", "bio", "chips"],
+  list: ["items", "scrollable", "maxVisible"],
+  step: ["stepNumber", "tag", "sections", "choices", "fields"],
+  gallery: ["layout", "aspectRatio", "lightbox", "items"],
+  map: ["place", "sector", "lat", "lng", "externalUrl", "embedUrl", "adaptiveFilter", "waypoints"],
+  calendar: ["year", "month", "weekStartsOn", "legend", "days"],
+};
+
+const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
+  hero: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.hero]),
+  telemetry: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.telemetry]),
+  dossier: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.dossier]),
+  list: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.list]),
+  step: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.step]),
+  gallery: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.gallery]),
+  map: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.map]),
+  calendar: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.calendar]),
+};
+
+const HEADER_KEYS = new Set(["kicker", "title", "subtitle", "badge", "status"]);
+const BADGE_KEYS = new Set(["label", "variant"]);
+const STATUS_KEYS = new Set(["label", "variant", "pulse"]);
+const ACTION_KEYS = new Set(["id", "label", "variant", "href", "disabled"]);
+const META_ITEM_KEYS = new Set(["label", "value", "accent", "href", "actionId"]);
+const CALLOUT_KEYS = new Set(["variant", "title", "text"]);
+const NOTE_KEYS = new Set(["kicker", "text"]);
+const EMPTY_STATE_KEYS = new Set(["code", "message", "actionLabel", "actionId"]);
+const FOOTER_KEYS = new Set(["left", "right", "actions"]);
+const HERO_TEXT_EMBLEM_KEYS = new Set(["kind", "value"]);
+const HERO_IMAGE_EMBLEM_KEYS = new Set(["kind", "src", "alt"]);
+const TELEMETRY_KPI_KEYS = new Set(["label", "value", "delta", "variant"]);
+const TELEMETRY_METER_KEYS = new Set(["label", "used", "total", "unit", "variant"]);
+const TELEMETRY_NODE_KEYS = new Set(["label", "value", "meta", "variant"]);
+const DOSSIER_FIELD_KEYS = new Set(["key", "value", "mono"]);
+const LIST_ITEM_KEYS = new Set([
+  "id",
+  "index",
+  "title",
+  "subtitle",
+  "badge",
+  "meta",
+  "actionId",
+  "active",
+]);
+const STEP_SECTION_KEYS = new Set(["title", "body", "metaStrip", "callouts"]);
+const STEP_CHOICE_GROUP_KEYS = new Set(["id", "label", "options"]);
+const STEP_CHOICE_OPTION_KEYS = new Set(["value", "title", "description", "selected"]);
+const STEP_FIELD_KEYS = new Set(["id", "label", "placeholder", "value", "kind"]);
+const GALLERY_ITEM_KEYS = new Set(["id", "src", "alt", "title", "caption", "meta"]);
+const MAP_WAYPOINT_KEYS = new Set([
+  "id",
+  "label",
+  "sector",
+  "lat",
+  "lng",
+  "externalUrl",
+  "embedUrl",
+]);
+const CALENDAR_LEGEND_KEYS = new Set(["label", "variant"]);
+const CALENDAR_DAY_KEYS = new Set(["date", "status", "marker", "label", "actionId"]);
+
+function isPlainObject(value: unknown): value is JsonObject {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const proto: unknown = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function hasOwn(obj: JsonObject, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function joinPath(base: string, key: string): string {
+  return `${base}.${key}`;
+}
+
+function joinIndex(base: string, index: number): string {
+  return `${base}[${index}]`;
+}
+
+function pushError(
+  errors: CardValidationError[],
+  path: string,
+  field: string,
+  code: CardValidationErrorCode,
+  message: string,
+): void {
+  errors.push({ path, field, code, message });
+}
+
+function checkUnknownProperties(
+  obj: JsonObject,
+  allowed: ReadonlySet<string>,
+  basePath: string,
+  errors: CardValidationError[],
+): void {
+  const keys = Object.keys(obj).sort();
+  for (const key of keys) {
+    if (!allowed.has(key)) {
+      pushError(
+        errors,
+        joinPath(basePath, key),
+        key,
+        "UNKNOWN_PROPERTY",
+        `Unknown property "${key}".`,
+      );
+    }
+  }
+}
+
+function checkNonEmptyString(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  required: boolean,
+  errors: CardValidationError[],
+): string | undefined {
+  const path = joinPath(basePath, key);
+  if (!hasOwn(obj, key)) {
+    if (required) {
+      pushError(errors, path, key, "REQUIRED_FIELD", `Missing required string "${key}".`);
+    }
+    return undefined;
+  }
+
+  const val = obj[key];
+  if (typeof val !== "string") {
+    pushError(errors, path, key, "INVALID_TYPE", `Expected "${key}" to be a string.`);
+    return undefined;
+  }
+
+  if (val.trim().length === 0) {
+    pushError(errors, path, key, "EMPTY_STRING", `Expected "${key}" to be a non-empty string.`);
+    return undefined;
+  }
+
+  return val;
+}
+
+function checkOptionalRawString(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  errors: CardValidationError[],
+): void {
+  if (!hasOwn(obj, key)) {
+    return;
+  }
+  const path = joinPath(basePath, key);
+  if (typeof obj[key] !== "string") {
+    pushError(errors, path, key, "INVALID_TYPE", `Expected "${key}" to be a string.`);
+  }
+}
+
+function checkBoolean(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  required: boolean,
+  errors: CardValidationError[],
+): void {
+  const path = joinPath(basePath, key);
+  if (!hasOwn(obj, key)) {
+    if (required) {
+      pushError(errors, path, key, "REQUIRED_FIELD", `Missing required boolean "${key}".`);
+    }
+    return;
+  }
+  if (typeof obj[key] !== "boolean") {
+    pushError(errors, path, key, "INVALID_TYPE", `Expected "${key}" to be a boolean.`);
+  }
+}
+
+function checkEnum<T extends string>(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  allowed: readonly T[],
+  required: boolean,
+  errors: CardValidationError[],
+): T | undefined {
+  const path = joinPath(basePath, key);
+  if (!hasOwn(obj, key)) {
+    if (required) {
+      pushError(
+        errors,
+        path,
+        key,
+        "REQUIRED_FIELD",
+        `Missing required field "${key}" (expected one of: ${allowed.join(", ")}).`,
+      );
+    }
+    return undefined;
+  }
+
+  const val = obj[key];
+  if (typeof val !== "string") {
+    pushError(
+      errors,
+      path,
+      key,
+      "INVALID_TYPE",
+      `Expected "${key}" to be one of: ${allowed.join(", ")}.`,
+    );
+    return undefined;
+  }
+
+  if (!(allowed as readonly string[]).includes(val)) {
+    pushError(
+      errors,
+      path,
+      key,
+      "INVALID_ENUM",
+      `Invalid value "${val}" for "${key}" (expected one of: ${allowed.join(", ")}).`,
+    );
+    return undefined;
+  }
+
+  return val as T;
+}
+
+interface NumberConstraint {
+  required: boolean;
+  integer?: boolean;
+  min?: number;
+  exclusiveMin?: number;
+  max?: number;
+}
+
+function checkNumber(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  constraint: NumberConstraint,
+  errors: CardValidationError[],
+): number | undefined {
+  const path = joinPath(basePath, key);
+  if (!hasOwn(obj, key)) {
+    if (constraint.required) {
+      pushError(errors, path, key, "REQUIRED_FIELD", `Missing required number "${key}".`);
+    }
+    return undefined;
+  }
+
+  const val = obj[key];
+  if (typeof val !== "number") {
+    pushError(errors, path, key, "INVALID_TYPE", `Expected "${key}" to be a number.`);
+    return undefined;
+  }
+
+  if (!Number.isFinite(val)) {
+    pushError(errors, path, key, "INVALID_NUMBER", `Expected "${key}" to be a finite number.`);
+    return undefined;
+  }
+
+  if (constraint.integer && !Number.isInteger(val)) {
+    pushError(errors, path, key, "INVALID_INTEGER", `Expected "${key}" to be an integer.`);
+    return undefined;
+  }
+
+  if (constraint.min !== undefined && val < constraint.min) {
+    pushError(
+      errors,
+      path,
+      key,
+      "OUT_OF_RANGE",
+      `Expected "${key}" to be >= ${constraint.min}, received ${val}.`,
+    );
+    return undefined;
+  }
+
+  if (constraint.exclusiveMin !== undefined && val <= constraint.exclusiveMin) {
+    pushError(
+      errors,
+      path,
+      key,
+      "OUT_OF_RANGE",
+      `Expected "${key}" to be > ${constraint.exclusiveMin}, received ${val}.`,
+    );
+    return undefined;
+  }
+
+  if (constraint.max !== undefined && val > constraint.max) {
+    pushError(
+      errors,
+      path,
+      key,
+      "OUT_OF_RANGE",
+      `Expected "${key}" to be <= ${constraint.max}, received ${val}.`,
+    );
+    return undefined;
+  }
+
+  return val;
+}
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function daysInMonth(year: number, month: number): number {
+  switch (month) {
+    case 2:
+      return isLeapYear(year) ? 29 : 28;
+    case 4:
+    case 6:
+    case 9:
+    case 11:
+      return 30;
+    default:
+      return 31;
+  }
+}
+
+export function isValidIsoDate(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) {
+    return false;
+  }
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  if (month < 1 || month > 12) {
+    return false;
+  }
+  const maxDay = daysInMonth(year, month);
+  return day >= 1 && day <= maxDay;
+}
+
+function checkArray<T = unknown>(
+  obj: JsonObject,
+  key: string,
+  basePath: string,
+  required: boolean,
+  minItems: number,
+  validateItem: (item: unknown, itemPath: string, field: string) => void,
+  errors: CardValidationError[],
+): void {
+  const path = joinPath(basePath, key);
+  if (!hasOwn(obj, key)) {
+    if (required) {
+      pushError(errors, path, key, "REQUIRED_FIELD", `Missing required array "${key}".`);
+    }
+    return;
+  }
+
+  const val = obj[key];
+  if (!Array.isArray(val)) {
+    pushError(errors, path, key, "INVALID_TYPE", `Expected "${key}" to be an array.`);
+    return;
+  }
+
+  if (val.length < minItems) {
+    pushError(
+      errors,
+      path,
+      key,
+      "EMPTY_ARRAY",
+      `Expected "${key}" to contain at least ${minItems} item(s).`,
+    );
+    return;
+  }
+
+  for (let i = 0; i < val.length; i += 1) {
+    validateItem(val[i] as T, joinIndex(path, i), key);
+  }
+}
+
+function validateBadge(
+  value: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, field, "INVALID_TYPE", `Expected "${field}" to be an object.`);
+    return;
+  }
+  checkUnknownProperties(value, BADGE_KEYS, path, errors);
+  checkNonEmptyString(value, "label", path, true, errors);
+  checkEnum(value, "variant", path, SEMANTIC_VARIANTS, false, errors);
+}
+
+function validateStatus(
+  value: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, field, "INVALID_TYPE", `Expected "${field}" to be an object.`);
+    return;
+  }
+  checkUnknownProperties(value, STATUS_KEYS, path, errors);
+  checkNonEmptyString(value, "label", path, true, errors);
+  checkEnum(value, "variant", path, SEMANTIC_VARIANTS, false, errors);
+  checkBoolean(value, "pulse", path, false, errors);
+}
+
+function validateAction(
+  value: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, field, "INVALID_TYPE", `Expected "${field}" item to be an object.`);
+    return;
+  }
+  checkUnknownProperties(value, ACTION_KEYS, path, errors);
+  checkNonEmptyString(value, "id", path, true, errors);
+  checkNonEmptyString(value, "label", path, true, errors);
+  checkEnum(value, "variant", path, CARD_ACTION_VARIANTS, false, errors);
+  checkNonEmptyString(value, "href", path, false, errors);
+  checkBoolean(value, "disabled", path, false, errors);
+}
+
+function validateHeader(
+  value: unknown,
+  path: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, "header", "INVALID_TYPE", 'Expected "header" to be an object.');
+    return;
+  }
+  checkUnknownProperties(value, HEADER_KEYS, path, errors);
+  checkNonEmptyString(value, "kicker", path, false, errors);
+  checkNonEmptyString(value, "title", path, true, errors);
+  checkNonEmptyString(value, "subtitle", path, false, errors);
+  if (hasOwn(value, "badge")) {
+    validateBadge(value.badge, joinPath(path, "badge"), "badge", errors);
+  }
+  if (hasOwn(value, "status")) {
+    validateStatus(value.status, joinPath(path, "status"), "status", errors);
+  }
+}
+
+function validateMetaItem(
+  value: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, field, "INVALID_TYPE", `Expected "${field}" item to be an object.`);
+    return;
+  }
+  checkUnknownProperties(value, META_ITEM_KEYS, path, errors);
+  checkNonEmptyString(value, "label", path, false, errors);
+  checkNonEmptyString(value, "value", path, true, errors);
+  checkBoolean(value, "accent", path, false, errors);
+  checkNonEmptyString(value, "href", path, false, errors);
+  checkNonEmptyString(value, "actionId", path, false, errors);
+}
+
+function validateCallout(
+  value: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, field, "INVALID_TYPE", `Expected "${field}" item to be an object.`);
+    return;
+  }
+  checkUnknownProperties(value, CALLOUT_KEYS, path, errors);
+  checkEnum(value, "variant", path, CARD_CALLOUT_VARIANTS, true, errors);
+  checkNonEmptyString(value, "title", path, false, errors);
+  checkNonEmptyString(value, "text", path, true, errors);
+}
+
+function validateNote(
+  value: unknown,
+  path: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, "note", "INVALID_TYPE", 'Expected "note" to be an object.');
+    return;
+  }
+  checkUnknownProperties(value, NOTE_KEYS, path, errors);
+  checkNonEmptyString(value, "kicker", path, false, errors);
+  checkNonEmptyString(value, "text", path, true, errors);
+}
+
+function validateEmptyState(
+  value: unknown,
+  path: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, "emptyState", "INVALID_TYPE", 'Expected "emptyState" to be an object.');
+    return;
+  }
+  checkUnknownProperties(value, EMPTY_STATE_KEYS, path, errors);
+  checkNonEmptyString(value, "code", path, false, errors);
+  checkNonEmptyString(value, "message", path, true, errors);
+  checkNonEmptyString(value, "actionLabel", path, false, errors);
+  checkNonEmptyString(value, "actionId", path, false, errors);
+}
+
+function validateFooter(
+  value: unknown,
+  path: string,
+  errors: CardValidationError[],
+): void {
+  if (!isPlainObject(value)) {
+    pushError(errors, path, "footer", "INVALID_TYPE", 'Expected "footer" to be an object.');
+    return;
+  }
+  checkUnknownProperties(value, FOOTER_KEYS, path, errors);
+  checkNonEmptyString(value, "left", path, false, errors);
+  checkNonEmptyString(value, "right", path, false, errors);
+  checkArray(
+    value,
+    "actions",
+    path,
+    false,
+    0,
+    (item, itemPath, field) => validateAction(item, itemPath, field, errors),
+    errors,
+  );
+}
+
+function validateHero(obj: JsonObject, errors: CardValidationError[]): void {
+  if (hasOwn(obj, "emblem")) {
+    const emblemPath = "$.emblem";
+    const emblem = obj.emblem;
+    if (!isPlainObject(emblem)) {
+      pushError(errors, emblemPath, "emblem", "INVALID_TYPE", 'Expected "emblem" to be an object.');
+    } else {
+      const kind = checkEnum(emblem, "kind", emblemPath, ["text", "image"] as const, true, errors);
+      if (kind === "text") {
+        checkUnknownProperties(emblem, HERO_TEXT_EMBLEM_KEYS, emblemPath, errors);
+        checkNonEmptyString(emblem, "value", emblemPath, true, errors);
+      } else if (kind === "image") {
+        checkUnknownProperties(emblem, HERO_IMAGE_EMBLEM_KEYS, emblemPath, errors);
+        checkNonEmptyString(emblem, "src", emblemPath, true, errors);
+        checkNonEmptyString(emblem, "alt", emblemPath, true, errors);
+      }
+    }
+  }
+
+  checkArray(
+    obj,
+    "badges",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => validateBadge(item, itemPath, field, errors),
+    errors,
+  );
+  checkArray(
+    obj,
+    "actions",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => validateAction(item, itemPath, field, errors),
+    errors,
+  );
+}
+
+function validateTelemetry(obj: JsonObject, errors: CardValidationError[]): void {
+  checkArray(
+    obj,
+    "kpis",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(errors, itemPath, field, "INVALID_TYPE", 'Expected "kpis" item to be an object.');
+        return;
+      }
+      checkUnknownProperties(item, TELEMETRY_KPI_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkNonEmptyString(item, "value", itemPath, true, errors);
+      checkNonEmptyString(item, "delta", itemPath, false, errors);
+      checkEnum(item, "variant", itemPath, SEMANTIC_VARIANTS, false, errors);
+    },
+    errors,
+  );
+
+  checkArray(
+    obj,
+    "meters",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "meters" item to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, TELEMETRY_METER_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkNumber(item, "used", itemPath, { required: true, min: 0 }, errors);
+      checkNumber(item, "total", itemPath, { required: true, exclusiveMin: 0 }, errors);
+      checkNonEmptyString(item, "unit", itemPath, false, errors);
+      checkEnum(item, "variant", itemPath, SEMANTIC_VARIANTS, false, errors);
+    },
+    errors,
+  );
+
+  checkArray(
+    obj,
+    "nodes",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "nodes" item to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, TELEMETRY_NODE_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkNonEmptyString(item, "value", itemPath, true, errors);
+      checkNonEmptyString(item, "meta", itemPath, false, errors);
+      checkEnum(item, "variant", itemPath, SEMANTIC_VARIANTS, false, errors);
+    },
+    errors,
+  );
+}
+
+function validateDossier(obj: JsonObject, errors: CardValidationError[]): void {
+  checkArray(
+    obj,
+    "fields",
+    "$",
+    true,
+    1,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "fields" item to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, DOSSIER_FIELD_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "key", itemPath, true, errors);
+      checkNonEmptyString(item, "value", itemPath, true, errors);
+      checkBoolean(item, "mono", itemPath, false, errors);
+    },
+    errors,
+  );
+
+  checkNonEmptyString(obj, "bio", "$", false, errors);
+
+  checkArray(
+    obj,
+    "chips",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (typeof item !== "string") {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "chips" item to be a string.',
+        );
+      } else if (item.trim().length === 0) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "EMPTY_STRING",
+          'Expected "chips" item to be a non-empty string.',
+        );
+      }
+    },
+    errors,
+  );
+}
+
+function validateList(obj: JsonObject, errors: CardValidationError[]): void {
+  checkArray(
+    obj,
+    "items",
+    "$",
+    true,
+    1,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "items" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, LIST_ITEM_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "id", itemPath, true, errors);
+      checkNonEmptyString(item, "index", itemPath, false, errors);
+      checkNonEmptyString(item, "title", itemPath, true, errors);
+      checkNonEmptyString(item, "subtitle", itemPath, false, errors);
+      if (hasOwn(item, "badge")) {
+        validateBadge(item.badge, joinPath(itemPath, "badge"), "badge", errors);
+      }
+      checkNonEmptyString(item, "meta", itemPath, false, errors);
+      checkNonEmptyString(item, "actionId", itemPath, false, errors);
+      checkBoolean(item, "active", itemPath, false, errors);
+    },
+    errors,
+  );
+
+  checkBoolean(obj, "scrollable", "$", false, errors);
+  checkNumber(obj, "maxVisible", "$", { required: false, integer: true, min: 1 }, errors);
+}
+
+function validateStep(obj: JsonObject, errors: CardValidationError[]): void {
+  checkNonEmptyString(obj, "stepNumber", "$", true, errors);
+
+  if (hasOwn(obj, "tag")) {
+    validateBadge(obj.tag, "$.tag", "tag", errors);
+  }
+
+  checkArray(
+    obj,
+    "sections",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "sections" item to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, STEP_SECTION_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "title", itemPath, true, errors);
+      checkNonEmptyString(item, "body", itemPath, false, errors);
+      checkArray(
+        item,
+        "metaStrip",
+        itemPath,
+        false,
+        0,
+        (metaItem, metaPath, metaField) => validateMetaItem(metaItem, metaPath, metaField, errors),
+        errors,
+      );
+      checkArray(
+        item,
+        "callouts",
+        itemPath,
+        false,
+        0,
+        (calloutItem, calloutPath, calloutField) =>
+          validateCallout(calloutItem, calloutPath, calloutField, errors),
+        errors,
+      );
+    },
+    errors,
+  );
+
+  checkArray(
+    obj,
+    "choices",
+    "$",
+    false,
+    0,
+    (group, groupPath, field) => {
+      if (!isPlainObject(group)) {
+        pushError(
+          errors,
+          groupPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "choices" item to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(group, STEP_CHOICE_GROUP_KEYS, groupPath, errors);
+      checkNonEmptyString(group, "id", groupPath, true, errors);
+      checkNonEmptyString(group, "label", groupPath, true, errors);
+      checkArray(
+        group,
+        "options",
+        groupPath,
+        true,
+        1,
+        (opt, optPath, optField) => {
+          if (!isPlainObject(opt)) {
+            pushError(
+              errors,
+              optPath,
+              optField,
+              "INVALID_TYPE",
+              'Expected "options" item to be an object.',
+            );
+            return;
+          }
+          checkUnknownProperties(opt, STEP_CHOICE_OPTION_KEYS, optPath, errors);
+          checkNonEmptyString(opt, "value", optPath, true, errors);
+          checkNonEmptyString(opt, "title", optPath, true, errors);
+          checkNonEmptyString(opt, "description", optPath, false, errors);
+          checkBoolean(opt, "selected", optPath, false, errors);
+        },
+        errors,
+      );
+    },
+    errors,
+  );
+
+  checkArray(
+    obj,
+    "fields",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "fields" item to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, STEP_FIELD_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "id", itemPath, true, errors);
+      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkOptionalRawString(item, "placeholder", itemPath, errors);
+      checkOptionalRawString(item, "value", itemPath, errors);
+      checkEnum(item, "kind", itemPath, STEP_FIELD_KINDS, false, errors);
+    },
+    errors,
+  );
+}
+
+function validateGallery(obj: JsonObject, errors: CardValidationError[]): void {
+  checkEnum(obj, "layout", "$", GALLERY_LAYOUTS, false, errors);
+  checkEnum(obj, "aspectRatio", "$", GALLERY_ASPECT_RATIOS, false, errors);
+  checkBoolean(obj, "lightbox", "$", false, errors);
+
+  checkArray(
+    obj,
+    "items",
+    "$",
+    true,
+    1,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "items" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, GALLERY_ITEM_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "id", itemPath, true, errors);
+      checkNonEmptyString(item, "src", itemPath, true, errors);
+      checkNonEmptyString(item, "alt", itemPath, true, errors);
+      checkNonEmptyString(item, "title", itemPath, false, errors);
+      checkNonEmptyString(item, "caption", itemPath, false, errors);
+      checkNonEmptyString(item, "meta", itemPath, false, errors);
+    },
+    errors,
+  );
+}
+
+function validateMap(obj: JsonObject, errors: CardValidationError[]): void {
+  checkNonEmptyString(obj, "place", "$", true, errors);
+  checkNonEmptyString(obj, "sector", "$", false, errors);
+  checkNumber(obj, "lat", "$", { required: true, min: -90, max: 90 }, errors);
+  checkNumber(obj, "lng", "$", { required: true, min: -180, max: 180 }, errors);
+  checkNonEmptyString(obj, "externalUrl", "$", false, errors);
+  checkNonEmptyString(obj, "embedUrl", "$", false, errors);
+  checkBoolean(obj, "adaptiveFilter", "$", false, errors);
+
+  checkArray(
+    obj,
+    "waypoints",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "waypoints" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, MAP_WAYPOINT_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "id", itemPath, true, errors);
+      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkNonEmptyString(item, "sector", itemPath, false, errors);
+      checkNumber(item, "lat", itemPath, { required: true, min: -90, max: 90 }, errors);
+      checkNumber(item, "lng", itemPath, { required: true, min: -180, max: 180 }, errors);
+      checkNonEmptyString(item, "externalUrl", itemPath, false, errors);
+      checkNonEmptyString(item, "embedUrl", itemPath, false, errors);
+    },
+    errors,
+  );
+}
+
+function validateCalendar(obj: JsonObject, errors: CardValidationError[]): void {
+  checkNumber(obj, "year", "$", { required: true, integer: true, min: 1970, max: 2100 }, errors);
+  checkNumber(obj, "month", "$", { required: true, integer: true, min: 1, max: 12 }, errors);
+  checkEnum(obj, "weekStartsOn", "$", CALENDAR_WEEK_STARTS, false, errors);
+
+  checkArray(
+    obj,
+    "legend",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "legend" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, CALENDAR_LEGEND_KEYS, itemPath, errors);
+      checkNonEmptyString(item, "label", itemPath, true, errors);
+      checkEnum(item, "variant", itemPath, CALENDAR_LEGEND_VARIANTS, true, errors);
+    },
+    errors,
+  );
+
+  checkArray(
+    obj,
+    "days",
+    "$",
+    true,
+    1,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "days" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, CALENDAR_DAY_KEYS, itemPath, errors);
+
+      const dateVal = checkNonEmptyString(item, "date", itemPath, true, errors);
+      if (dateVal !== undefined && !isValidIsoDate(dateVal)) {
+        pushError(
+          errors,
+          joinPath(itemPath, "date"),
+          "date",
+          "INVALID_DATE",
+          `Invalid calendar date "${dateVal}" (expected valid YYYY-MM-DD).`,
+        );
+      }
+
+      checkEnum(item, "status", itemPath, CALENDAR_DAY_STATUSES, true, errors);
+      checkBoolean(item, "marker", itemPath, false, errors);
+      checkNonEmptyString(item, "label", itemPath, false, errors);
+      checkNonEmptyString(item, "actionId", itemPath, false, errors);
+    },
+    errors,
+  );
+}
+
+export function validateCardSpec(input: unknown): CardValidationResult {
+  const errors: CardValidationError[] = [];
+
+  if (!isPlainObject(input)) {
+    pushError(errors, "$", "$", "INVALID_TYPE", "Card spec must be a plain JSON object.");
+    return { valid: false, errors };
+  }
+
+  checkNonEmptyString(input, "$schema", "$", false, errors);
+
+  const id = checkNonEmptyString(input, "id", "$", true, errors);
+  if (id !== undefined && !CARD_ID_PATTERN.test(id)) {
+    pushError(
+      errors,
+      "$.id",
+      "id",
+      "INVALID_PATTERN",
+      `Invalid card id "${id}" (must match ${CARD_ID_PATTERN.source}).`,
+    );
+  }
+
+  const archetype = checkEnum(input, "type", "$", CARD_ARCHETYPES, true, errors);
+
+  checkEnum(input, "zone", "$", CARD_ZONES, false, errors);
+  checkEnum(input, "tile", "$", CARD_TILES, false, errors);
+  checkEnum(input, "density", "$", CARD_DENSITIES, false, errors);
+  checkEnum(input, "tone", "$", CARD_TONES, false, errors);
+  checkEnum(input, "priority", "$", CARD_PRIORITIES, false, errors);
+  checkBoolean(input, "collapsible", "$", false, errors);
+  checkBoolean(input, "defaultCollapsed", "$", false, errors);
+  checkNonEmptyString(input, "collapsedSummary", "$", false, errors);
+  checkBoolean(input, "expandable", "$", false, errors);
+  checkEnum(input, "state", "$", CARD_STATES, false, errors);
+
+  if (!hasOwn(input, "header")) {
+    pushError(errors, "$.header", "header", "REQUIRED_FIELD", 'Missing required object "header".');
+  } else {
+    validateHeader(input.header, "$.header", errors);
+  }
+
+  checkArray(
+    input,
+    "metaStrip",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => validateMetaItem(item, itemPath, field, errors),
+    errors,
+  );
+
+  checkArray(
+    input,
+    "callouts",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => validateCallout(item, itemPath, field, errors),
+    errors,
+  );
+
+  if (hasOwn(input, "note")) {
+    validateNote(input.note, "$.note", errors);
+  }
+
+  if (hasOwn(input, "emptyState")) {
+    validateEmptyState(input.emptyState, "$.emptyState", errors);
+  }
+
+  if (hasOwn(input, "footer")) {
+    validateFooter(input.footer, "$.footer", errors);
+  }
+
+  if (archetype !== undefined) {
+    checkUnknownProperties(input, ARCHETYPE_ALLOWED_KEY_SETS[archetype], "$", errors);
+
+    switch (archetype) {
+      case "hero":
+        validateHero(input, errors);
+        break;
+      case "telemetry":
+        validateTelemetry(input, errors);
+        break;
+      case "dossier":
+        validateDossier(input, errors);
+        break;
+      case "list":
+        validateList(input, errors);
+        break;
+      case "step":
+        validateStep(input, errors);
+        break;
+      case "gallery":
+        validateGallery(input, errors);
+        break;
+      case "map":
+        validateMap(input, errors);
+        break;
+      case "calendar":
+        validateCalendar(input, errors);
+        break;
+    }
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    value: input as unknown as CardSpec,
+    errors: [],
+  };
+}
+
+export function assertCardSpec(input: unknown): CardSpec {
+  const result = validateCardSpec(input);
+  if (result.valid) {
+    return result.value;
+  }
+
+  const lines = result.errors.map((err) => `  - ${err.path} [${err.code}]: ${err.message}`);
+  throw new Error(
+    `Invalid C.A.R.D.S. CardSpec (${result.errors.length} issue${result.errors.length === 1 ? "" : "s"}):\n${lines.join("\n")}`,
+  );
+}
