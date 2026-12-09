@@ -81,6 +81,19 @@ body.ori-overlay-open {
   color: var(--cards-text-secondary);
 }
 
+.cards-hero__emblem:has(> img) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.cards-hero__emblem > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
 .ori-lightbox-nav {
   display: flex;
   flex-wrap: wrap;

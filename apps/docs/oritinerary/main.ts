@@ -1,6 +1,86 @@
 import "@cards/css";
 import "./style.css";
-import { GALLERY_PLATES, type GalleryPlate } from "./plates";
+import heroPortraitUrl from "./res/pic.png";
+import candelariaPhotoUrl from "./res/la-candelaria-botero.jpg";
+import colpatriaPhotoUrl from "./res/mirador-colpatria.jpg";
+import madRadioPhotoUrl from "./res/mad-radio-bogota.jpg";
+import tornamesaPhotoUrl from "./res/tornamesa-libros-vinilos.jpg";
+import videoClubPhotoUrl from "./res/video-club-bogota.jpg";
+import calle8PhotoUrl from "./res/calle-8-sur-literario.jpg";
+
+interface GalleryItem {
+  id: string;
+  index: string;
+  title: string;
+  subtitle: string;
+  sector: string;
+  dayLabel: string;
+  alt: string;
+  src: string;
+}
+
+const GALLERY_ITEMS: readonly GalleryItem[] = [
+  {
+    id: "candelaria-botero",
+    index: "01",
+    title: "La Candelaria y Museo Botero",
+    subtitle: "Arquitectura colonial y salas de arte",
+    sector: "Centro Histórico",
+    dayLabel: "MIÉ 16 DIC",
+    alt: "Patio interior colonial del Museo Botero en La Candelaria, Bogotá",
+    src: candelariaPhotoUrl,
+  },
+  {
+    id: "colpatria-ph",
+    index: "02",
+    title: "Mirador Colpatria PH",
+    subtitle: "Horizonte 2.600 m + pista en helipuerto",
+    sector: "Centro Internacional",
+    dayLabel: "VIE 18 DIC",
+    alt: "Vista de la Torre Colpatria sobre el horizonte del Centro Internacional de Bogotá",
+    src: colpatriaPhotoUrl,
+  },
+  {
+    id: "mad-radio",
+    index: "03",
+    title: "Mad Radio Bogotá",
+    subtitle: "Bar-estudio de electrónica y house",
+    sector: "Chapinero",
+    dayLabel: "VIE 18 DIC",
+    alt: "Cabina y consola de mezcla para sesiones de electrónica y house",
+    src: madRadioPhotoUrl,
+  },
+  {
+    id: "tornamesa",
+    index: "04",
+    title: "Tornamesa",
+    subtitle: "Librería independiente, vinilos y café",
+    sector: "Zona G / Av. Chile",
+    dayLabel: "SÁB 19 DIC",
+    alt: "Colección de discos en vinilo y ambiente de tienda independiente",
+    src: tornamesaPhotoUrl,
+  },
+  {
+    id: "video-club",
+    index: "05",
+    title: "Video Club",
+    subtitle: "Dos salas + terraza nocturna",
+    sector: "Chapinero",
+    dayLabel: "SÁB 19 DIC",
+    alt: "Pista nocturna iluminada con luces de club de música electrónica",
+    src: videoClubPhotoUrl,
+  },
+  {
+    id: "calle-8-sur",
+    index: "06",
+    title: "Calle 8 Sur",
+    subtitle: "Universos literarios: Alicia y El Principito",
+    sector: "Calle 8 Sur",
+    dayLabel: "LUN 21 · MIÉ 23",
+    alt: "Interior cálido de inspiración literaria rodeado de libros y café",
+    src: calle8PhotoUrl,
+  },
+];
 
 type ThemeName = "dark" | "light";
 type StatusTone = "accent" | "success" | "warning" | "danger" | "info";
@@ -952,8 +1032,11 @@ function buildHeroCard(): HTMLElement {
 
   const emblem = document.createElement("div");
   emblem.className = "cards-hero__emblem";
-  emblem.setAttribute("aria-hidden", "true");
-  emblem.textContent = "08";
+  const emblemImg = document.createElement("img");
+  emblemImg.src = heroPortraitUrl;
+  emblemImg.alt = "Portada del itinerario";
+  emblemImg.decoding = "async";
+  emblem.appendChild(emblemImg);
 
   const content = document.createElement("div");
   content.className = "cards-hero__content";
@@ -1294,7 +1377,7 @@ function buildMapCard(
 }
 
 function openGalleryLightbox(
-  plates: readonly GalleryPlate[],
+  items: readonly GalleryItem[],
   startIndex: number,
   trigger: HTMLButtonElement,
   onExpand: (spec: ExpandedCardSpec, trigger: HTMLButtonElement) => void,
@@ -1306,6 +1389,7 @@ function openGalleryLightbox(
 
   const img = document.createElement("img");
   img.className = "cards-lightbox__img";
+  img.decoding = "async";
 
   const caption = document.createElement("figcaption");
   caption.className = "cards-lightbox__caption";
@@ -1335,22 +1419,22 @@ function openGalleryLightbox(
   nextBtn.className = "cards-button cards-button--sm";
   nextBtn.textContent = "Siguiente";
 
-  const renderPlate = (nextIndex: number) => {
-    const total = plates.length;
+  const renderItem = (nextIndex: number) => {
+    const total = items.length;
     index = ((nextIndex % total) + total) % total;
-    const plate = plates[index];
-    if (!plate) {
+    const item = items[index];
+    if (!item) {
       return;
     }
-    img.src = plate.src;
-    img.alt = plate.alt;
-    captionTitle.textContent = `${plate.title} — ${plate.subtitle}`;
-    captionMeta.textContent = `${plate.sector} · ${plate.dayLabel}`;
-    counter.textContent = `${plate.index} / 0${total}`;
+    img.src = item.src;
+    img.alt = item.alt;
+    captionTitle.textContent = `${item.title} — ${item.subtitle}`;
+    captionMeta.textContent = `${item.sector} · ${item.dayLabel}`;
+    counter.textContent = `${item.index} / 0${total}`;
   };
 
-  prevBtn.addEventListener("click", () => renderPlate(index - 1));
-  nextBtn.addEventListener("click", () => renderPlate(index + 1));
+  prevBtn.addEventListener("click", () => renderItem(index - 1));
+  nextBtn.addEventListener("click", () => renderItem(index + 1));
 
   nav.appendChild(prevBtn);
   nav.appendChild(counter);
@@ -1360,24 +1444,24 @@ function openGalleryLightbox(
   figure.appendChild(caption);
   figure.appendChild(nav);
 
-  renderPlate(startIndex);
+  renderItem(startIndex);
 
-  const initialPlate = plates[startIndex] ?? plates[0];
+  const initialItem = items[startIndex] ?? items[0];
 
   onExpand(
     {
       kicker: "POSTALES DEL RECORRIDO",
-      title: initialPlate ? initialPlate.title : "Postales del recorrido",
+      title: initialItem ? initialItem.title : "Postales del recorrido",
       badge: createBadge("6 POSTALES", "accent"),
       footerLeft: "FLECHAS IZQUIERDA / DERECHA PARA NAVEGAR",
       buildContent: () => figure,
       onKeyDown: (event: KeyboardEvent) => {
         if (event.key === "ArrowLeft") {
           event.preventDefault();
-          renderPlate(index - 1);
+          renderItem(index - 1);
         } else if (event.key === "ArrowRight") {
           event.preventDefault();
-          renderPlate(index + 1);
+          renderItem(index + 1);
         }
       },
     },
@@ -1391,31 +1475,32 @@ function buildGalleryGrid(
   const grid = document.createElement("div");
   grid.className = "cards-gallery__grid";
 
-  GALLERY_PLATES.forEach((plate, idx) => {
+  GALLERY_ITEMS.forEach((photo, idx) => {
     const item = document.createElement("figure");
     item.className = "cards-gallery__item";
 
     const trigger = document.createElement("button");
     trigger.type = "button";
     trigger.className = "cards-gallery__trigger";
-    trigger.setAttribute("aria-label", `Abrir postal: ${plate.title}`);
+    trigger.setAttribute("aria-label", `Abrir postal: ${photo.title}`);
 
     const img = document.createElement("img");
     img.className = "cards-gallery__media";
-    img.src = plate.src;
-    img.alt = plate.alt;
+    img.src = photo.src;
+    img.alt = photo.alt;
     img.loading = "lazy";
+    img.decoding = "async";
 
     const caption = document.createElement("figcaption");
     caption.className = "cards-gallery__caption";
 
     const title = document.createElement("p");
     title.className = "cards-gallery__title";
-    title.textContent = plate.title;
+    title.textContent = photo.title;
 
     const meta = document.createElement("p");
     meta.className = "cards-gallery__meta";
-    meta.textContent = `${plate.dayLabel} · ${plate.sector}`;
+    meta.textContent = `${photo.dayLabel} · ${photo.sector}`;
 
     caption.appendChild(title);
     caption.appendChild(meta);
@@ -1423,7 +1508,7 @@ function buildGalleryGrid(
     trigger.appendChild(img);
     trigger.appendChild(caption);
     trigger.addEventListener("click", () => {
-      openGalleryLightbox(GALLERY_PLATES, idx, trigger, onExpand);
+      openGalleryLightbox(GALLERY_ITEMS, idx, trigger, onExpand);
     });
 
     item.appendChild(trigger);
