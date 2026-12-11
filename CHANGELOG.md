@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-11
+
+### Highlights — React 19 Adapter, Forms & Navigation Controls (v1.1.0)
+
+C.A.R.D.S. (*Context-Aware Responsive Design System* — *Mythic Signal 02*) ships `v1.1.0` across all synchronized monorepo workspaces (`@cards/css`, `@cards/core`, `@cards/vanilla`, `@cards/react`, and `@cards/docs`):
+
+- **Official SSR-Safe React 19 / Next.js 16 Adapter (`@cards/react`)**: Zero-FOUC `getCardsRootAttributes()` cookie helper (`@cards/react/ssr`), composable layout and archetype primitives (`CardsWorkspace`, `CardsBento`, `CardsStack`, `CardsCard`, `CardsHero` through `CardsCalendar`), JSON-driven `<CardView>` / `<DeckView>` with `ReactNode` named slots, `createPortal`-backed `<CardsOverlay>` / `<CardsLightbox>`, 6 SSR-safe hooks (`useCardsOverlay`, `useScrollSpy`, `useAutoCollapse`, `useCardsTooltip`, `useTransientSlot`, `useCardsToast`), and accessible interactive controls (`CardsTabs`, `CardsCombobox`, `CardsSlider`, `CardsSwitch`, `CardsCheckbox`, `CardsSelect`, `CardsToast`, `CardsToastRegion`, `CardsToolbar`).
+- **Pure CSS Form, Navigation & Mobile PWA Primitives (`@cards/css`)**: `.cards-tabs`, `.cards-select`, `.cards-switch`, `.cards-slider`, `.cards-checkbox`, `.cards-combobox`, `.cards-toast-region` / `.cards-toast`, and `.cards-toolbar`, paired with refined WCAG 2.1 AA `[data-cards-accent="transit"]` tokens separating TransMilenio Crimson, TuLlave Emerald (`--cards-accent-secondary`), Amber (`--cards-status-warning`), and Danger (`--cards-status-danger`).
+- **Tree-Shakable `@cards/vanilla/extended` Subpath**: Zero-`innerHTML` controllers (`attachTabs()`, `attachCombobox()`, `createToastManager()`, `normalizeQuery()`) decoupled from the `< 10 KB` gzipped core `dist/cards-vanilla.min.js` bundle.
+- **Release Tarballs Without `workspace:*` Leaks**: `scripts/package-release.mjs` packages `cards-css`, `cards-core`, `cards-vanilla`, `cards-react`, and `cards-schemas` tarballs plus standalone assets and `SHA256SUMS.txt`, rewriting `workspace:*` dependencies and promoting `publishConfig.exports` cleanly in memory.
+
+### Added
+
+- Interactive bilingual "Form & Navigation Controls" showcase section (`#controls-showcase`) in `cards.ronet.site` (`#catalog`) powered by `@cards/css` and `@cards/vanilla/extended`, demonstrating `.cards-tabs`, accent-insensitive `.cards-combobox`, live `tabular-nums` `.cards-slider`, `.cards-switch`, `.cards-checkbox`, `.cards-select`, `.cards-toast` trigger, and a contained `.cards-toolbar` preview while preserving zero main vertical scrollbar in Viewport mode.
+- Updated bilingual Open-Source Manual (`#manual`) covering React 19 / Next.js 16 SSR (`getCardsRootAttributes` zero-FOUC cookie pattern, composable primitives, `<CardView>` / `<DeckView>` with `ReactNode` slots, `<CardsOverlay>` `createPortal`, hooks & controls reference), `@cards/vanilla/extended`, refined `transit` accent tokens, and GitHub Release tarball installation.
+- Extended Playwright + `@axe-core/playwright` E2E & WCAG 2.1 AA suite (`tests/e2e/cards.spec.ts`) covering tabs click & arrow navigation, accent-insensitive combobox filtering/selection/Escape dismiss, live slider readout, switch toggle, toast push & dismiss, 360px mobile toolbar bounds, and Dark/Light + Transit accent accessibility audits across `360x800`, `768x1024`, `1280x800`, and `1440x900`.
+
+### Changed
+
+- Promoted synchronized monorepo SemVer across root `package.json`, `@cards/css`, `@cards/core` (`src/version.ts`), `@cards/vanilla`, `@cards/react`, `@cards/docs`, `README.md`, `README.es.md`, and the bilingual Manual from `1.1.0-alpha.1` to `1.1.0`.
+- Updated `README.md` and `README.es.md` with `@cards/react`, `@cards/vanilla/extended`, and GitHub Release tarball installation instructions.
+
 ## [1.1.0-alpha.1] - 2026-12-11
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@cards/css",
-  "version": "1.1.0-alpha.1",
+  "version": "1.1.0",
   "description": "CSS-first design tokens, layers, and layout primitives for C.A.R.D.S.",
   "type": "module",
   "license": "MIT",

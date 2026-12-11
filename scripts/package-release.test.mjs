@@ -87,6 +87,8 @@ test("packageRelease builds all expected tar.gz archives with zero workspace:* l
     const reactMap = readTarEntries(readFileSync(join(outDir, `cards-react-v${v}.tar.gz`)));
     assert.ok(reactMap.has(`cards-react-v${v}/dist/index.js`));
     assert.ok(reactMap.has(`cards-react-v${v}/dist/index.d.ts`));
+    assert.ok(reactMap.has(`cards-react-v${v}/dist/ssr.js`));
+    assert.ok(reactMap.has(`cards-react-v${v}/dist/ssr.d.ts`));
     assert.ok(reactMap.has(`cards-react-v${v}/package.json`));
     assert.ok(reactMap.has(`cards-react-v${v}/LICENSE`));
 
@@ -119,6 +121,7 @@ test("packageRelease builds all expected tar.gz archives with zero workspace:* l
     const packedReactPkg = JSON.parse(reactMap.get(`cards-react-v${v}/package.json`).toString("utf8"));
     assert.equal(packedReactPkg.dependencies["@cards/core"], v);
     assert.equal(packedReactPkg.dependencies["@cards/css"], v);
+    assert.equal(packedReactPkg.exports["./ssr"].types, "./dist/ssr.d.ts");
     assert.equal(packedReactPkg.peerDependencies.react, ">=19.0.0");
     assert.equal(packedReactPkg.peerDependencies["react-dom"], ">=19.0.0");
 
