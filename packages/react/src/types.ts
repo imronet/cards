@@ -1,0 +1,35 @@
+import type { LocalizedText } from "@cards/core";
+import type { ReactNode } from "react";
+
+export type CardSlotMap = Record<string, ReactNode>;
+
+export type CardActionEvent =
+  | { type: "card-action"; cardId: string; actionId: string }
+  | { type: "collapse-toggle"; cardId: string; collapsed: boolean }
+  | { type: "expand-request"; cardId: string; trigger: HTMLElement }
+  | { type: "list-select"; cardId: string; itemId: string; actionId?: string }
+  | { type: "choice-change"; cardId: string; groupId: string; value: string }
+  | { type: "field-input"; cardId: string; fieldId: string; value: string }
+  | {
+      type: "gallery-open";
+      cardId: string;
+      itemId: string;
+      index: number;
+      trigger: HTMLElement;
+    }
+  | {
+      type: "waypoint-select";
+      cardId: string;
+      waypointId: string;
+      lat: number;
+      lng: number;
+    }
+  | { type: "calendar-select"; cardId: string; date: string; actionId?: string };
+
+export interface CardsLightboxItem {
+  src: string;
+  alt: LocalizedText;
+  title?: LocalizedText | undefined;
+  caption?: LocalizedText | undefined;
+  meta?: LocalizedText | undefined;
+}
