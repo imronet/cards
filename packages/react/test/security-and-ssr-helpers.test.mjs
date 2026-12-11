@@ -241,7 +241,14 @@ test("static source hygiene: zero dangerouslySetInnerHTML, zero innerHTML, and p
   assert.equal(indexSource.trimStart().startsWith('"use client"'), false);
 
   // Verify interactive modules carry explicit "use client" directive
-  for (const clientFile of ["primitives.tsx", "archetypes.tsx", "views.tsx", "overlay.tsx"]) {
+  for (const clientFile of [
+    "primitives.tsx",
+    "archetypes.tsx",
+    "views.tsx",
+    "overlay.tsx",
+    "hooks.ts",
+    "controls.tsx",
+  ]) {
     const src = readFileSync(resolve(srcDir, clientFile), "utf8");
     assert.ok(
       src.trimStart().startsWith('"use client";'),

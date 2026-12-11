@@ -112,7 +112,18 @@ export type {
   WorkspaceDeckSpec,
 } from "./types.js";
 
+export { computeAutoCollapsePlan } from "./auto-collapse.js";
+export type {
+  AutoCollapseChangeEvent,
+  AutoCollapseItem,
+  AutoCollapsePlan,
+} from "./auto-collapse.js";
 export { assertDeckSpec, validateDeckSpec } from "./deck-validator.js";
 export { isLocalizedText, resolveLocalizedText } from "./i18n.js";
-export { isSafeUrl, sanitizePlainText, sanitizeUrl } from "./sanitize.js";
+export {
+  isSafeUrl,
+  normalizeQuery,
+  sanitizePlainText,
+  sanitizeUrl,
+} from "./sanitize.js";
 export { assertCardSpec, isValidIsoDate, validateCardSpec } from "./validator.js";
