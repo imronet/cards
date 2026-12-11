@@ -13,9 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added tree-shakable `@cards/vanilla/extended` subpath export (`packages/vanilla/src/extended.ts`, exporting `CARDS_EXTENDED_VERSION` and `CARDS_EXTENDED`) decoupled from the `< 10 KB` gzipped core `dist/cards-vanilla.min.js` bundle.
 - Added Node SSR import smoke tests verifying `@cards/core`, `@cards/vanilla`, `@cards/vanilla/min`, `@cards/vanilla/extended`, and `@cards/react` import cleanly when `window`, `document`, `localStorage`, `ResizeObserver`, and `IntersectionObserver` are undefined.
 - Added `cards-react-v<version>.tar.gz` generation to `scripts/package-release.mjs` with in-memory `package.json` staging that rewrites `workspace:*` dependency ranges to the synced release version and promotes `publishConfig.exports` without mutating tracked repository manifests.
+- Added pure CSS form, navigation, notification, and mobile PWA primitives in `packages/css/src/archetypes/forms-nav.css` (`@layer cards.components`): `.cards-tabs`, `.cards-select`, `.cards-switch`, `.cards-slider`, `.cards-checkbox`, `.cards-combobox`, `.cards-toast-region` / `.cards-toast`, and `.cards-toolbar` with safe-area insets, `>= 44px` coarse-pointer touch targets, `:focus-visible` focus rings, `tabular-nums`, and `prefers-reduced-motion: reduce` safety.
 - Documented external package consumption via GitHub Release tarballs and future `@imronet/cards-*` registry publishing readiness in `CONTRIBUTING.md`.
 
 ### Changed
+
+- Refined `[data-cards-accent="transit"]` tokens across Dark and Light themes in `packages/css/src/tokens.css` for crisp semantic separation between TransMilenio Crimson (brand/trunk), TuLlave Emerald (`--cards-accent-secondary`), Amber (`--cards-status-warning`), and Danger (`--cards-status-danger`), backed by automated WCAG 2.1 AA contrast assertions in `packages/css/test/tokens.test.mjs`.
 
 - Bumped synchronized monorepo SemVer across root `package.json`, `@cards/css`, `@cards/core` (`src/version.ts`), `@cards/vanilla`, `@cards/react`, `@cards/docs`, `README.md`, and `README.es.md` from `1.0.0` to `1.1.0-alpha.1`, and added `packages/react/package.json` to `scripts/check-version.mjs` parity checks.
 - Audited and hardened distribution manifests (`exports`, `publishConfig.exports`, `types`, `files`, `sideEffects`, `license`, `repository`, `engines`) across `@cards/css`, `@cards/core`, `@cards/vanilla`, and `@cards/react`.

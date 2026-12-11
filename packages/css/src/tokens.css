@@ -181,27 +181,31 @@
     --cards-focus-ring: #C4381A;
   }
 
-  /* Accent Pack: Transit (dark) */
+  /* Accent Pack: Transit (dark)
+     Semantic separation: TransMilenio Crimson (brand/trunk), TuLlave Emerald
+     (--cards-accent-secondary for LIVE/calibrated transit states), Amber
+     (--cards-status-warning for theoretical/pending), Danger (--cards-status-danger
+     reserved for destructive/critical errors). */
   [data-cards-accent="transit"],
   [data-cards-theme="dark"][data-cards-accent="transit"] {
-    --cards-accent-solid: #F04D5A;
+    --cards-accent-solid: #F43F5E;
     --cards-accent-ink: #0B0B0B;
-    --cards-accent-text: #F0525E;
+    --cards-accent-text: #FB7185;
     --cards-accent-secondary: #22C58B;
-    --cards-accent-bg: #260D11;
-    --cards-accent-border: #6B1F29;
-    --cards-focus-ring: #F0525E;
+    --cards-accent-bg: #260B12;
+    --cards-accent-border: #701A2E;
+    --cards-focus-ring: #FB7185;
   }
 
   /* Accent Pack: Transit (light) */
   [data-cards-theme="light"][data-cards-accent="transit"] {
-    --cards-accent-solid: #B81D2B;
+    --cards-accent-solid: #BE123C;
     --cards-accent-ink: #FFFFFF;
-    --cards-accent-text: #B81D2B;
-    --cards-accent-secondary: #0F7652;
-    --cards-accent-bg: #FDEEEF;
-    --cards-accent-border: #EAB5BA;
-    --cards-focus-ring: #B81D2B;
+    --cards-accent-text: #BE123C;
+    --cards-accent-secondary: #047857;
+    --cards-accent-bg: #FFF1F2;
+    --cards-accent-border: #F5B7C3;
+    --cards-focus-ring: #BE123C;
   }
 
   /* Accent Pack: Monochrome (dark) */
