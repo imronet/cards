@@ -248,6 +248,26 @@ test("all theme and accent token pairings meet WCAG AA / AAA contrast", () => {
         4.5,
         ctx,
       );
+      if (accent.name === "transit") {
+        assertContrast(
+          "--cards-accent-secondary",
+          a.get("--cards-accent-secondary"),
+          "--cards-bg-surface",
+          t.get("--cards-bg-surface"),
+          4.5,
+          ctx,
+        );
+        assert.notEqual(
+          a.get("--cards-accent-solid").toLowerCase(),
+          t.get("--cards-status-danger").toLowerCase(),
+          `[${ctx}] Transit primary accent must remain distinct from --cards-status-danger`,
+        );
+        assert.notEqual(
+          a.get("--cards-accent-text").toLowerCase(),
+          t.get("--cards-status-danger").toLowerCase(),
+          `[${ctx}] Transit accent text must remain distinct from --cards-status-danger`,
+        );
+      }
     }
   }
 });
