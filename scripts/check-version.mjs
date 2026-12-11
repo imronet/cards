@@ -38,6 +38,7 @@ const VERSION_PACKAGE_FILES = [
   "packages/css/package.json",
   "packages/core/package.json",
   "packages/vanilla/package.json",
+  "packages/react/package.json",
   "apps/docs/package.json",
 ];
 

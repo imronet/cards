@@ -1,9 +1,18 @@
 {
   "name": "@cards/vanilla",
-  "version": "1.0.0",
+  "version": "1.1.0-alpha.1",
   "description": "Zero-bloat Vanilla DOM adapter for C.A.R.D.S.",
   "type": "module",
   "license": "MIT",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imronet/cards.git",
+    "directory": "packages/vanilla"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -17,6 +26,10 @@
     "./min": {
       "types": "./dist/index.d.ts",
       "import": "./dist/cards-vanilla.min.js"
+    },
+    "./extended": {
+      "types": "./src/extended.ts",
+      "import": "./dist/extended.js"
     }
   },
   "publishConfig": {
@@ -28,6 +41,10 @@
       "./min": {
         "types": "./dist/index.d.ts",
         "import": "./dist/cards-vanilla.min.js"
+      },
+      "./extended": {
+        "types": "./dist/extended.d.ts",
+        "import": "./dist/extended.js"
       }
     }
   },

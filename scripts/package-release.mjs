@@ -164,6 +164,59 @@ export function extractChangelogSection(changelogText, version) {
   return `${lines.slice(startIndex, endIndex).join("\n").trim()}\n`;
 }
 
+const DEP_SECTIONS = [
+  "dependencies",
+  "devDependencies",
+  "peerDependencies",
+  "optionalDependencies",
+];
+
+function resolveWorkspaceSpec(spec, releaseVersion) {
+  if (spec === "workspace:*" || spec === "workspace:=") {
+    return releaseVersion;
+  }
+  if (spec === "workspace:^") {
+    return `^${releaseVersion}`;
+  }
+  if (spec === "workspace:~") {
+    return `~${releaseVersion}`;
+  }
+  const stripped = spec.slice("workspace:".length).trim();
+  return stripped.length > 0 ? stripped : releaseVersion;
+}
+
+export function prepareDistributablePackageJson(filePath, releaseVersion) {
+  const pkg = JSON.parse(readRequiredFile(filePath).toString("utf8"));
+
+  for (const section of DEP_SECTIONS) {
+    const deps = pkg[section];
+    if (!deps || typeof deps !== "object") {
+      continue;
+    }
+    for (const [depName, depSpec] of Object.entries(deps)) {
+      if (typeof depSpec === "string" && depSpec.startsWith("workspace:")) {
+        deps[depName] = resolveWorkspaceSpec(depSpec, releaseVersion);
+      }
+    }
+  }
+
+  if (pkg.publishConfig && typeof pkg.publishConfig === "object") {
+    if (pkg.publishConfig.exports !== undefined) {
+      pkg.exports = pkg.publishConfig.exports;
+      delete pkg.publishConfig.exports;
+    }
+    if (Object.keys(pkg.publishConfig).length === 0) {
+      delete pkg.publishConfig;
+    }
+  }
+
+  const serialized = `${JSON.stringify(pkg, null, 2)}\n`;
+  if (serialized.includes("workspace:")) {
+    throw new Error(`Unresolved workspace: protocol detected while staging ${filePath}`);
+  }
+  return Buffer.from(serialized, "utf8");
+}
+
 function sha256File(filePath) {
   const hash = createHash("sha256");
   hash.update(readFileSync(filePath));
@@ -194,7 +247,10 @@ export function packageRelease({ rootDir, outDir = resolve(rootDir, "release-dis
         ),
         {
           archivePath: `cards-css-${tagVersion}/package.json`,
-          data: readRequiredFile(resolve(rootDir, "packages/css/package.json")),
+          data: prepareDistributablePackageJson(
+            resolve(rootDir, "packages/css/package.json"),
+            version,
+          ),
         },
         {
           archivePath: `cards-css-${tagVersion}/LICENSE`,
@@ -219,7 +275,10 @@ export function packageRelease({ rootDir, outDir = resolve(rootDir, "release-dis
         ),
         {
           archivePath: `cards-core-${tagVersion}/package.json`,
-          data: readRequiredFile(resolve(rootDir, "packages/core/package.json")),
+          data: prepareDistributablePackageJson(
+            resolve(rootDir, "packages/core/package.json"),
+            version,
+          ),
         },
         {
           archivePath: `cards-core-${tagVersion}/LICENSE`,
@@ -236,10 +295,33 @@ export function packageRelease({ rootDir, outDir = resolve(rootDir, "release-dis
         ),
         {
           archivePath: `cards-vanilla-${tagVersion}/package.json`,
-          data: readRequiredFile(resolve(rootDir, "packages/vanilla/package.json")),
+          data: prepareDistributablePackageJson(
+            resolve(rootDir, "packages/vanilla/package.json"),
+            version,
+          ),
         },
         {
           archivePath: `cards-vanilla-${tagVersion}/LICENSE`,
+          data: licenseData,
+        },
+      ],
+    },
+    {
+      filename: `cards-react-${tagVersion}.tar.gz`,
+      entries: [
+        ...collectDirectoryEntries(
+          resolve(rootDir, "packages/react/dist"),
+          `cards-react-${tagVersion}/dist`,
+        ),
+        {
+          archivePath: `cards-react-${tagVersion}/package.json`,
+          data: prepareDistributablePackageJson(
+            resolve(rootDir, "packages/react/package.json"),
+            version,
+          ),
+        },
+        {
+          archivePath: `cards-react-${tagVersion}/LICENSE`,
           data: licenseData,
         },
       ],

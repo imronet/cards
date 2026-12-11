@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0-alpha.1] - 2026-12-11
+
+### Added
+
+- Scaffolded `@cards/react` (`packages/react`) wired into pnpm workspaces, strict TypeScript (`jsx: "react-jsx"`), build, typecheck, and Node SSR-safe ESM import smoke tests, declaring `react` (`>=19.0.0`) and `react-dom` (`>=19.0.0`) strictly as `peerDependencies` and depending on workspace `@cards/core` and `@cards/css`.
+- Added tree-shakable `@cards/vanilla/extended` subpath export (`packages/vanilla/src/extended.ts`, exporting `CARDS_EXTENDED_VERSION` and `CARDS_EXTENDED`) decoupled from the `< 10 KB` gzipped core `dist/cards-vanilla.min.js` bundle.
+- Added Node SSR import smoke tests verifying `@cards/core`, `@cards/vanilla`, `@cards/vanilla/min`, `@cards/vanilla/extended`, and `@cards/react` import cleanly when `window`, `document`, `localStorage`, `ResizeObserver`, and `IntersectionObserver` are undefined.
+- Added `cards-react-v<version>.tar.gz` generation to `scripts/package-release.mjs` with in-memory `package.json` staging that rewrites `workspace:*` dependency ranges to the synced release version and promotes `publishConfig.exports` without mutating tracked repository manifests.
+- Documented external package consumption via GitHub Release tarballs and future `@imronet/cards-*` registry publishing readiness in `CONTRIBUTING.md`.
+
+### Changed
+
+- Bumped synchronized monorepo SemVer across root `package.json`, `@cards/css`, `@cards/core` (`src/version.ts`), `@cards/vanilla`, `@cards/react`, `@cards/docs`, `README.md`, and `README.es.md` from `1.0.0` to `1.1.0-alpha.1`, and added `packages/react/package.json` to `scripts/check-version.mjs` parity checks.
+- Audited and hardened distribution manifests (`exports`, `publishConfig.exports`, `types`, `files`, `sideEffects`, `license`, `repository`, `engines`) across `@cards/css`, `@cards/core`, `@cards/vanilla`, and `@cards/react`.
+
 ## [1.0.0] - 2026-12-09
 
 ### Highlights — General Availability (v1.0.0)
