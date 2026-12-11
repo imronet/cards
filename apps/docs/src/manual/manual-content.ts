@@ -31,7 +31,7 @@ export const MANUAL_UI_COPY: Record<CatalogLocale, ManualUiCopy> = {
     kicker: "OPEN-SOURCE MANUAL // MYTHIC SIGNAL 02",
     title: "C.A.R.D.S. Technical Reference",
     subtitle:
-      "Seven concise chapters covering CSS-first layers, spatial laws, all 8 archetypes, JSON Schema v1 contracts, context-aware Vanilla primitives, and production integration recipes.",
+      "Seven concise chapters covering CSS-first layers, spatial laws, all 8 archetypes, JSON Schema v1 contracts, Vanilla + Extended primitives, and official React 19 / Next.js 16 SSR integration.",
     indexTitle: "Manual Index",
     indexSubtitle: "7 chapters with Scroll-Spy",
     filterPlaceholder: "Filter chapters or topics...",
@@ -57,7 +57,7 @@ export const MANUAL_UI_COPY: Record<CatalogLocale, ManualUiCopy> = {
     kicker: "MANUAL OPEN-SOURCE // MYTHIC SIGNAL 02",
     title: "Referencia Técnica de C.A.R.D.S.",
     subtitle:
-      "Siete capítulos concisos sobre capas CSS-first, leyes espaciales, los 8 arquetipos, contratos JSON Schema v1, primitivas Vanilla conscientes del contexto y recetas de integración en producción.",
+      "Siete capítulos concisos sobre capas CSS-first, leyes espaciales, los 8 arquetipos, contratos JSON Schema v1, primitivas Vanilla + Extended e integración oficial con React 19 / Next.js 16 SSR.",
     indexTitle: "Índice del Manual",
     indexSubtitle: "7 capítulos con Scroll-Spy",
     filterPlaceholder: "Filtrar capítulos o temas...",
@@ -130,25 +130,45 @@ export const MANUAL_CHAPTERS: readonly ManualChapter[] = [
     id: "ch-quickstart",
     number: "01",
     kicker: {
-      en: "CHAPTER 01 // INSTALLATION & TWO ADOPTION PATHS",
-      es: "CAPÍTULO 01 // INSTALACIÓN Y DOS RUTAS DE ADOPCIÓN",
+      en: "CHAPTER 01 // INSTALLATION & THREE ADOPTION PATHS",
+      es: "CAPÍTULO 01 // INSTALACIÓN Y TRES RUTAS DE ADOPCIÓN",
     },
     title: {
       en: "Quickstart",
       es: "Inicio Rápido",
     },
     summary: {
-      en: "Adopt C.A.R.D.S. with pure CSS classes (Path A) or deterministic JSON-driven rendering via @cards/vanilla (Path B).",
-      es: "Adopta C.A.R.D.S. con clases CSS puras (Ruta A) o renderizado determinista guiado por JSON con @cards/vanilla (Ruta B).",
+      en: "Install cleanly from GitHub Release tarballs (zero workspace:* leaks) and adopt pure CSS, @cards/vanilla, or @cards/react.",
+      es: "Instala limpiamente desde tarballs de GitHub Releases (cero fugas workspace:*) y adopta CSS puro, @cards/vanilla o @cards/react.",
     },
-    keywords: "quickstart install css vanilla mountCard mountDeck inicio rapido instalacion",
+    keywords: "quickstart install tarball github release css vanilla react mountCard mountDeck inicio rapido instalacion",
     blocks: [
       {
         type: "paragraph",
         text: {
-          en: "C.A.R.D.S. is modular by design. Use @cards/css alone when your backend or static site generator already emits semantic HTML, or pair it with @cards/vanilla (9.93 KB gzipped) to mount schema-validated JSON specs directly into any DOM container.",
-          es: "C.A.R.D.S. es modular por diseño. Usa @cards/css en solitario cuando tu backend o generador estático ya emite HTML semántico, o combínalo con @cards/vanilla (9.93 KB comprimido con gzip) para montar especificaciones JSON validadas directamente en cualquier contenedor DOM.",
+          en: "C.A.R.D.S. is modular by design. Every GitHub Release ships self-contained .tar.gz bundles with workspace:* dependencies rewritten in memory to the synced release version (1.1.0) and promoted dist exports, so external Next.js or Vite apps install them cleanly without monorepo workspace errors.",
+          es: "C.A.R.D.S. es modular por diseño. Cada GitHub Release distribuye paquetes .tar.gz autocontenidos con dependencias workspace:* reescritas en memoria a la versión sincronizada (1.1.0) y exports dist promovidos, permitiendo instalarlos en proyectos Next.js o Vite externos sin errores de workspace.",
         },
+      },
+      {
+        type: "code",
+        id: "quickstart-tarball-install",
+        language: "bash",
+        label: {
+          en: "Install v1.1.0 from GitHub Release Tarballs (Zero workspace:* Issues)",
+          es: "Instalar v1.1.0 desde Tarballs de GitHub Releases (Sin Problemas de workspace:*)",
+        },
+        code: `# React 19 / Next.js 16 applications
+pnpm add \\
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-react-v1.1.0.tar.gz
+
+# Vanilla DOM applications (@cards/vanilla + @cards/vanilla/extended)
+pnpm add \\
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-vanilla-v1.1.0.tar.gz`,
       },
       {
         type: "code",
@@ -188,21 +208,15 @@ import { mountCard } from "@cards/vanilla";
 import type { CardSpec } from "@cards/core";
 
 const spec: CardSpec = {
-  schemaVersion: "1.0",
   id: "quick-hero",
-  archetype: "hero",
-  title: { en: "C.A.R.D.S. Runtime", es: "Runtime C.A.R.D.S." },
-  summary: {
-    en: "Mounted safely with createElement and textContent.",
-    es: "Montado de forma segura con createElement y textContent.",
-  },
-  body: {
-    headline: { en: "Context-Aware UI", es: "Interfaz Consciente del Contexto" },
-    lead: {
-      en: "Responsive by container inline size (cqi), never locked to a framework.",
-      es: "Responsivo por ancho del contenedor (cqi), sin atarse a ningún framework.",
+  type: "hero",
+  emblem: { kind: "text", value: "CS" },
+  header: {
+    title: { en: "C.A.R.D.S. Runtime", es: "Runtime C.A.R.D.S." },
+    subtitle: {
+      en: "Responsive by container inline size (cqi), mounted safely with createElement and textContent.",
+      es: "Responsivo por ancho del contenedor (cqi), montado de forma segura con createElement y textContent.",
     },
-    emblem: { kind: "monogram", value: "CS" },
   },
 };
 
@@ -231,7 +245,7 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
                 en: "Edit this JSON in the Playground to test live schema validation, bilingual switching, and Container Query adaptation.",
                 es: "Edita este JSON en el Playground para probar validación de esquema en vivo, cambio bilingüe y adaptación por Container Queries.",
               },
-              badge: { label: "v1.0.0", variant: "accent" },
+              badge: { label: "v1.1.0", variant: "accent" },
             },
             badges: [
               { label: { en: "CSS-FIRST", es: "CSS-FIRST" }, variant: "success" },
@@ -409,6 +423,40 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
   --cards-font-sans: "Inter", system-ui, sans-serif;
   --cards-font-mono: "JetBrains Mono", monospace;
 }`,
+      },
+      {
+        type: "table",
+        headers: [
+          { en: "Transit Accent Token (v1.1.0)", es: "Token de Acento Transit (v1.1.0)" },
+          { en: "Dark / Light Values", es: "Valores Oscuro / Claro" },
+          { en: "Semantic Role", es: "Rol Semántico" },
+        ],
+        rows: [
+          [
+            { en: "--cards-accent-solid / --cards-accent-text", es: "--cards-accent-solid / --cards-accent-text" },
+            { en: "Dark #F43F5E / #FB7185 | Light #BE123C", es: "Oscuro #F43F5E / #FB7185 | Claro #BE123C" },
+            {
+              en: "TransMilenio Crimson reserved for trunk routes, primary brand emphasis, and active tabs/indicators.",
+              es: "Carmesí TransMilenio reservado para troncales, énfasis principal de marca e indicadores activos.",
+            },
+          ],
+          [
+            { en: "--cards-accent-secondary", es: "--cards-accent-secondary" },
+            { en: "Dark #22C58B | Light #047857", es: "Oscuro #22C58B | Claro #047857" },
+            {
+              en: "TuLlave Emerald for live GPS calibration, verified beacons, and active fare transfers.",
+              es: "Esmeralda TuLlave para calibración GPS en vivo, balizas verificadas y transbordos activos.",
+            },
+          ],
+          [
+            { en: "--cards-status-warning / --cards-status-danger", es: "--cards-status-warning / --cards-status-danger" },
+            { en: "Amber #F5B841/#8A4B08 | Danger #FF6B6B/#B42318", es: "Ámbar #F5B841/#8A4B08 | Peligro #FF6B6B/#B42318" },
+            {
+              en: "Clean separation between scheduled/theoretical advisories (Amber) and destructive/critical faults (Danger).",
+              es: "Separación clara entre avisos teóricos o programados (Ámbar) y fallos destructivos o críticos (Peligro).",
+            },
+          ],
+        ],
       },
       {
         type: "callout",
@@ -633,14 +681,14 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
       es: "CAPÍTULO 06 // CONTROLADORES DE RUNTIME (9.93 KB GZIP)",
     },
     title: {
-      en: "Context-Aware Primitives (@cards/vanilla)",
-      es: "Primitivas Conscientes del Contexto (@cards/vanilla)",
+      en: "Context-Aware Primitives & @cards/vanilla/extended",
+      es: "Primitivas Conscientes del Contexto y @cards/vanilla/extended",
     },
     summary: {
-      en: "Six composable, zero-dependency controllers inside a verified 9.93 KB gzipped budget.",
-      es: "Seis controladores componibles y sin dependencias dentro de un presupuesto verificado de 9.93 KB comprimido con gzip.",
+      en: "Six core controllers inside a verified < 10 KB gzipped budget, plus tree-shakable tabs, combobox, and toast controllers under @cards/vanilla/extended.",
+      es: "Seis controladores base dentro de un presupuesto verificado < 10 KB gzip, más controladores tree-shakable de pestañas, combobox y toasts en @cards/vanilla/extended.",
     },
-    keywords: "primitives overlay scroll-spy auto-collapse tooltip list-filter preferences 9.93 kb gzipped primitivas",
+    keywords: "primitives overlay scroll-spy auto-collapse tooltip list-filter preferences extended attachTabs attachCombobox createToastManager 9.93 kb gzipped primitivas",
     blocks: [
       {
         type: "table",
@@ -683,15 +731,49 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
         ],
       },
       {
+        type: "table",
+        headers: [
+          { en: "@cards/vanilla/extended Export", es: "Export de @cards/vanilla/extended" },
+          { en: "Target Controls", es: "Controles Objetivo" },
+          { en: "Accessibility & Teardown Contract", es: "Contrato de Accesibilidad y Limpieza" },
+        ],
+        rows: [
+          [
+            { en: "attachTabs(root, opts)", es: "attachTabs(root, opts)" },
+            { en: ".cards-tabs, .cards-tabs__tab, .cards-tabs__panel", es: ".cards-tabs, .cards-tabs__tab, .cards-tabs__panel" },
+            {
+              en: "Roving tabindex, ArrowLeft/ArrowRight/Home/End navigation, ARIA panel wiring, and full destroy().",
+              es: "Tabindex rotativo, navegación ArrowLeft/ArrowRight/Home/End, enlace ARIA de paneles y destroy() completo.",
+            },
+          ],
+          [
+            { en: "attachCombobox(root, opts)", es: "attachCombobox(root, opts)" },
+            { en: ".cards-combobox, .cards-combobox__listbox", es: ".cards-combobox, .cards-combobox__listbox" },
+            {
+              en: "Accent-insensitive Unicode NFD search via normalizeQuery(), aria-activedescendant, Escape restore, and outside-click close.",
+              es: "Búsqueda Unicode NFD insensible a acentos vía normalizeQuery(), aria-activedescendant, restauración con Escape y cierre externo.",
+            },
+          ],
+          [
+            { en: "createToastManager(opts)", es: "createToastManager(opts)" },
+            { en: ".cards-toast-region, .cards-toast", es: ".cards-toast-region, .cards-toast" },
+            {
+              en: "Safe DOM queue (createElement/textContent) with polite/assertive live roles, hover/focus timer pause, maxVisible eviction, and destroy().",
+              es: "Cola DOM segura (createElement/textContent) con roles polite/assertive, pausa por hover/foco, límite maxVisible y destroy().",
+            },
+          ],
+        ],
+      },
+      {
         type: "callout",
         variant: "success",
         title: {
-          en: "Verified Bundle Budget: 9.93 KB Gzipped",
-          es: "Presupuesto de Paquete Verificado: 9.93 KB Gzip",
+          en: "Verified Core Budget: < 10 KB Gzipped (Extended Decoupled)",
+          es: "Presupuesto Base Verificado: < 10 KB Gzip (Extended Desacoplado)",
         },
         body: {
-          en: "The complete @cards/vanilla/min ESM bundle (all 8 archetypes + all 6 context-aware primitives) weighs 10,171 bytes gzipped (9.93 KB) against the strict 10 KB CI budget.",
-          es: "El paquete ESM completo @cards/vanilla/min (los 8 arquetipos + las 6 primitivas conscientes del contexto) pesa 10,171 bytes comprimido con gzip (9.93 KB) frente al presupuesto estricto de 10 KB en CI.",
+          en: "The core @cards/vanilla/min ESM bundle (all 8 archetypes + all 6 context-aware primitives) stays strictly under 10,240 bytes gzipped, while @cards/vanilla/extended ships as a separate tree-shakable subpath.",
+          es: "El paquete ESM base @cards/vanilla/min (los 8 arquetipos + las 6 primitivas base) se mantiene estrictamente por debajo de 10,240 bytes comprimido con gzip, mientras @cards/vanilla/extended se importa por separado con tree-shaking.",
         },
       },
     ],
@@ -700,79 +782,194 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
     id: "ch-recipes",
     number: "07",
     kicker: {
-      en: "CHAPTER 07 // PRODUCTION RECIPES & GOVERNANCE",
-      es: "CAPÍTULO 07 // RECETAS DE PRODUCCIÓN Y GOBERNANZA",
+      en: "CHAPTER 07 // REACT 19, NEXT.JS 16 SSR & PRODUCTION RECIPES",
+      es: "CAPÍTULO 07 // REACT 19, NEXT.JS 16 SSR Y RECETAS DE PRODUCCIÓN",
     },
     title: {
-      en: "Integration Recipes, Accessibility & SemVer",
-      es: "Recetas de Integración, Accesibilidad y SemVer",
+      en: "React 19 / Next.js 16 SSR, Hooks & Governance",
+      es: "React 19 / Next.js 16 SSR, Hooks y Gobernanza",
     },
     summary: {
-      en: "Mount C.A.R.D.S. cleanly inside React/Next.js, inject Leaflet/MapLibre into map-canvas slots, and follow the WCAG + SemVer contributor contract.",
-      es: "Monta C.A.R.D.S. limpiamente en React/Next.js, inyecta Leaflet/MapLibre en slots map-canvas y sigue el contrato WCAG + SemVer.",
+      en: "Official @cards/react SSR guide: zero-FOUC getCardsRootAttributes(), composable primitives, <CardView>/<DeckView> ReactNode slots, <CardsOverlay> createPortal, hooks, Leaflet slots, and SemVer.",
+      es: "Guía oficial SSR de @cards/react: getCardsRootAttributes() sin FOUC, primitivas componibles, slots ReactNode en <CardView>/<DeckView>, <CardsOverlay> createPortal, hooks, Leaflet y SemVer.",
     },
-    keywords: "recipes react nextjs useEffect leaflet maplibre map-canvas accessibility a11y semver pnpm check recetas",
+    keywords: "recipes react 19 nextjs 16 ssr getCardsRootAttributes zero fouc CardView DeckView CardsOverlay createPortal hooks useCardsOverlay useScrollSpy useAutoCollapse useCardsTooltip useTransientSlot useCardsToast leaflet maplibre tarball semver recetas",
     blocks: [
       {
+        type: "paragraph",
+        text: {
+          en: "@cards/react ships as a first-class, SSR-safe React 19 / Next.js 16 adapter with react and react-dom (>= 19.0.0) strictly as peer dependencies. Import getCardsRootAttributes from @cards/react/ssr inside Server Components to hydrate exact data-cards-* attributes on <html> with zero FOUC, and compose either native JSX primitives or JSON-driven <CardView>/<DeckView> components.",
+          es: "@cards/react es el adaptador oficial para React 19 / Next.js 16 compatible con SSR, con react y react-dom (>= 19.0.0) estrictamente como peer dependencies. Importa getCardsRootAttributes desde @cards/react/ssr en Server Components para hidratar los atributos data-cards-* exactos en <html> sin FOUC, y compone tanto primitivas JSX como <CardView>/<DeckView> guiados por JSON.",
+        },
+      },
+      {
         type: "code",
-        id: "recipe-react-nextjs",
+        id: "recipe-nextjs-ssr-fouc",
         language: "tsx",
         label: {
-          en: "Recipe A — Mounting mountDeck() inside React / Next.js",
-          es: "Receta A — Montaje de mountDeck() en React / Next.js",
+          en: "Next.js 16 App Router — Zero-FOUC Cookie Pattern (getCardsRootAttributes)",
+          es: "Next.js 16 App Router — Patrón de Cookies Cero-FOUC (getCardsRootAttributes)",
         },
-        code: `import { useEffect, useRef } from "react";
+        code: `// app/layout.tsx (React Server Component)
 import "@cards/css";
-import { mountDeck, createOverlayController } from "@cards/vanilla";
-import type { DeckSpec } from "@cards/core";
+import { cookies } from "next/headers";
+import { getCardsRootAttributes } from "@cards/react/ssr";
 
-export function CardsWorkspace({ spec, locale }: { spec: DeckSpec; locale: "en" | "es" }) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const rootAttrs = getCardsRootAttributes({
+    theme: cookieStore.get("cards-theme")?.value,
+    accent: cookieStore.get("cards-accent")?.value,
+    density: cookieStore.get("cards-density")?.value,
+    canvas: cookieStore.get("cards-canvas")?.value,
+    locale: cookieStore.get("cards-locale")?.value,
+    defaults: { theme: "dark", accent: "transit", density: "comfortable", canvas: "fluid", locale: "es" },
+    allowedLocales: ["en", "es"],
+  });
 
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-
-    const overlay = createOverlayController({ backgroundRoot: host });
-    const deck = mountDeck(host, spec, {
-      locale,
-      fallbackLocale: "en",
-      onAction: (event) => {
-        overlay.handleAction(event, deck.element);
-      },
-    });
-
-    return () => {
-      deck.destroy();
-      overlay.destroy();
-    };
-  }, [spec, locale]);
-
-  return <div ref={hostRef} />;
+  return (
+    <html {...rootAttrs}>
+      <body className="cards-page">{children}</body>
+    </html>
+  );
 }`,
+      },
+      {
+        type: "code",
+        id: "recipe-react-primitives-overlay",
+        language: "tsx",
+        label: {
+          en: "React 19 — Composable Primitives, <CardView>/<DeckView> ReactNode Slots & <CardsOverlay>",
+          es: "React 19 — Primitivas Componibles, Slots ReactNode en <CardView>/<DeckView> y <CardsOverlay>",
+        },
+        code: `"use client";
+import { useRef } from "react";
+import {
+  CardsWorkspace,
+  CardsWorkspacePrimary,
+  CardsWorkspaceSecondary,
+  CardsStack,
+  CardView,
+  CardsOverlay,
+  CardsToastRegion,
+  useCardsOverlay,
+  useCardsToast,
+} from "@cards/react";
+import type { CardSpec } from "@cards/core";
+
+export function TransitCockpit({ mapSpec }: { mapSpec: CardSpec }) {
+  const appRef = useRef<HTMLDivElement | null>(null);
+  const overlay = useCardsOverlay();
+  const toast = useCardsToast({ defaultDurationMs: 5000 });
+
+  return (
+    <div ref={appRef}>
+      <CardsWorkspace>
+        <CardsWorkspacePrimary>
+          <CardView
+            spec={mapSpec}
+            locale="es"
+            slots={{
+              "header-actions": (
+                <button
+                  type="button"
+                  className="cards-button cards-button--sm"
+                  onClick={() => toast.push({ title: "GPS", message: "Calibrated.", variant: "success" })}
+                >
+                  Sync
+                </button>
+              ),
+              "map-canvas": <div className="my-leaflet-host" />,
+            }}
+            onAction={(event) => {
+              if (event.type === "expand") overlay.open({ title: mapSpec.id, payload: mapSpec });
+            }}
+          />
+        </CardsWorkspacePrimary>
+        <CardsWorkspaceSecondary>
+          <CardsStack />
+        </CardsWorkspaceSecondary>
+      </CardsWorkspace>
+
+      {/* createPortal modal with inert background isolation and focus restoration */}
+      <CardsOverlay
+        open={overlay.isOpen}
+        onClose={overlay.close}
+        title={overlay.state.title}
+        backgroundRoot={appRef}
+      >
+        <CardView spec={mapSpec} locale="es" />
+      </CardsOverlay>
+      <CardsToastRegion toasts={toast.toasts} onDismiss={toast.dismiss} />
+    </div>
+  );
+}`,
+      },
+      {
+        type: "table",
+        headers: [
+          { en: "@cards/react Hook / Primitive", es: "Hook / Primitiva de @cards/react" },
+          { en: "Purpose", es: "Propósito" },
+          { en: "SSR & Accessibility Safeguard", es: "Salvaguarda SSR y Accesibilidad" },
+        ],
+        rows: [
+          [
+            { en: "getCardsRootAttributes()", es: "getCardsRootAttributes()" },
+            { en: "Maps cookies/defaults to data-cards-* and lang props", es: "Mapea cookies/defaults a props data-cards-* y lang" },
+            { en: "Pure server-safe function via @cards/react/ssr (zero FOUC)", es: "Función pura en servidor vía @cards/react/ssr (cero FOUC)" },
+          ],
+          [
+            { en: "CardsWorkspace / CardsBento / CardsStack / CardsCard", es: "CardsWorkspace / CardsBento / CardsStack / CardsCard" },
+            { en: "Composable layout & surface JSX primitives + 8 archetype components", es: "Primitivas JSX de layout y superficie + 8 arquetipos" },
+            { en: "Clean semantic HTML rendered identically on server and client", es: "HTML semántico limpio renderizado igual en servidor y cliente" },
+          ],
+          [
+            { en: "<CardView> / <DeckView>", es: "<CardView> / <DeckView>" },
+            { en: "JSON-driven rendering with ReactNode slots & typed onAction", es: "Render guiado por JSON con slots ReactNode y onAction tipado" },
+            { en: "assertCardSpec()/sanitizeUrl() enforcement with safe JSX rendering", es: "Validación assertCardSpec()/sanitizeUrl() con renderizado JSX seguro" },
+          ],
+          [
+            { en: "<CardsOverlay> / <CardsLightbox>", es: "<CardsOverlay> / <CardsLightbox>" },
+            { en: "createPortal modal dialogs and gallery lightbox", es: "Diálogos modales createPortal y lightbox de galería" },
+            { en: "useSyncExternalStore hydration guard, inert lock, Escape & focus restore", es: "Guarda de hidratación useSyncExternalStore, bloqueo inert, Escape y foco" },
+          ],
+          [
+            { en: "useCardsOverlay / useScrollSpy / useAutoCollapse", es: "useCardsOverlay / useScrollSpy / useAutoCollapse" },
+            { en: "Modal state, IntersectionObserver rail sync, Viewport priority collapse", es: "Estado modal, sincronización de riel y colapso por prioridad en Viewport" },
+            { en: "Effect-gated DOM APIs + shared @cards/core planner", es: "APIs DOM protegidas en effects + planificador compartido en @cards/core" },
+          ],
+          [
+            { en: "useCardsTooltip / useTransientSlot / useCardsToast", es: "useCardsTooltip / useTransientSlot / useCardsToast" },
+            { en: "Hover/tap tooltips, timed transient UI banners, toast queue state", es: "Tooltips hover/toque, banners transitorios y cola de toasts" },
+            { en: "iOS tap-safe, Escape/outside dismiss, automatic timer cleanup", es: "Seguro para toque en iOS, cierre Escape/externo y limpieza de timers" },
+          ],
+          [
+            { en: "CardsTabs / CardsCombobox / CardsSlider / CardsSwitch / CardsCheckbox / CardsSelect / CardsToolbar", es: "CardsTabs / CardsCombobox / CardsSlider / CardsSwitch / CardsCheckbox / CardsSelect / CardsToolbar" },
+            { en: "Accessible v1.1.0 form, navigation, and mobile PWA controls", es: "Controles accesibles v1.1.0 de formulario, navegación y PWA móvil" },
+            { en: "Accent-insensitive search, tabular-nums, keyboard arrows, >= 44px touch", es: "Búsqueda sin acentos, tabular-nums, flechas de teclado y toque >= 44px" },
+          ],
+        ],
       },
       {
         type: "code",
         id: "recipe-leaflet-slot",
         language: "ts",
         label: {
-          en: "Recipe B — Injecting Leaflet / MapLibre via map-canvas Named Slot",
-          es: "Receta B — Inyección de Leaflet / MapLibre vía Slot Nombrado map-canvas",
+          en: "Vanilla Recipe — Injecting Leaflet / MapLibre via map-canvas Named Slot",
+          es: "Receta Vanilla — Inyección de Leaflet / MapLibre vía Slot Nombrado map-canvas",
         },
         code: `import L from "leaflet";
 import { mountCard } from "@cards/vanilla";
 import type { MapCardSpec } from "@cards/core";
 
 const mapSpec: MapCardSpec = {
-  schemaVersion: "1.0",
   id: "hub-map",
-  archetype: "map",
-  title: "Transit Hub",
+  type: "map",
+  header: { title: "Transit Hub" },
   slots: { "map-canvas": "live-leaflet-map" },
-  body: {
-    placeName: "Central Station",
-    coords: { lat: 40.4168, lng: -3.7038 },
-  },
+  place: "Central Station",
+  lat: 40.4168,
+  lng: -3.7038,
 };
 
 const card = mountCard(container, mapSpec, {
@@ -835,8 +1032,8 @@ const card = mountCard(container, mapSpec, {
             es: "Lista de Accesibilidad: navegación completa por teclado, bloqueo inert del fondo en modales, cumplimiento de prefers-reduced-motion y áreas táctiles >= 44px en dispositivos móviles.",
           },
           {
-            en: "Synchronized SemVer Policy: @cards/css, @cards/core, @cards/vanilla, and @cards/docs share one locked version (currently 1.0.0), enforced automatically by pnpm check.",
-            es: "Política SemVer Sincronizada: @cards/css, @cards/core, @cards/vanilla y @cards/docs comparten una única versión bloqueada (actualmente 1.0.0), validada automáticamente por pnpm check.",
+            en: "Synchronized SemVer Policy: @cards/css, @cards/core, @cards/vanilla, @cards/react, and @cards/docs share one locked version (1.1.0), enforced automatically by pnpm check.",
+            es: "Política SemVer Sincronizada: @cards/css, @cards/core, @cards/vanilla, @cards/react y @cards/docs comparten una única versión bloqueada (1.1.0), validada automáticamente por pnpm check.",
           },
           {
             en: "Contributor Gate: run pnpm check (hygiene, SemVer parity, typecheck, unit tests, bundle budget, and production build) and confirm exit code 0 before opening any Pull Request.",

@@ -2,13 +2,13 @@
 
 **Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-`v1.1.0-alpha.1` | `9.93 KB gzip (@cards/vanilla/min)` | `Cero Dependencias de Runtime` | `ES` / [English (README.md)](./README.md)
+`v1.1.0` | `9.93 KB gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
 
 [Catálogo en Vivo](https://cards.ronet.site/#catalog) | [Playground JSON](https://cards.ronet.site/#playground) | [Manual Open-Source](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
 ---
 
-C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y **Vanilla-first** para interfaces de tarjetas adaptativas que responden al tamaño interno de su contenedor (`cqi`) en lugar de depender solo de breakpoints de viewport.
+C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y nativo para **Vanilla y React 19**, diseñado para interfaces de tarjetas adaptativas que responden al tamaño interno de su contenedor (`cqi`) en lugar de depender solo de breakpoints de viewport.
 
 ## Arquitectura
 
@@ -20,18 +20,24 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
                                     v
 +-----------------------------------------------------------------------+
 |  @cards/core    Contratos TS sin deps, validador, i18n, anti-XSS      |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
-+-----------------------------------------------------------------------+
-|  @cards/vanilla Renderizador DOM seguro (9.93 KB gz) + 6 primitivas   |
-|                 (Overlay, Scroll-Spy, Auto-Collapse, Tooltip, Filtro) |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
++-------------------+-----------------------------------+---------------+
+                    |                                   |
+                    v                                   v
++-----------------------------------+ +---------------------------------+
+|  @cards/vanilla                   | |  @cards/react                   |
+|  Core: < 10 KB gz render DOM +    | |  Adaptador SSR React 19 /       |
+|        6 primitivas de contexto   | |  Next.js 16, primitivas, hooks, |
+|  ./extended: tabs, combobox,      | |  getCardsRootAttributes,        |
+|              gestor de toasts     | |  CardView/DeckView, Overlay     |
++-------------------+---------------+ +-----------------+---------------+
+                    |                                   |
+                    +-----------------+-----------------+
+                                      |
+                                      v
 +-----------------------------------------------------------------------+
 |  @cards/css     Cascada de 5 @layer, tokens Mythic Signal 02,         |
-|                 Dark/Light + Signal/Transit/Monochrome, @container    |
+|                 Dark/Light + Signal/Transit/Monochrome, @container,   |
+|                 8 arquetipos + controles de formulario y PWA móvil    |
 +-----------------------------------------------------------------------+
 ```
 
@@ -39,13 +45,13 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 
 | Workspace | Paquete | Versión | Rol |
 | --- | --- | --- | --- |
-| `packages/css` | `@cards/css` | `1.1.0-alpha.1` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries |
-| `packages/core` | `@cards/core` | `1.1.0-alpha.1` | Contratos TypeScript sin dependencias, JSON Schema v1, validador y sanitizador URL |
-| `packages/vanilla` | `@cards/vanilla` | `1.1.0-alpha.1` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (9.93 KB gz) + subruta `./extended` |
-| `packages/react` | `@cards/react` | `1.1.0-alpha.1` | Base del adaptador React 19 compatible con SSR (`react`/`react-dom` >= 19 como peer dependencies) |
-| `apps/docs` | `@cards/docs` | `1.1.0-alpha.1` | Catálogo bilingüe, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
+| `packages/css` | `@cards/css` | `1.1.0` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 8 arquetipos y controles de formulario/navegación/PWA |
+| `packages/core` | `@cards/core` | `1.1.0` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
+| `packages/vanilla` | `@cards/vanilla` | `1.1.0` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`) |
+| `packages/react` | `@cards/react` | `1.1.0` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsOverlay>`, 6 hooks y controles accesibles) |
+| `apps/docs` | `@cards/docs` | `1.1.0` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
 
-## Los 8 Arquetipos de Tarjeta y 3 Micro-Primitivas
+## Los 8 Arquetipos, Micro-Primitivas y Controles
 
 | Arquetipo | Uso Principal | Adaptación por Contenedor (`@container cards-surface`) |
 | --- | --- | --- |
@@ -60,7 +66,27 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 
 Micro-primitivas compartidas disponibles en cualquier tarjeta: **Callout** (`.cards-callout`), **Meta Strip** (`.cards-meta-strip`) y **Note** (`.cards-note`).
 
-## Inicio Rápido en Dos Rutas
+Controles interactivos de formulario, navegación y PWA móvil (`@cards/css`, `@cards/vanilla/extended` y `@cards/react`): **Pestañas** (`.cards-tabs`), **Combobox buscable** (`.cards-combobox`), **Slider** (`.cards-slider`), **Switch** (`.cards-switch`), **Checkbox** (`.cards-checkbox`), **Select** (`.cards-select`), **Región de Toasts** (`.cards-toast-region` / `.cards-toast`) y **Barra Móvil** (`.cards-toolbar`).
+
+## Inicio Rápido e Instalación
+
+### Instalación desde Tarballs de GitHub Releases (Sin Fugas `workspace:*`)
+
+Cada GitHub Release incluye paquetes `.tar.gz` autocontenidos con versiones de dependencias resueltas, exports `dist` promovidos y `SHA256SUMS.txt`:
+
+```bash
+# Proyectos React 19 / Next.js 16
+pnpm add \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-react-v1.1.0.tar.gz
+
+# Proyectos Vanilla DOM (core + @cards/vanilla/extended)
+pnpm add \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-vanilla-v1.1.0.tar.gz
+```
 
 ### Ruta A — Solo CSS (Cero JavaScript)
 
@@ -83,26 +109,57 @@ Micro-primitivas compartidas disponibles en cualquier tarjeta: **Callout** (`.ca
 </html>
 ```
 
-### Ruta B — Especificación JSON + `@cards/vanilla`
+### Ruta B — Especificación JSON + `@cards/vanilla` (+ `@cards/vanilla/extended`)
 
 ```ts
 import "@cards/css";
 import { mountCard } from "@cards/vanilla";
+import { attachCombobox, attachTabs, createToastManager } from "@cards/vanilla/extended";
 import type { CardSpec } from "@cards/core";
 
 const spec: CardSpec = {
-  schemaVersion: "1.0",
   id: "hero-01",
-  archetype: "hero",
-  title: { en: "C.A.R.D.S.", es: "C.A.R.D.S." },
-  body: {
-    headline: { en: "Context-Aware UI", es: "Interfaz Consciente del Contexto" },
-    lead: { en: "Safe DOM construction with zero innerHTML.", es: "Construcción DOM segura sin innerHTML." },
-    emblem: { kind: "monogram", value: "CS" },
+  type: "hero",
+  emblem: { kind: "text", value: "CS" },
+  header: {
+    title: { en: "C.A.R.D.S.", es: "C.A.R.D.S." },
+    subtitle: {
+      en: "Safe DOM construction with zero innerHTML.",
+      es: "Construcción DOM segura sin innerHTML.",
+    },
   },
 };
 
 const handle = mountCard(document.getElementById("app")!, spec, { locale: "es" });
+const toasts = createToastManager();
+toasts.push({ title: "LISTO", message: "Controladores extendidos montados.", variant: "success" });
+```
+
+### Ruta C — React 19 / Next.js 16 SSR (`@cards/react`)
+
+```tsx
+// app/layout.tsx (Server Component — atributos raíz cero-FOUC)
+import "@cards/css";
+import { cookies } from "next/headers";
+import { getCardsRootAttributes } from "@cards/react/ssr";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const store = await cookies();
+  const rootAttrs = getCardsRootAttributes({
+    theme: store.get("cards-theme")?.value,
+    accent: store.get("cards-accent")?.value,
+    density: store.get("cards-density")?.value,
+    canvas: store.get("cards-canvas")?.value,
+    locale: store.get("cards-locale")?.value,
+    defaults: { theme: "dark", accent: "transit", canvas: "fluid", locale: "es" },
+  });
+
+  return (
+    <html {...rootAttrs}>
+      <body className="cards-page">{children}</body>
+    </html>
+  );
+}
 ```
 
 ## Desarrollo Local y Verificación
@@ -112,6 +169,7 @@ Requisitos: Node.js 22+ y pnpm 10+.
 ```bash
 pnpm install
 pnpm check
+pnpm test:e2e
 ```
 
 Ejecutar el sitio local de documentación (Catálogo, Playground y Manual):
@@ -120,7 +178,7 @@ Ejecutar el sitio local de documentación (Catálogo, Playground y Manual):
 pnpm --filter @cards/docs dev
 ```
 
-`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.1.0-alpha.1`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
+`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.1.0`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
 
 ## Licencia
 

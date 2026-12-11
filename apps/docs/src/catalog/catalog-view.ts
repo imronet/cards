@@ -31,6 +31,10 @@ import {
   createStatePreviewSpec,
 } from "./catalog-deck.js";
 import {
+  mountControlsShowcase,
+  type ControlsShowcaseHandle,
+} from "./controls-showcase.js";
+import {
   mountCqiSimulator,
   type CqiSimulatorHandle,
 } from "./cqi-simulator.js";
@@ -60,6 +64,7 @@ export function mountCatalogView(
   let scrollSpyHandle: ScrollSpyHandle | null = null;
   let listFilterHandle: ListFilterHandle | null = null;
   let autoCollapseHandle: AutoCollapseHandle | null = null;
+  let controlsShowcaseHandle: ControlsShowcaseHandle | null = null;
   let cqiSimulatorHandle: CqiSimulatorHandle | null = null;
   let activeFilterInput: HTMLInputElement | null = null;
   let rafId: number | null = null;
@@ -72,10 +77,14 @@ export function mountCatalogView(
   const deckHost = document.createElement("div");
   deckHost.className = "docs-view-shell";
 
+  const controlsHost = document.createElement("div");
+  controlsHost.className = "docs-controls-host";
+
   const cqiHost = document.createElement("div");
   cqiHost.className = "docs-cqi-host";
 
   target.appendChild(deckHost);
+  target.appendChild(controlsHost);
   target.appendChild(cqiHost);
 
   const scheduleAutoEvaluate = (): void => {
@@ -429,6 +438,15 @@ export function mountCatalogView(
     }
     wireDeckControllers(locale);
 
+    if (controlsShowcaseHandle) {
+      controlsShowcaseHandle.setLocale(locale);
+    } else {
+      controlsShowcaseHandle = mountControlsShowcase(controlsHost, {
+        locale,
+        onStatusMessage: opts.onStatusMessage,
+      });
+    }
+
     if (cqiSimulatorHandle) {
       cqiSimulatorHandle.setLocale(locale);
     } else {
@@ -466,6 +484,8 @@ export function mountCatalogView(
       listFilterHandle = null;
       autoCollapseHandle?.destroy();
       autoCollapseHandle = null;
+      controlsShowcaseHandle?.destroy();
+      controlsShowcaseHandle = null;
       cqiSimulatorHandle?.destroy();
       cqiSimulatorHandle = null;
       deckHandle?.destroy();
@@ -473,6 +493,7 @@ export function mountCatalogView(
       activeFilterInput = null;
       overlay.destroy();
       deckHost.remove();
+      controlsHost.remove();
       cqiHost.remove();
     },
   };

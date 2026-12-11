@@ -2,13 +2,13 @@
 
 **Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-`v1.1.0-alpha.1` | `9.93 KB gzipped (@cards/vanilla/min)` | `Zero Runtime Dependencies` | `EN` / [Español (README.es.md)](./README.es.md)
+`v1.1.0` | `9.93 KB gzipped (@cards/vanilla/min)` | `React 19 SSR Adapter` | `EN` / [Español (README.es.md)](./README.es.md)
 
 [Live Catalog](https://cards.ronet.site/#catalog) | [JSON Playground](https://cards.ronet.site/#playground) | [Open-Source Manual](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
 ---
 
-C.A.R.D.S. is a **CSS-first**, **JSON Schema-driven**, **Vanilla-first** design system for adaptive card interfaces that respond to their container's inline size (`cqi`) rather than viewport breakpoints alone.
+C.A.R.D.S. is a **CSS-first**, **JSON Schema-driven**, **Vanilla & React 19** design system for adaptive card interfaces that respond to their container's inline size (`cqi`) rather than viewport breakpoints alone.
 
 ## Architecture
 
@@ -20,18 +20,24 @@ C.A.R.D.S. is a **CSS-first**, **JSON Schema-driven**, **Vanilla-first** design 
                                     v
 +-----------------------------------------------------------------------+
 |  @cards/core    Zero-dep TypeScript contracts, validator, i18n, XSS   |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
-+-----------------------------------------------------------------------+
-|  @cards/vanilla 9.93 KB gzipped safe DOM renderer + 6 primitives      |
-|                 (Overlay, Scroll-Spy, Auto-Collapse, Tooltip, Filter) |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
++-------------------+-----------------------------------+---------------+
+                    |                                   |
+                    v                                   v
++-----------------------------------+ +---------------------------------+
+|  @cards/vanilla                   | |  @cards/react                   |
+|  Core: < 10 KB gz DOM renderer +  | |  SSR-safe React 19 / Next.js 16 |
+|        6 context-aware primitives | |  adapter, getCardsRootAttributes|
+|  ./extended: tabs, combobox,      | |  composable primitives, hooks,  |
+|              toast manager        | |  CardView/DeckView, Overlay     |
++-------------------+---------------+ +-----------------+---------------+
+                    |                                   |
+                    +-----------------+-----------------+
+                                      |
+                                      v
 +-----------------------------------------------------------------------+
 |  @cards/css     5 explicit @layer cascade, Mythic Signal 02 tokens,   |
-|                 Dark/Light + Signal/Transit/Monochrome, @container    |
+|                 Dark/Light + Signal/Transit/Monochrome, @container,   |
+|                 8 archetypes + form, navigation & mobile PWA controls |
 +-----------------------------------------------------------------------+
 ```
 
@@ -39,13 +45,13 @@ C.A.R.D.S. is a **CSS-first**, **JSON Schema-driven**, **Vanilla-first** design 
 
 | Workspace | Package | Version | Role |
 | --- | --- | --- | --- |
-| `packages/css` | `@cards/css` | `1.1.0-alpha.1` | Mythic Signal 02 tokens, 5 `@layer` cascade, Container Query layouts |
-| `packages/core` | `@cards/core` | `1.1.0-alpha.1` | Zero-dep TypeScript contracts, JSON Schema v1, runtime validator, URL sanitizer |
-| `packages/vanilla` | `@cards/vanilla` | `1.1.0-alpha.1` | Safe DOM renderer (`mountCard`/`mountDeck`) + 6 context-aware primitives (9.93 KB gz) + `./extended` subpath |
-| `packages/react` | `@cards/react` | `1.1.0-alpha.1` | SSR-safe React 19 adapter scaffold (`react`/`react-dom` >= 19 peer dependencies) |
-| `apps/docs` | `@cards/docs` | `1.1.0-alpha.1` | Bilingual Catalog, Live JSON Playground, and 7-Chapter Manual (`cards.ronet.site`) |
+| `packages/css` | `@cards/css` | `1.1.0` | Mythic Signal 02 tokens, 5 `@layer` cascade, Container Query layouts, 8 archetypes, and form/navigation/PWA controls |
+| `packages/core` | `@cards/core` | `1.1.0` | Zero-dep TypeScript contracts, JSON Schema v1, runtime validator, URL sanitizer, `normalizeQuery`, auto-collapse planner |
+| `packages/vanilla` | `@cards/vanilla` | `1.1.0` | Safe DOM renderer (`mountCard`/`mountDeck`) + 6 core primitives (`< 10 KB` gz) + tree-shakable `@cards/vanilla/extended` subpath (`attachTabs`, `attachCombobox`, `createToastManager`) |
+| `packages/react` | `@cards/react` | `1.1.0` | SSR-safe React 19 / Next.js 16 adapter (`@cards/react/ssr`, composable primitives, `<CardView>`/`<DeckView>`, `<CardsOverlay>`, 6 hooks, accessible form/nav controls) |
+| `apps/docs` | `@cards/docs` | `1.1.0` | Bilingual Catalog + Form Controls Lab, Live JSON Playground, and 7-Chapter Manual (`cards.ronet.site`) |
 
-## The 8 Card Archetypes & 3 Micro-Primitives
+## The 8 Card Archetypes, Micro-Primitives & Controls
 
 | Archetype | Primary Purpose | Container Adaptation (`@container cards-surface`) |
 | --- | --- | --- |
@@ -60,7 +66,27 @@ C.A.R.D.S. is a **CSS-first**, **JSON Schema-driven**, **Vanilla-first** design 
 
 Shared micro-primitives available in any card: **Callout** (`.cards-callout`), **Meta Strip** (`.cards-meta-strip`), and **Note** (`.cards-note`).
 
-## Two-Path Quickstart
+Interactive form, navigation, and mobile PWA controls (`@cards/css`, `@cards/vanilla/extended`, and `@cards/react`): **Tabs** (`.cards-tabs`), **Searchable Combobox** (`.cards-combobox`), **Range Slider** (`.cards-slider`), **Switch** (`.cards-switch`), **Checkbox** (`.cards-checkbox`), **Select** (`.cards-select`), **Toast Region** (`.cards-toast-region` / `.cards-toast`), and **Mobile Toolbar** (`.cards-toolbar`).
+
+## Quickstart & Installation
+
+### Install from GitHub Release Tarballs (Zero `workspace:*` Leaks)
+
+Every GitHub Release ships self-contained `.tar.gz` bundles with resolved dependency versions, promoted `dist` exports, and `SHA256SUMS.txt`:
+
+```bash
+# React 19 / Next.js 16 projects
+pnpm add \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-react-v1.1.0.tar.gz
+
+# Vanilla DOM projects (core + @cards/vanilla/extended)
+pnpm add \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.1.0/cards-vanilla-v1.1.0.tar.gz
+```
 
 ### Path A — CSS-Only (Zero JavaScript)
 
@@ -83,26 +109,57 @@ Shared micro-primitives available in any card: **Callout** (`.cards-callout`), *
 </html>
 ```
 
-### Path B — JSON Spec + `@cards/vanilla`
+### Path B — JSON Spec + `@cards/vanilla` (+ `@cards/vanilla/extended`)
 
 ```ts
 import "@cards/css";
 import { mountCard } from "@cards/vanilla";
+import { attachCombobox, attachTabs, createToastManager } from "@cards/vanilla/extended";
 import type { CardSpec } from "@cards/core";
 
 const spec: CardSpec = {
-  schemaVersion: "1.0",
   id: "hero-01",
-  archetype: "hero",
-  title: { en: "C.A.R.D.S.", es: "C.A.R.D.S." },
-  body: {
-    headline: { en: "Context-Aware UI", es: "Interfaz Consciente del Contexto" },
-    lead: { en: "Safe DOM construction with zero innerHTML.", es: "Construcción DOM segura sin innerHTML." },
-    emblem: { kind: "monogram", value: "CS" },
+  type: "hero",
+  emblem: { kind: "text", value: "CS" },
+  header: {
+    title: { en: "C.A.R.D.S.", es: "C.A.R.D.S." },
+    subtitle: {
+      en: "Safe DOM construction with zero innerHTML.",
+      es: "Construcción DOM segura sin innerHTML.",
+    },
   },
 };
 
 const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" });
+const toasts = createToastManager();
+toasts.push({ title: "READY", message: "Extended controllers mounted.", variant: "success" });
+```
+
+### Path C — React 19 / Next.js 16 SSR (`@cards/react`)
+
+```tsx
+// app/layout.tsx (Server Component — zero-FOUC root attributes)
+import "@cards/css";
+import { cookies } from "next/headers";
+import { getCardsRootAttributes } from "@cards/react/ssr";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const store = await cookies();
+  const rootAttrs = getCardsRootAttributes({
+    theme: store.get("cards-theme")?.value,
+    accent: store.get("cards-accent")?.value,
+    density: store.get("cards-density")?.value,
+    canvas: store.get("cards-canvas")?.value,
+    locale: store.get("cards-locale")?.value,
+    defaults: { theme: "dark", accent: "transit", canvas: "fluid", locale: "en" },
+  });
+
+  return (
+    <html {...rootAttrs}>
+      <body className="cards-page">{children}</body>
+    </html>
+  );
+}
 ```
 
 ## Local Development & Verification
@@ -112,6 +169,7 @@ Requirements: Node.js 22+ and pnpm 10+.
 ```bash
 pnpm install
 pnpm check
+pnpm test:e2e
 ```
 
 Run the local documentation site (Catalog, Playground, and Manual):
@@ -120,7 +178,7 @@ Run the local documentation site (Catalog, Playground, and Manual):
 pnpm --filter @cards/docs dev
 ```
 
-`pnpm check` enforces UTF-8/no-emoji hygiene, synchronized SemVer parity (`1.1.0-alpha.1`), TypeScript strict typechecking, unit/parity tests, the 10 KB gzipped bundle budget, and production builds across all workspaces.
+`pnpm check` enforces UTF-8/no-emoji hygiene, synchronized SemVer parity (`1.1.0`), TypeScript strict typechecking, unit/parity tests, the 10 KB gzipped bundle budget, and production builds across all workspaces.
 
 ## License
 

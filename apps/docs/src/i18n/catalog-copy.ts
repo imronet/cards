@@ -83,6 +83,56 @@ export interface CatalogCopy {
   liveActionCalendar: string;
   liveActionList: string;
   liveActionState: string;
+  controlsKicker: string;
+  controlsTitle: string;
+  controlsSubtitle: string;
+  controlsBadge: string;
+  controlsTabsHeading: string;
+  controlsTabsAria: string;
+  controlsTabTrunk: string;
+  controlsTabFares: string;
+  controlsTabAlerts: string;
+  controlsTabTrunkBody: string;
+  controlsTabTrunkMeta: string;
+  controlsTabFaresBody: string;
+  controlsTabFaresMeta: string;
+  controlsTabAlertsBody: string;
+  controlsTabAlertsMeta: string;
+  controlsComboboxLabel: string;
+  controlsComboboxPlaceholder: string;
+  controlsComboboxToggleAria: string;
+  controlsComboboxListboxAria: string;
+  controlsComboboxEmpty: string;
+  controlsComboboxSelected: string;
+  controlsComboboxNone: string;
+  controlsSliderLabel: string;
+  controlsSliderUnit: string;
+  controlsSelectLabel: string;
+  controlsSelectExpress: string;
+  controlsSelectFeeder: string;
+  controlsSelectNight: string;
+  controlsSwitchLabel: string;
+  controlsSwitchOn: string;
+  controlsSwitchOff: string;
+  controlsCheckboxLabel: string;
+  controlsToastHeading: string;
+  controlsToastTrigger: string;
+  controlsToastRegionAria: string;
+  controlsToastDismissAria: string;
+  controlsToastTitle: string;
+  controlsToastMessage: string;
+  controlsToastStatusIdle: string;
+  controlsToastStatusPushed: string;
+  controlsToolbarHeading: string;
+  controlsToolbarAria: string;
+  controlsToolbarHome: string;
+  controlsToolbarRoutes: string;
+  controlsToolbarAlerts: string;
+  controlsToolbarProfile: string;
+  controlsToolbarActivePrefix: string;
+  controlsFooterLeft: string;
+  controlsFooterRight: string;
+  liveActionControls: string;
 }
 
 export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
@@ -169,6 +219,60 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     liveActionCalendar: "DATE // {value}",
     liveActionList: "INDEX // {value}",
     liveActionState: "STATE PREVIEW // {value}",
+    controlsKicker: "EXTENDED CONTROLS // @CARDS/CSS + @CARDS/VANILLA/EXTENDED",
+    controlsTitle: "Form & Navigation Controls",
+    controlsSubtitle:
+      "Interactive v1.1.0 primitives wired with attachTabs(), attachCombobox(), and createToastManager() alongside pure CSS slider, switch, checkbox, select, and contained mobile toolbar.",
+    controlsBadge: "v1.1.0 // EXTENDED",
+    controlsTabsHeading: "Navigation Tabs (.cards-tabs)",
+    controlsTabsAria: "Transit telemetry views",
+    controlsTabTrunk: "Trunk Lines",
+    controlsTabFares: "Fare Matrix",
+    controlsTabAlerts: "Service Alerts",
+    controlsTabTrunkBody:
+      "Active trunk corridors calibrated against live GPS beacons with sub-minute headway alignment.",
+    controlsTabTrunkMeta: "CORRIDORS: 12 ACTIVE // HEADWAY: 03:20",
+    controlsTabFaresBody:
+      "Unified TuLlave fare tier with automatic 110-minute transfer window across trunk and zonal feeders.",
+    controlsTabFaresMeta: "TARIFF: 3,200 COP // TRANSFER WINDOW: 110 MIN",
+    controlsTabAlertsBody:
+      "Zero critical trunk incidents reported. Scheduled night maintenance on Caracas Central between 23:30 and 04:00.",
+    controlsTabAlertsMeta: "SEVERITY: NOMINAL // ADVISORIES: 1 SCHEDULED",
+    controlsComboboxLabel: "Station Search (.cards-combobox — accent-insensitive)",
+    controlsComboboxPlaceholder: "Type e.g. bogota or estacion...",
+    controlsComboboxToggleAria: "Toggle station options",
+    controlsComboboxListboxAria: "Matching transit stations",
+    controlsComboboxEmpty: "No matching stations.",
+    controlsComboboxSelected: "SELECTED // {label} ({code})",
+    controlsComboboxNone: "SELECTED // NONE",
+    controlsSliderLabel: "Alert Lead Window (.cards-slider)",
+    controlsSliderUnit: "min",
+    controlsSelectLabel: "Routing Mode (.cards-select)",
+    controlsSelectExpress: "Express Trunk",
+    controlsSelectFeeder: "Zonal Feeder",
+    controlsSelectNight: "Night Corridor",
+    controlsSwitchLabel: "Live GPS calibration (.cards-switch)",
+    controlsSwitchOn: "ON",
+    controlsSwitchOff: "OFF",
+    controlsCheckboxLabel: "Include accessible step-free transfers (.cards-checkbox)",
+    controlsToastHeading: "Live Toast Queue (.cards-toast)",
+    controlsToastTrigger: "Trigger Toast",
+    controlsToastRegionAria: "Catalog control notifications",
+    controlsToastDismissAria: "Dismiss notification",
+    controlsToastTitle: "SIGNAL DISPATCHED",
+    controlsToastMessage: "Route preference synced ({mode}, {minutes} min lead).",
+    controlsToastStatusIdle: "QUEUE // READY",
+    controlsToastStatusPushed: "QUEUE // DISPATCHED #{count}",
+    controlsToolbarHeading: "Contained Mobile PWA Toolbar (.cards-toolbar)",
+    controlsToolbarAria: "Mobile preview navigation bar",
+    controlsToolbarHome: "Home",
+    controlsToolbarRoutes: "Routes",
+    controlsToolbarAlerts: "Alerts",
+    controlsToolbarProfile: "Profile",
+    controlsToolbarActivePrefix: "ACTIVE VIEW // {value}",
+    controlsFooterLeft: "SAFE DOM API // KEYBOARD + COARSE POINTER >= 44PX",
+    controlsFooterRight: "@CARDS/VANILLA/EXTENDED + @CARDS/CSS",
+    liveActionControls: "CONTROLS // {value}",
   },
   es: {
     pageTitle: "C.A.R.D.S. — Catálogo Interactivo de Interfaz",
@@ -253,6 +357,60 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     liveActionCalendar: "FECHA // {value}",
     liveActionList: "ÍNDICE // {value}",
     liveActionState: "VISTA DE ESTADO // {value}",
+    controlsKicker: "CONTROLES EXTENDIDOS // @CARDS/CSS + @CARDS/VANILLA/EXTENDED",
+    controlsTitle: "Controles de Formulario y Navegación",
+    controlsSubtitle:
+      "Primitivas interactivas v1.1.0 conectadas con attachTabs(), attachCombobox() y createToastManager() junto a slider, switch, checkbox, select y barra móvil contenida en CSS puro.",
+    controlsBadge: "v1.1.0 // EXTENDED",
+    controlsTabsHeading: "Pestañas de Navegación (.cards-tabs)",
+    controlsTabsAria: "Vistas de telemetría de tránsito",
+    controlsTabTrunk: "Troncales",
+    controlsTabFares: "Tarifas",
+    controlsTabAlerts: "Alertas",
+    controlsTabTrunkBody:
+      "Corredores troncales activos calibrados con balizas GPS en vivo e intervalos menores a un minuto.",
+    controlsTabTrunkMeta: "CORREDORES: 12 ACTIVOS // INTERVALO: 03:20",
+    controlsTabFaresBody:
+      "Tarifa unificada TuLlave con ventana automática de transbordo de 110 minutos entre troncales y zonales.",
+    controlsTabFaresMeta: "TARIFA: 3,200 COP // VENTANA TRANSBORDO: 110 MIN",
+    controlsTabAlertsBody:
+      "Cero incidentes críticos en troncales. Mantenimiento nocturno programado en Caracas Centro entre 23:30 y 04:00.",
+    controlsTabAlertsMeta: "SEVERIDAD: NOMINAL // AVISOS: 1 PROGRAMADO",
+    controlsComboboxLabel: "Buscador de Estación (.cards-combobox — sin acentos)",
+    controlsComboboxPlaceholder: "Escribe ej. bogota o estacion...",
+    controlsComboboxToggleAria: "Alternar opciones de estación",
+    controlsComboboxListboxAria: "Estaciones de tránsito coincidentes",
+    controlsComboboxEmpty: "Sin estaciones coincidentes.",
+    controlsComboboxSelected: "SELECCIONADA // {label} ({code})",
+    controlsComboboxNone: "SELECCIONADA // NINGUNA",
+    controlsSliderLabel: "Ventana de Aviso (.cards-slider)",
+    controlsSliderUnit: "min",
+    controlsSelectLabel: "Modo de Ruta (.cards-select)",
+    controlsSelectExpress: "Troncal Expresa",
+    controlsSelectFeeder: "Alimentador Zonal",
+    controlsSelectNight: "Corredor Nocturno",
+    controlsSwitchLabel: "Calibración GPS en vivo (.cards-switch)",
+    controlsSwitchOn: "ACTIVO",
+    controlsSwitchOff: "INACTIVO",
+    controlsCheckboxLabel: "Incluir transbordos accesibles sin escalones (.cards-checkbox)",
+    controlsToastHeading: "Cola de Notificaciones (.cards-toast)",
+    controlsToastTrigger: "Lanzar Notificación",
+    controlsToastRegionAria: "Notificaciones de controles del catálogo",
+    controlsToastDismissAria: "Descartar notificación",
+    controlsToastTitle: "SEÑAL ENVIADA",
+    controlsToastMessage: "Preferencia sincronizada ({mode}, aviso {minutes} min).",
+    controlsToastStatusIdle: "COLA // LISTA",
+    controlsToastStatusPushed: "COLA // ENVIADA #{count}",
+    controlsToolbarHeading: "Vista Contenida de Barra PWA Móvil (.cards-toolbar)",
+    controlsToolbarAria: "Barra de navegación móvil de vista previa",
+    controlsToolbarHome: "Inicio",
+    controlsToolbarRoutes: "Rutas",
+    controlsToolbarAlerts: "Alertas",
+    controlsToolbarProfile: "Perfil",
+    controlsToolbarActivePrefix: "VISTA ACTIVA // {value}",
+    controlsFooterLeft: "DOM SEGURO // TECLADO + TOQUE >= 44PX",
+    controlsFooterRight: "@CARDS/VANILLA/EXTENDED + @CARDS/CSS",
+    liveActionControls: "CONTROLES // {value}",
   },
 };
 
