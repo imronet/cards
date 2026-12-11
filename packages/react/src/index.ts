@@ -1,6 +1,6 @@
 import { CARDS_VERSION } from "@cards/core";
 
-export { CARDS_VERSION } from "@cards/core";
+export { CARDS_VERSION, normalizeQuery } from "@cards/core";
 
 export const CARDS_REACT_VERSION = CARDS_VERSION;
 
@@ -90,3 +90,82 @@ export type {
   CardsOverlayProps,
   OverlayElementTarget,
 } from "./overlay.js";
+
+export {
+  clampSliderValue,
+  filterComboboxOptions,
+  getNextEnabledIndex,
+  matchesComboboxOption,
+  reduceToastQueue,
+  reduceTooltipInteraction,
+  reduceTransientSlot,
+  shouldDismissOutsideTarget,
+} from "./control-helpers.js";
+export type {
+  ComboboxMatchableOption,
+  NavigationKey,
+  ToastQueueAction,
+  TooltipInteractionEvent,
+  TooltipInteractionState,
+  TransientSlotAction,
+  TransientSlotState,
+} from "./control-helpers.js";
+
+export {
+  useAutoCollapse,
+  useCardsOverlay,
+  useCardsToast,
+  useCardsTooltip,
+  useScrollSpy,
+  useTransientSlot,
+} from "./hooks.js";
+export type {
+  CardsOverlayState,
+  CardsToastInput,
+  CardsToastItem,
+  CardsToastVariant,
+  CardsTooltipSurfaceProps,
+  CardsTooltipTriggerProps,
+  OpenOverlayPayloadOptions,
+  OpenTransientSlotOptions,
+  UseAutoCollapseOptions,
+  UseAutoCollapseReturn,
+  UseCardsOverlayOptions,
+  UseCardsOverlayReturn,
+  UseCardsToastOptions,
+  UseCardsToastReturn,
+  UseCardsTooltipOptions,
+  UseCardsTooltipReturn,
+  UseScrollSpyOptions,
+  UseScrollSpyReturn,
+  UseTransientSlotOptions,
+  UseTransientSlotReturn,
+} from "./hooks.js";
+
+export {
+  CardsCheckbox,
+  CardsCombobox,
+  CardsSelect,
+  CardsSlider,
+  CardsSwitch,
+  CardsTabs,
+  CardsToast,
+  CardsToastRegion,
+  CardsToolbar,
+} from "./controls.js";
+export type {
+  CardsCheckboxProps,
+  CardsComboboxOption,
+  CardsComboboxProps,
+  CardsSelectOption,
+  CardsSelectProps,
+  CardsSliderPreset,
+  CardsSliderProps,
+  CardsSwitchProps,
+  CardsTabItem,
+  CardsTabsProps,
+  CardsToastProps,
+  CardsToastRegionProps,
+  CardsToolbarItem,
+  CardsToolbarProps,
+} from "./controls.js";

@@ -2,6 +2,8 @@ import type { UrlSanitizationContext } from "./types.js";
 
 const ASCII_CONTROL_RE = /[\u0000-\u001F\u007F]/;
 const UNSAFE_TEXT_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
+const COMBINING_DIACRITICS_RE = /[\u0300-\u036f]/g;
+const WHITESPACE_RUN_RE = /\s+/g;
 const DANGEROUS_SCHEME_RE = /^(?:javascript|vbscript|data|blob|file)\s*:/i;
 const HTTP_OR_HTTPS_RE = /^https?:\/\//i;
 const HTTPS_ONLY_RE = /^https:\/\//i;
@@ -146,4 +148,16 @@ export function sanitizePlainText(input: string): string {
     return "";
   }
   return input.replace(UNSAFE_TEXT_CONTROL_RE, "");
+}
+
+export function normalizeQuery(input: string): string {
+  if (typeof input !== "string") {
+    return "";
+  }
+  return input
+    .normalize("NFD")
+    .replace(COMBINING_DIACRITICS_RE, "")
+    .toLowerCase()
+    .replace(WHITESPACE_RUN_RE, " ")
+    .trim();
 }

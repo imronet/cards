@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   isSafeUrl,
+  normalizeQuery,
   sanitizePlainText,
   sanitizeUrl,
   validateCardSpec,
@@ -92,6 +93,15 @@ test("sanitizePlainText strips null bytes and unsafe controls while preserving w
   assert.equal(sanitizePlainText(input), expected);
 
   assert.equal(sanitizePlainText("Line 1\r\nLine 2\tTabbed"), "Line 1\r\nLine 2\tTabbed");
+});
+
+test("normalizeQuery strips Unicode NFD diacritics, normalizes case, and collapses whitespace", () => {
+  assert.equal(normalizeQuery("Estación Norte"), "estacion norte");
+  assert.equal(normalizeQuery("  B18-EXP  "), "b18-exp");
+  assert.equal(normalizeQuery("ÁéÍóÚ   Üñ"), "aeiou un");
+  assert.equal(normalizeQuery("Estación Norte").includes(normalizeQuery("estacion")), true);
+  assert.equal(normalizeQuery("B18-EXP").includes(normalizeQuery("b18")), true);
+  assert.equal(normalizeQuery(""), "");
 });
 
 test("validateCardSpec: rejects malicious or wrong-context URLs with code UNSAFE_URL and exact JSON paths", () => {

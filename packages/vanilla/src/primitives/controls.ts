@@ -1,3 +1,4 @@
+import { normalizeQuery } from "@cards/core";
 import {
   append,
   attr,
@@ -133,9 +134,6 @@ export function attachTooltip(
   };
 }
 
-const norm = (s: string): string =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-
 export function attachListFilter(
   listCard: HTMLElement,
   input: HTMLInputElement,
@@ -154,11 +152,11 @@ export function attachListFilter(
   append(host ?? listCard, empty);
 
   const filter = (query: string): number => {
-    const q = norm(query);
+    const q = normalizeQuery(query);
     const rows = qsa(listCard, ".cards-list__row");
     let visible = 0;
     for (const row of rows) {
-      const ok = !q || norm(row.textContent ?? "").includes(q);
+      const ok = !q || normalizeQuery(row.textContent ?? "").includes(q);
       toggleAttr(row, "hidden", !ok && "");
       if (ok) {
         visible += 1;
