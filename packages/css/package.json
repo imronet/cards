@@ -1,16 +1,28 @@
 {
   "name": "@cards/css",
-  "version": "1.0.0",
+  "version": "1.1.0-alpha.1",
   "description": "CSS-first design tokens, layers, and layout primitives for C.A.R.D.S.",
   "type": "module",
   "license": "MIT",
+  "sideEffects": [
+    "dist/*.css"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imronet/cards.git",
+    "directory": "packages/css"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "files": [
     "dist"
   ],
   "exports": {
     ".": "./dist/cards.css",
     "./tokens": "./dist/tokens.css",
-    "./src": "./src/index.css"
+    "./cards.css": "./dist/cards.css",
+    "./tokens.css": "./dist/tokens.css"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

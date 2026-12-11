@@ -2,7 +2,7 @@
 
 **Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-`v1.0.0` | `9.93 KB gzipped (@cards/vanilla/min)` | `Zero Runtime Dependencies` | `EN` / [Español (README.es.md)](./README.es.md)
+`v1.1.0-alpha.1` | `9.93 KB gzipped (@cards/vanilla/min)` | `Zero Runtime Dependencies` | `EN` / [Español (README.es.md)](./README.es.md)
 
 [Live Catalog](https://cards.ronet.site/#catalog) | [JSON Playground](https://cards.ronet.site/#playground) | [Open-Source Manual](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
@@ -39,10 +39,11 @@ C.A.R.D.S. is a **CSS-first**, **JSON Schema-driven**, **Vanilla-first** design 
 
 | Workspace | Package | Version | Role |
 | --- | --- | --- | --- |
-| `packages/css` | `@cards/css` | `1.0.0` | Mythic Signal 02 tokens, 5 `@layer` cascade, Container Query layouts |
-| `packages/core` | `@cards/core` | `1.0.0` | Zero-dep TypeScript contracts, JSON Schema v1, runtime validator, URL sanitizer |
-| `packages/vanilla` | `@cards/vanilla` | `1.0.0` | Safe DOM renderer (`mountCard`/`mountDeck`) + 6 context-aware primitives (9.93 KB gz) |
-| `apps/docs` | `@cards/docs` | `1.0.0` | Bilingual Catalog, Live JSON Playground, and 7-Chapter Manual (`cards.ronet.site`) |
+| `packages/css` | `@cards/css` | `1.1.0-alpha.1` | Mythic Signal 02 tokens, 5 `@layer` cascade, Container Query layouts |
+| `packages/core` | `@cards/core` | `1.1.0-alpha.1` | Zero-dep TypeScript contracts, JSON Schema v1, runtime validator, URL sanitizer |
+| `packages/vanilla` | `@cards/vanilla` | `1.1.0-alpha.1` | Safe DOM renderer (`mountCard`/`mountDeck`) + 6 context-aware primitives (9.93 KB gz) + `./extended` subpath |
+| `packages/react` | `@cards/react` | `1.1.0-alpha.1` | SSR-safe React 19 adapter scaffold (`react`/`react-dom` >= 19 peer dependencies) |
+| `apps/docs` | `@cards/docs` | `1.1.0-alpha.1` | Bilingual Catalog, Live JSON Playground, and 7-Chapter Manual (`cards.ronet.site`) |
 
 ## The 8 Card Archetypes & 3 Micro-Primitives
 
@@ -119,7 +120,7 @@ Run the local documentation site (Catalog, Playground, and Manual):
 pnpm --filter @cards/docs dev
 ```
 
-`pnpm check` enforces UTF-8/no-emoji hygiene, synchronized SemVer parity (`1.0.0`), TypeScript strict typechecking, unit/parity tests, the 10 KB gzipped bundle budget, and production builds across all workspaces.
+`pnpm check` enforces UTF-8/no-emoji hygiene, synchronized SemVer parity (`1.1.0-alpha.1`), TypeScript strict typechecking, unit/parity tests, the 10 KB gzipped bundle budget, and production builds across all workspaces.
 
 ## License
 

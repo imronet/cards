@@ -11,9 +11,9 @@ import { extractChangelogSection, packageRelease } from "./package-release.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 
-function listTarEntries(tarGzBuffer) {
+function readTarEntries(tarGzBuffer) {
   const tar = gunzipSync(tarGzBuffer);
-  const names = [];
+  const entries = new Map();
   let offset = 0;
 
   while (offset + 512 <= tar.byteLength) {
@@ -29,15 +29,16 @@ function listTarEntries(tarGzBuffer) {
     const sizeOctal = header.subarray(124, 136).toString("ascii").replace(/\0.*$/, "").trim();
     const size = Number.parseInt(sizeOctal || "0", 8);
 
-    names.push(fullName);
+    const dataStart = offset + 512;
+    entries.set(fullName, tar.subarray(dataStart, dataStart + size));
     const dataBlocks = Math.ceil(size / 512) * 512;
     offset += 512 + dataBlocks;
   }
 
-  return names;
+  return entries;
 }
 
-test("packageRelease builds all expected tar.gz archives, standalone assets, and valid SHA256SUMS.txt", () => {
+test("packageRelease builds all expected tar.gz archives with zero workspace:* leaks, standalone assets, and valid SHA256SUMS.txt", () => {
   const outDir = mkdtempSync(join(tmpdir(), "cards-release-test-"));
   try {
     const result = packageRelease({ rootDir: repoRoot, outDir });
@@ -46,6 +47,7 @@ test("packageRelease builds all expected tar.gz archives, standalone assets, and
     const expectedArtifacts = [
       `cards-core-v${v}.tar.gz`,
       `cards-css-v${v}.tar.gz`,
+      `cards-react-v${v}.tar.gz`,
       `cards-schemas-v${v}.tar.gz`,
       `cards-vanilla-v${v}.tar.gz`,
       "card.schema.json",
@@ -61,29 +63,70 @@ test("packageRelease builds all expected tar.gz archives, standalone assets, and
     }
 
     // Verify archive contents via POSIX USTAR reader
-    const cssEntries = listTarEntries(readFileSync(join(outDir, `cards-css-v${v}.tar.gz`)));
-    assert.ok(cssEntries.includes(`cards-css-v${v}/dist/cards.css`));
-    assert.ok(cssEntries.includes(`cards-css-v${v}/package.json`));
-    assert.ok(cssEntries.includes(`cards-css-v${v}/LICENSE`));
-    assert.ok(cssEntries.includes(`cards-css-v${v}/README.md`));
+    const cssMap = readTarEntries(readFileSync(join(outDir, `cards-css-v${v}.tar.gz`)));
+    assert.ok(cssMap.has(`cards-css-v${v}/dist/cards.css`));
+    assert.ok(cssMap.has(`cards-css-v${v}/package.json`));
+    assert.ok(cssMap.has(`cards-css-v${v}/LICENSE`));
+    assert.ok(cssMap.has(`cards-css-v${v}/README.md`));
 
-    const coreEntries = listTarEntries(readFileSync(join(outDir, `cards-core-v${v}.tar.gz`)));
-    assert.ok(coreEntries.includes(`cards-core-v${v}/dist/index.js`));
-    assert.ok(coreEntries.includes(`cards-core-v${v}/schemas/v1/card.schema.json`));
-    assert.ok(coreEntries.includes(`cards-core-v${v}/schemas/v1/deck.schema.json`));
-    assert.ok(coreEntries.includes(`cards-core-v${v}/package.json`));
-    assert.ok(coreEntries.includes(`cards-core-v${v}/LICENSE`));
+    const coreMap = readTarEntries(readFileSync(join(outDir, `cards-core-v${v}.tar.gz`)));
+    assert.ok(coreMap.has(`cards-core-v${v}/dist/index.js`));
+    assert.ok(coreMap.has(`cards-core-v${v}/dist/index.d.ts`));
+    assert.ok(coreMap.has(`cards-core-v${v}/schemas/v1/card.schema.json`));
+    assert.ok(coreMap.has(`cards-core-v${v}/schemas/v1/deck.schema.json`));
+    assert.ok(coreMap.has(`cards-core-v${v}/package.json`));
+    assert.ok(coreMap.has(`cards-core-v${v}/LICENSE`));
 
-    const vanillaEntries = listTarEntries(readFileSync(join(outDir, `cards-vanilla-v${v}.tar.gz`)));
-    assert.ok(vanillaEntries.includes(`cards-vanilla-v${v}/dist/cards-vanilla.min.js`));
-    assert.ok(vanillaEntries.includes(`cards-vanilla-v${v}/package.json`));
-    assert.ok(vanillaEntries.includes(`cards-vanilla-v${v}/LICENSE`));
+    const vanillaMap = readTarEntries(readFileSync(join(outDir, `cards-vanilla-v${v}.tar.gz`)));
+    assert.ok(vanillaMap.has(`cards-vanilla-v${v}/dist/cards-vanilla.min.js`));
+    assert.ok(vanillaMap.has(`cards-vanilla-v${v}/dist/extended.js`));
+    assert.ok(vanillaMap.has(`cards-vanilla-v${v}/dist/extended.d.ts`));
+    assert.ok(vanillaMap.has(`cards-vanilla-v${v}/package.json`));
+    assert.ok(vanillaMap.has(`cards-vanilla-v${v}/LICENSE`));
 
-    const schemaEntries = listTarEntries(readFileSync(join(outDir, `cards-schemas-v${v}.tar.gz`)));
-    assert.deepEqual(schemaEntries, [
+    const reactMap = readTarEntries(readFileSync(join(outDir, `cards-react-v${v}.tar.gz`)));
+    assert.ok(reactMap.has(`cards-react-v${v}/dist/index.js`));
+    assert.ok(reactMap.has(`cards-react-v${v}/dist/index.d.ts`));
+    assert.ok(reactMap.has(`cards-react-v${v}/package.json`));
+    assert.ok(reactMap.has(`cards-react-v${v}/LICENSE`));
+
+    const schemaMap = readTarEntries(readFileSync(join(outDir, `cards-schemas-v${v}.tar.gz`)));
+    assert.deepEqual([...schemaMap.keys()], [
       `cards-schemas-v${v}/card.schema.json`,
       `cards-schemas-v${v}/deck.schema.json`,
     ]);
+
+    // Verify ZERO workspace:* leaks and valid dist exports across all packed package.json files
+    const packedManifests = [
+      { label: "cards-css", raw: cssMap.get(`cards-css-v${v}/package.json`).toString("utf8") },
+      { label: "cards-core", raw: coreMap.get(`cards-core-v${v}/package.json`).toString("utf8") },
+      { label: "cards-vanilla", raw: vanillaMap.get(`cards-vanilla-v${v}/package.json`).toString("utf8") },
+      { label: "cards-react", raw: reactMap.get(`cards-react-v${v}/package.json`).toString("utf8") },
+    ];
+
+    for (const { label, raw } of packedManifests) {
+      assert.equal(raw.includes("workspace:"), false, `Found workspace: leak in ${label} package.json`);
+      const parsed = JSON.parse(raw);
+      assert.equal(parsed.version, v);
+      assert.equal(JSON.stringify(parsed.exports).includes("./src/"), false, `Unexpected ./src/ export in packed ${label}`);
+    }
+
+    const packedVanillaPkg = JSON.parse(vanillaMap.get(`cards-vanilla-v${v}/package.json`).toString("utf8"));
+    assert.equal(packedVanillaPkg.dependencies["@cards/core"], v);
+    assert.equal(packedVanillaPkg.dependencies["@cards/css"], v);
+    assert.equal(packedVanillaPkg.exports["./extended"].types, "./dist/extended.d.ts");
+
+    const packedReactPkg = JSON.parse(reactMap.get(`cards-react-v${v}/package.json`).toString("utf8"));
+    assert.equal(packedReactPkg.dependencies["@cards/core"], v);
+    assert.equal(packedReactPkg.dependencies["@cards/css"], v);
+    assert.equal(packedReactPkg.peerDependencies.react, ">=19.0.0");
+    assert.equal(packedReactPkg.peerDependencies["react-dom"], ">=19.0.0");
+
+    // Verify tracked repo manifests were NEVER mutated
+    const repoVanillaPkg = JSON.parse(readFileSync(resolve(repoRoot, "packages/vanilla/package.json"), "utf8"));
+    const repoReactPkg = JSON.parse(readFileSync(resolve(repoRoot, "packages/react/package.json"), "utf8"));
+    assert.equal(repoVanillaPkg.dependencies["@cards/core"], "workspace:*");
+    assert.equal(repoReactPkg.dependencies["@cards/core"], "workspace:*");
 
     // Verify SHA256SUMS.txt matches every artifact cryptographically
     const sumsRaw = readFileSync(result.checksumPath, "utf8").trim().split("\n");
@@ -109,5 +152,6 @@ test("extractChangelogSection extracts the matching version section cleanly", ()
   const section = extractChangelogSection(changelog, rootPkg.version);
 
   assert.match(section, new RegExp(`^## \\[${rootPkg.version.replaceAll(".", "\\.")}\\]`));
+  assert.doesNotMatch(section, /^## \[1\.0\.0\]/m);
   assert.doesNotMatch(section, /^## \[1\.0\.0-rc\.1\]/m);
 });

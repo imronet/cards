@@ -17,6 +17,7 @@ function createValidFixture(version = "0.1.0-alpha.1") {
   writeFixtureFile(root, "packages/css/package.json", JSON.stringify({ version }, null, 2));
   writeFixtureFile(root, "packages/core/package.json", JSON.stringify({ version }, null, 2));
   writeFixtureFile(root, "packages/vanilla/package.json", JSON.stringify({ version }, null, 2));
+  writeFixtureFile(root, "packages/react/package.json", JSON.stringify({ version }, null, 2));
   writeFixtureFile(root, "apps/docs/package.json", JSON.stringify({ version }, null, 2));
   writeFixtureFile(
     root,
