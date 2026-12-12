@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   CARD_ARCHETYPES, CARD_SCHEMA_DRAFT, CARD_SCHEMA_ID,
   MEDIA_ASPECT_RATIOS, MEDIA_PLAYBACK_STATES, MEDIA_VARIANTS,
+  STREAM_ROLES, STREAM_TOOL_STATUSES, STREAM_TURN_STATUSES,
 } from "../dist/index.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -25,10 +26,10 @@ test("card.schema.json parses as valid JSON, targets Draft 2020-12, and matches 
   const schemaArchetypes = schema.$defs?.CardArchetype?.enum;
   assert.ok(Array.isArray(schemaArchetypes), "Expected $defs.CardArchetype.enum array");
   assert.deepEqual(schemaArchetypes, [...CARD_ARCHETYPES]);
-  assert.equal(schemaArchetypes.length, 10);
+  assert.equal(schemaArchetypes.length, 11);
 });
 
-test("card.schema.json defines closed oneOf definitions for all 10 archetypes and all nested objects", () => {
+test("card.schema.json defines closed oneOf definitions for all 11 archetypes and all nested objects", () => {
   const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
 
   assert.ok(Array.isArray(schema.oneOf), "Expected top-level oneOf array");
@@ -103,4 +104,16 @@ test("media schema matches runtime enums and declares its required fields, defau
   assert.deepEqual(maxItems, { type: "integer", minimum: 1 });
   assert.equal(items.items.$ref, "#/$defs/MediaItem");
   assert.equal(items.uniqueItems, true);
+});
+
+test("stream schema matches runtime enums and restricts grounded cards to the ten prior archetypes", () => {
+  const { oneOf, $defs } = JSON.parse(readFileSync(schemaPath, "utf8"));
+  assert.deepEqual($defs.StreamCard.required, ["id", "type", "header", "turns"]);
+  assert.deepEqual($defs.StreamTurn.required, ["id", "role", "content"]);
+  assert.deepEqual($defs.StreamToolEvent.required, ["id", "label", "status"]);
+  assert.deepEqual($defs.StreamTurn.properties.role.enum, [...STREAM_ROLES]);
+  assert.deepEqual($defs.StreamTurn.properties.status.enum, [...STREAM_TURN_STATUSES]);
+  assert.deepEqual($defs.StreamToolEvent.properties.status.enum, [...STREAM_TOOL_STATUSES]);
+  assert.equal($defs.StreamTurn.properties.groundedCards.items.$ref, "#/$defs/GroundedCard");
+  assert.deepEqual($defs.GroundedCard.oneOf, oneOf.filter(({ $ref }) => $ref !== "#/$defs/StreamCard"));
 });

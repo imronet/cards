@@ -19,6 +19,8 @@ export { attachDropzone } from "./dropzone.js";
 export type { AttachDropzoneOptions, DropzoneHandle } from "./dropzone.js";
 export { mountTableCard, renderTableCard } from "./table.js";
 export { mountMediaCard, renderMediaCard } from "./media.js";
+export { attachComposer, mountStreamCard, renderStreamCard } from "./stream.js";
+export type { AttachComposerOptions, ComposerHandle, MountedStreamCardHandle, MountStreamCardOptions, RenderStreamCardOptions } from "./stream.js";
 export type { MountedMediaCardHandle, MountMediaCardOptions, RenderMediaCardOptions } from "./media.js";
 export type { MountedTableCardHandle, MountTableCardOptions, RenderTableCardOptions } from "./table.js";
 

@@ -18,6 +18,7 @@ import { cx } from "./internal.js";
 import { CardsBento, CardsStack, CardsWorkspace } from "./primitives.js";
 import { CardsTable } from "./table.js";
 import { CardsMediaGrid } from "./media.js";
+import { CardsComposer, CardsStream } from "./stream.js";
 import type { CardActionEvent, CardSlotMap } from "./types.js";
 
 export interface CardViewProps {
@@ -171,6 +172,27 @@ export function CardView({
             onAction({ type: "media-item-action", cardId: spec.id, itemId: item.id, actionId: item.actionId }))}
         />
       );
+    case "stream": {
+      const composer = spec.composer;
+      return (
+        <CardsStream {...shared} turns={spec.turns} composer={composer && composer.enabled !== false && (
+          <CardsComposer
+            locale={locale}
+            fallbackLocale={fallbackLocale}
+            placeholder={composer.placeholder}
+            submitLabel={composer.submitLabel}
+            stopLabel={composer.stopLabel}
+            hint={composer.hint}
+            streaming={composer.streaming}
+            disabled={composer.disabled === true || spec.state === "disabled"}
+            {...(onAction && {
+              onSubmit: (value) => onAction({ type: "stream-submit", cardId: spec.id, value }),
+              onAbort: () => onAction({ type: "stream-abort", cardId: spec.id }),
+            })}
+          />
+        )} />
+      );
+    }
     case "table":
       return (
         <CardsTable

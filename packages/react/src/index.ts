@@ -85,6 +85,9 @@ export { CardsTable } from "./table.js";
 export { CardsMediaGrid } from "./media.js";
 export type { CardsMediaGridProps } from "./media.js";
 export type { CardsTableProps, CardsTableSortState } from "./table.js";
+export { CardsComposer, CardsStream } from "./stream.js";
+export type { CardsComposerProps, CardsStreamProps } from "./stream.js";
+export { shouldSubmitComposerKey } from "@cards/core";
 
 export { CardView, DeckView } from "./views.js";
 export type { CardViewProps, DeckViewProps } from "./views.js";

@@ -69,7 +69,7 @@ const {
   createSimulatorCardSpec,
   createStatePreviewSpec,
 } = catalogDeckMod;
-const { CATALOG_COPY, CATALOG_LOCALES } = catalogCopyMod;
+const { CATALOG_COPY, CATALOG_LOCALES, getArchetypeLabel } = catalogCopyMod;
 
 function collectAllFiles(dir, acc = []) {
   for (const entry of readdirSync(dir)) {
@@ -201,7 +201,7 @@ test("CATALOG_DECK_SPEC passes validateDeckSpec() with zero errors", () => {
   assert.equal(CATALOG_DECK_SPEC.layout, "workspace-65-35");
 });
 
-const catalogArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table" && type !== "media");
+const catalogArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table" && type !== "media" && type !== "stream");
 
 test("all eight catalog archetypes are represented in CATALOG_DECK_SPEC", () => {
   const allCards = [
@@ -258,6 +258,11 @@ test("100% EN/ES key parity in catalog-copy.ts with non-empty strings", () => {
     assert.equal(typeof CATALOG_COPY.es[key], "string", `es.${key} must be string`);
     assert.ok(CATALOG_COPY.en[key].trim().length > 0, `en.${key} must be non-empty`);
     assert.ok(CATALOG_COPY.es[key].trim().length > 0, `es.${key} must be non-empty`);
+  }
+  for (const locale of CATALOG_LOCALES) {
+    for (const archetype of CARD_ARCHETYPES) {
+      assert.ok(getArchetypeLabel(CATALOG_COPY[locale], archetype)?.trim(), `${locale}.${archetype} must have a label`);
+    }
   }
 });
 

@@ -13,6 +13,7 @@
 @import "./archetypes/calendar.css";
 @import "./archetypes/table.css";
 @import "./archetypes/media.css";
+@import "./archetypes/stream.css";
 @import "./archetypes/primitives.css";
 @import "./archetypes/forms-nav.css";
 @import "./archetypes/modal-dropzone.css";

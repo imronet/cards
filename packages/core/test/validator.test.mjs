@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   CARD_SCHEMA_ID,
+  CARD_ARCHETYPES,
   assertCardSpec,
   isValidIsoDate,
   validateCardSpec,
@@ -752,6 +753,74 @@ test("media rejects unsafe URLs, duplicate IDs, and invalid item limits at exact
     assert.equal(result.valid, false);
     assert.deepEqual(result.errors.map(({ path, code }) => [path, code]), [[path, code]]);
   }
+});
+
+const streamCard = (turns = []) => ({
+  id: "chat", type: "stream", header: { title: "Conversation" }, turns,
+  composer: { placeholder: { en: "Ask", es: "Pregunta" }, enabled: true, streaming: false },
+});
+
+const streamTurn = (id, overrides = {}) => ({ id, role: "assistant", content: "Response", ...overrides });
+
+test("stream accepts an empty feed and every prior archetype as a grounded card", () => {
+  const grounded = {
+    ...makeValidFixtures(),
+    table: { id: "table", type: "table", header: { title: "Results" }, columns: [{ key: "score", label: "Score" }], rows: [] },
+    media: { id: "media", type: "media", header: { title: "Recordings" }, items: [{ id: "audio", title: "Audio" }] },
+  };
+  assert.deepEqual(Object.keys(grounded).sort(), CARD_ARCHETYPES.filter((type) => type !== "stream").sort());
+  assert.equal(validateCardSpec(streamCard()).valid, true);
+  const tool = { id: "search", label: { en: "Search" }, status: "done", detail: "Fetched results" };
+  const spec = streamCard([
+    streamTurn("first", { role: "user", content: "Search", toolEvents: [tool] }),
+    streamTurn("second", { status: "streaming", toolEvents: [tool], groundedCards: Object.values(grounded) }),
+  ]);
+  assert.deepEqual(validateCardSpec(spec), { valid: true, value: spec, errors: [] });
+});
+
+test("stream rejects nested streams, including self-reference, and prefixes every grounded validation error", () => {
+  const outer = streamCard([streamTurn("first"), streamTurn("second")]);
+  outer.turns[1].groundedCards = [
+    { id: "media", type: "media", header: { title: 42 }, items: [{ id: "audio", title: "Audio", coverUrl: "javascript:void(0)" }] },
+    outer,
+    null,
+  ];
+  const result = validateCardSpec(outer);
+  assert.equal(result.valid, false);
+  assert.deepEqual(result.errors.map(({ path, code }) => [path, code]), [
+    ["$.turns[1].groundedCards[0].header.title", "INVALID_TYPE"],
+    ["$.turns[1].groundedCards[0].items[0].coverUrl", "UNSAFE_URL"],
+    ["$.turns[1].groundedCards[1].type", "NESTED_STREAM_FORBIDDEN"],
+    ["$.turns[1].groundedCards[2]", "INVALID_TYPE"],
+  ]);
+});
+
+test("stream rejects duplicate turn and per-turn tool IDs and reports malformed fields deterministically", () => {
+  const result = validateCardSpec({
+    ...streamCard([
+      streamTurn("same"),
+      streamTurn("same", {
+        role: "unknown",
+        toolEvents: [
+          { id: "fetch", label: "Fetch", status: "running" },
+          { id: "fetch", label: "Retry", status: "error" },
+        ],
+      }),
+    ]),
+    composer: { enabled: "yes" },
+  });
+  assert.equal(result.valid, false);
+  assert.deepEqual(result.errors.map(({ path, code }) => [path, code]), [
+    ["$.turns[1].id", "DUPLICATE_ITEM_ID"],
+    ["$.turns[1].role", "INVALID_ENUM"],
+    ["$.turns[1].toolEvents[1].id", "DUPLICATE_ITEM_ID"],
+    ["$.composer.enabled", "INVALID_TYPE"],
+  ]);
+  assert.equal(validateCardSpec({ ...streamCard(), turns: undefined }).valid, false);
+  const { turns, ...missingTurns } = streamCard();
+  assert.deepEqual(validateCardSpec(missingTurns).errors.map(({ path, code }) => [path, code]), [
+    ["$.turns", "REQUIRED_FIELD"],
+  ]);
 });
 
 test("assertCardSpec() throws formatted Error listing all validation issues", () => {

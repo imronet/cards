@@ -1011,7 +1011,7 @@ export function createStatePreviewSpec(state: CardState): TelemetryCardSpec {
   return assertCardSpec(spec) as TelemetryCardSpec;
 }
 
-export type SimulatorArchetype = Exclude<CardArchetype, "table" | "media">;
+export type SimulatorArchetype = Exclude<CardArchetype, "table" | "media" | "stream">;
 
 export function createSimulatorCardSpec(archetype: SimulatorArchetype): CardSpec {
   const sourceByType: Record<SimulatorArchetype, CardSpec> = {

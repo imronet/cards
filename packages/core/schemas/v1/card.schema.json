@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cards.ronet.site/schemas/v1/card.schema.json",
   "title": "C.A.R.D.S. Card Schema v1",
-  "description": "Strict Draft 2020-12 JSON Schema for all 9 C.A.R.D.S. card archetypes.",
+  "description": "Strict Draft 2020-12 JSON Schema for all 11 C.A.R.D.S. card archetypes.",
   "type": "object",
   "required": ["id", "type", "header"],
   "properties": {
@@ -20,7 +20,8 @@
     { "$ref": "#/$defs/MapCard" },
     { "$ref": "#/$defs/CalendarCard" },
     { "$ref": "#/$defs/TableCard" },
-    { "$ref": "#/$defs/MediaCard" }
+    { "$ref": "#/$defs/MediaCard" },
+    { "$ref": "#/$defs/StreamCard" }
   ],
   "$defs": {
     "NonEmptyString": {
@@ -85,7 +86,8 @@
         "map",
         "calendar",
         "table",
-        "media"
+        "media",
+        "stream"
       ]
     },
     "CardZone": {
@@ -968,6 +970,107 @@
           "$comment": "@cards/core also enforces unique id values across items.",
           "items": { "$ref": "#/$defs/MediaItem" }
         }
+      }
+    },
+    "GroundedCard": {
+      "oneOf": [
+        { "$ref": "#/$defs/HeroCard" },
+        { "$ref": "#/$defs/TelemetryCard" },
+        { "$ref": "#/$defs/DossierCard" },
+        { "$ref": "#/$defs/ListCard" },
+        { "$ref": "#/$defs/StepCard" },
+        { "$ref": "#/$defs/GalleryCard" },
+        { "$ref": "#/$defs/MapCard" },
+        { "$ref": "#/$defs/CalendarCard" },
+        { "$ref": "#/$defs/TableCard" },
+        { "$ref": "#/$defs/MediaCard" }
+      ]
+    },
+    "StreamToolEvent": {
+      "type": "object",
+      "required": ["id", "label", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "status": { "enum": ["running", "done", "error"] },
+        "detail": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "StreamTurn": {
+      "type": "object",
+      "required": ["id", "role", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "role": { "enum": ["user", "assistant", "system"] },
+        "author": { "$ref": "#/$defs/LocalizedText" },
+        "timestamp": { "$ref": "#/$defs/NonEmptyString" },
+        "content": { "$ref": "#/$defs/LocalizedText" },
+        "status": { "enum": ["complete", "streaming", "error"] },
+        "toolEvents": {
+          "type": "array",
+          "uniqueItems": true,
+          "$comment": "@cards/core also enforces unique id values per turn.",
+          "items": { "$ref": "#/$defs/StreamToolEvent" }
+        },
+        "groundedCards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GroundedCard" }
+        }
+      }
+    },
+    "StreamComposer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "placeholder": { "$ref": "#/$defs/LocalizedText" },
+        "submitLabel": { "$ref": "#/$defs/LocalizedText" },
+        "stopLabel": { "$ref": "#/$defs/LocalizedText" },
+        "hint": { "$ref": "#/$defs/LocalizedText" },
+        "streaming": { "type": "boolean" },
+        "disabled": { "type": "boolean" }
+      }
+    },
+    "StreamCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "turns"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "stream" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "turns": {
+          "type": "array",
+          "uniqueItems": true,
+          "$comment": "@cards/core also enforces unique id values across turns.",
+          "items": { "$ref": "#/$defs/StreamTurn" }
+        },
+        "composer": { "$ref": "#/$defs/StreamComposer" }
       }
     }
   }

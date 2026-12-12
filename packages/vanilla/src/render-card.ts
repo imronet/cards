@@ -343,6 +343,7 @@ export function renderCardElement(
     switch (spec.type) {
       case "table":
       case "media":
+      case "stream":
         if (renderExtended) {
           append(body, renderExtended(root));
         }
