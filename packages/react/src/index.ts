@@ -87,12 +87,18 @@ export type { CardsTableProps, CardsTableSortState } from "./table.js";
 export { CardView, DeckView } from "./views.js";
 export type { CardViewProps, DeckViewProps } from "./views.js";
 
-export { CardsLightbox, CardsOverlay } from "./overlay.js";
+export { CardsLightbox, CardsModal, CardsOverlay, getModalTabTarget } from "./overlay.js";
 export type {
   CardsLightboxProps,
+  CardsModalProps,
   CardsOverlayProps,
   OverlayElementTarget,
 } from "./overlay.js";
+
+export { CardsDropzone } from "./dropzone.js";
+export type { CardsDropzoneFile, CardsDropzoneProps, CardsDropzoneState } from "./dropzone.js";
+export { validateDroppedFiles } from "@cards/core";
+export type { DropFileLimits, DropFileRejection, DropFileRejectionCode } from "@cards/core";
 
 export {
   clampSliderValue,

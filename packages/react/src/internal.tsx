@@ -20,6 +20,7 @@ const ICON_PATHS = {
   plus: "M3 8h10M8 3v10",
   close: "M3.5 3.5l9 9M12.5 3.5l-9 9",
   external: "M6 3h7v7M13 3L3.5 12.5",
+  upload: "M8 10V2.5M4.5 6 8 2.5 11.5 6M3 10v3.5h10V10",
 } as const;
 
 export type CardsIconKind = keyof typeof ICON_PATHS;

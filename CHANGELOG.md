@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - US-020 adds the Data Table / Financial Ledger archetype with sticky headers, tabular numeric columns, semantic cells, expandable details, a responsive stacked layout, and sticky bulk actions.
 - Added the strict v1 table schema and runtime validation for unique column keys and row IDs.
 - Added SSR-safe `<CardsTable>` and `<CardView>` support, plus `renderTableCard()` and `mountTableCard()` through `@cards/vanilla/extended`.
+- US-021 adds `.cards-modal` and `<CardsModal>` with a scrollable form body, a mobile bottom sheet, keyboard focus trapping, and focus restoration.
+- Added `.cards-dropzone`, `<CardsDropzone>`, and `@cards/vanilla/extended`'s `attachDropzone()` with shared file validation for picker and drag-and-drop selections.
 
 ## [1.1.0] - 2026-12-11
 

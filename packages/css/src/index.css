@@ -14,4 +14,5 @@
 @import "./archetypes/table.css";
 @import "./archetypes/primitives.css";
 @import "./archetypes/forms-nav.css";
+@import "./archetypes/modal-dropzone.css";
 @import "./utilities.css";

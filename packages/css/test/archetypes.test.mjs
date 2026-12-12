@@ -255,6 +255,23 @@ test("dist/cards.css enforces tabular-nums, container queries, reduced motion, a
   );
 });
 
+test("dist/cards.css includes the modal and dropzone contract in the declared layer order", () => {
+  const css = readFileSync(distCardsPath, "utf8");
+  assert.ok(css.startsWith(
+    "@layer cards.tokens, cards.base, cards.layout, cards.components, cards.utilities;",
+  ));
+  const components = extractLayerBlocks(css, "cards.components").join("\n");
+  assert.match(components, /\.cards-modal\s*\{[^}]*max-block-size: min\(88dvh, 48rem\)/);
+  assert.match(components, /\.cards-modal__body\s*\{[^}]*overflow-y: auto;[^}]*scrollbar-gutter: stable;/);
+  assert.match(components, /@media \(width < 640px\)\s*\{\s*\.cards-overlay-backdrop\.cards-modal-backdrop\s*\{[^}]*place-items: end stretch;[^}]*\}\s*\.cards-modal\s*\{[^}]*env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(components, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.cards-modal\s*\{\s*animation: none 0ms;/);
+  for (const state of ["idle", "drag-over", "parsing", "error"]) {
+    assert.ok(components.includes(`.cards-dropzone[data-cards-drop-state="${state}"]`));
+  }
+  assert.match(components, /\.cards-dropzone__target:has\(\.cards-dropzone__input:focus-visible\)/);
+  assert.match(components, /\.cards-dropzone__files\s*\{/);
+});
+
 test("dist/cards.css contains zero hardcoded hex colors outside @layer cards.tokens", () => {
   const distCss = readFileSync(distCardsPath, "utf8");
   const hexColorRe = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
