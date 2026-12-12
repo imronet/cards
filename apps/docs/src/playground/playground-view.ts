@@ -2,16 +2,15 @@ import { resolveLocalizedText } from "@cards/core";
 import type { CardSpec, DeckSpec } from "@cards/core";
 import {
   createOverlayController,
-  mountCard,
   mountDeck,
 } from "@cards/vanilla";
 import type {
   CardActionEvent,
   CardsPreferences,
   MountedCardHandle,
-  MountedDeckHandle,
   OverlayController,
 } from "@cards/vanilla";
+import { mountDemoCard } from "../mount-demo-card.js";
 import {
   formatTemplate,
   getCatalogCopy,
@@ -121,8 +120,7 @@ export function mountPlaygroundView(
   let lastValidSpec: CardSpec | DeckSpec | null = null;
   let lastValidKind: PlaygroundSchemaKind | null = null;
   let lastResult: PlaygroundValidationResult | null = null;
-  let mountedDeck: MountedDeckHandle | null = null;
-  let mountedCard: MountedCardHandle | null = null;
+  let preview: Pick<MountedCardHandle, "element" | "destroy"> | null = null;
   let debounceTimer: number | null = null;
   let feedbackTimer: number | null = null;
   let destroyed = false;
@@ -409,16 +407,12 @@ export function mountPlaygroundView(
   };
 
   const destroyPreview = (): void => {
-    mountedDeck?.destroy();
-    mountedDeck = null;
-    mountedCard?.destroy();
-    mountedCard = null;
-    previewStage.replaceChildren();
+    preview?.destroy();
+    preview = null;
   };
 
   const handlePreviewAction = (event: CardActionEvent): void => {
-    const mountedEl = mountedDeck?.element ?? mountedCard?.element ?? null;
-    if (mountedEl && overlay.handleAction(event, mountedEl)) {
+    if (preview && overlay.handleAction(event, preview.element)) {
       return;
     }
     const copy = getPlaygroundCopy(locale);
@@ -431,51 +425,16 @@ export function mountPlaygroundView(
   };
 
   const renderPreview = (spec: CardSpec | DeckSpec, kind: PlaygroundSchemaKind): void => {
-    if (kind === "deck") {
-      const runtimeSpec = stripRuntimeDeckOverrides(spec as DeckSpec);
-      if (mountedCard) {
-        mountedCard.destroy();
-        mountedCard = null;
-        previewStage.replaceChildren();
-      }
-      if (mountedDeck) {
-        mountedDeck.update(runtimeSpec, {
-          locale,
-          fallbackLocale: "en",
-          validate: false,
-          onAction: handlePreviewAction,
-        });
-      } else {
-        mountedDeck = mountDeck(previewStage, runtimeSpec, {
-          locale,
-          fallbackLocale: "en",
-          validate: false,
-          onAction: handlePreviewAction,
-        });
-      }
-    } else {
-      const cardSpec = spec as CardSpec;
-      if (mountedDeck) {
-        mountedDeck.destroy();
-        mountedDeck = null;
-        previewStage.replaceChildren();
-      }
-      if (mountedCard) {
-        mountedCard.update(cardSpec, {
-          locale,
-          fallbackLocale: "en",
-          validate: false,
-          onAction: handlePreviewAction,
-        });
-      } else {
-        mountedCard = mountCard(previewStage, cardSpec, {
-          locale,
-          fallbackLocale: "en",
-          validate: false,
-          onAction: handlePreviewAction,
-        });
-      }
-    }
+    const options = {
+      locale,
+      fallbackLocale: "en",
+      validate: false,
+      onAction: handlePreviewAction,
+    };
+    destroyPreview();
+    preview = kind === "deck"
+      ? mountDeck(previewStage, stripRuntimeDeckOverrides(spec as DeckSpec), { ...options, mountCard: mountDemoCard })
+      : mountDemoCard(previewStage, spec as CardSpec, options);
   };
 
   const renderSchemaBadge = (result: PlaygroundValidationResult): void => {

@@ -2,13 +2,15 @@
 
 **Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-`v1.2.0-alpha.1` | `9 918 bytes gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
+`v1.2.0` | `9 949 bytes gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
 
 [Catálogo en Vivo](https://cards.ronet.site/#catalog) | [Playground JSON](https://cards.ronet.site/#playground) | [Manual Open-Source](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
 ---
 
 C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y nativo para **Vanilla y React 19**, diseñado para interfaces de tarjetas adaptativas que responden al tamaño interno de su contenedor (`cqi`) en lugar de depender solo de breakpoints de viewport.
+
+En v1.2.0, el registro financiero combina importes tabulares con selección masiva, los mosaicos multimedia cambian entre cuadrícula y lista compacta, y el flujo del agente ancla el compositor bajo la conversación y sus tarjetas de respaldo. El sitio bilingüe muestra los 11 arquetipos, la validación de archivos en un formulario modal y dos nuevos ejemplos del Playground. Playwright y axe-core verifican la versión en cuatro tamaños de pantalla y ambos temas.
 
 ## Arquitectura
 
@@ -37,7 +39,7 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 +-----------------------------------------------------------------------+
 |  @cards/css     Cascada de 5 @layer, tokens Mythic Signal 02,         |
 |                 Dark/Light + Signal/Transit/Monochrome, @container,   |
-|                 9 arquetipos + controles de formulario y PWA móvil    |
+|                 11 arquetipos + controles de formulario y PWA móvil    |
 +-----------------------------------------------------------------------+
 ```
 
@@ -45,13 +47,13 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 
 | Workspace | Paquete | Versión | Rol |
 | --- | --- | --- | --- |
-| `packages/css` | `@cards/css` | `1.2.0-alpha.1` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 9 arquetipos (incl. `.cards-table`) y controles de formulario/navegación/PWA |
-| `packages/core` | `@cards/core` | `1.2.0-alpha.1` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
-| `packages/vanilla` | `@cards/vanilla` | `1.2.0-alpha.1` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`, `renderTableCard`/`mountTableCard`) |
-| `packages/react` | `@cards/react` | `1.2.0-alpha.1` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsTable>`, `<CardsOverlay>`, 6 hooks y controles accesibles) |
-| `apps/docs` | `@cards/docs` | `1.2.0-alpha.1` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
+| `packages/css` | `@cards/css` | `1.2.0` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 11 arquetipos y controles de formulario/navegación/PWA |
+| `packages/core` | `@cards/core` | `1.2.0` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
+| `packages/vanilla` | `@cards/vanilla` | `1.2.0` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`, `mountExtendedCard`, `attachDropzone`) |
+| `packages/react` | `@cards/react` | `1.2.0` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsTable>`, `<CardsModal>`, `<CardsMediaGrid>`, `<CardsStream>`, 6 hooks y controles accesibles) |
+| `apps/docs` | `@cards/docs` | `1.2.0` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
 
-## Los 9 Arquetipos, Micro-Primitivas y Controles
+## Los 11 Arquetipos, Micro-Primitivas y Controles
 
 | Arquetipo | Uso Principal | Adaptación por Contenedor (`@container cards-surface`) |
 | --- | --- | --- |
@@ -65,9 +67,12 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 | `calendar` | Matriz de 7 columnas con estados semánticos por día | Grilla sin desborde `min-width: 0` + leyenda |
 | `table` | Tabla de datos y libro contable con selección masiva | Encabezado fijo, detalles expandibles y filas apiladas en espacios estrechos |
 
+| `media` | Portadas y reproducción controlada por la aplicación | Diseños adaptables `grid-2x2` y `list-compact` |
+| `stream` | Turnos de conversación, estado de herramientas y tarjetas de respaldo | Registro desplazable con compositor anclado |
+
 Micro-primitivas compartidas disponibles en cualquier tarjeta: **Callout** (`.cards-callout`), **Meta Strip** (`.cards-meta-strip`) y **Note** (`.cards-note`).
 
-Controles interactivos de formulario, navegación y PWA móvil (`@cards/css`, `@cards/vanilla/extended` y `@cards/react`): **Pestañas** (`.cards-tabs`), **Combobox buscable** (`.cards-combobox`), **Slider** (`.cards-slider`), **Switch** (`.cards-switch`), **Checkbox** (`.cards-checkbox`), **Select** (`.cards-select`), **Región de Toasts** (`.cards-toast-region` / `.cards-toast`) y **Barra Móvil** (`.cards-toolbar`).
+Controles interactivos de formulario, navegación y PWA móvil (`@cards/css`, `@cards/vanilla/extended` y `@cards/react`): **Pestañas** (`.cards-tabs`), **Combobox buscable** (`.cards-combobox`), **Slider** (`.cards-slider`), **Switch** (`.cards-switch`), **Checkbox** (`.cards-checkbox`), **Select** (`.cards-select`), **Región de Toasts** (`.cards-toast-region` / `.cards-toast`) **Barra Móvil** (`.cards-toolbar`), **Modal de formulario** (`.cards-modal`) y **Zona de archivos** (`.cards-dropzone`).
 
 ## Inicio Rápido e Instalación
 
@@ -78,15 +83,15 @@ Cada GitHub Release incluye paquetes `.tar.gz` autocontenidos con versiones de d
 ```bash
 # Proyectos React 19 / Next.js 16
 pnpm add \
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-react-v1.1.0.tar.gz
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-css-v1.2.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-core-v1.2.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-react-v1.2.0.tar.gz
 
 # Proyectos Vanilla DOM (core + @cards/vanilla/extended)
 pnpm add \
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-vanilla-v1.1.0.tar.gz
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-css-v1.2.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-core-v1.2.0.tar.gz \
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-vanilla-v1.2.0.tar.gz
 ```
 
 ### Ruta A — Solo CSS (Cero JavaScript)
@@ -179,7 +184,7 @@ Ejecutar el sitio local de documentación (Catálogo, Playground y Manual):
 pnpm --filter @cards/docs dev
 ```
 
-`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.2.0-alpha.1`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
+`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.2.0`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
 
 ## Licencia
 

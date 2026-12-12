@@ -14,6 +14,7 @@ export interface MountMediaCardOptions extends MountCardOptions {
 
 export interface MountedMediaCardHandle {
   readonly element: HTMLElement;
+  setPlaybackState(itemId: string, state: MediaPlaybackState): void;
   destroy(): void;
 }
 
@@ -34,6 +35,7 @@ function buildMediaCard(
   spec: MediaCardSpec,
   options: MountMediaCardOptions,
   scope: CleanupScope,
+  playbackControls?: Map<string, (state: MediaPlaybackState) => void>,
 ): HTMLElement {
   if (options.validate !== false) {
     assertCardSpec(spec);
@@ -68,22 +70,30 @@ function buildMediaCard(
 
       const actions = el(doc, "div", "cards-media__actions");
       if (item.playable) {
-        const playback = item.playbackState ?? "idle";
         const play = el(doc, "button", "cards-media__play", {
-          "data-cards-playback": playback,
           "aria-label": (es ? "Reproducir " : "Play ") + title,
-          "aria-pressed": String(playback === "playing"),
-          "aria-busy": playback === "loading" ? "true" : undefined,
         });
-        play.disabled = disabled || playback === "loading" || !options.onPlayToggle;
         const ns = "http://www.w3.org/2000/svg";
         const svg = doc.createElementNS(ns, "svg");
         setAttrs(svg, { viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false" });
         const path = doc.createElementNS(ns, "path");
-        path.setAttribute("d", playbackPaths[playback]);
+        const setPlayback = (state: MediaPlaybackState) => {
+          setAttrs(play, {
+            "data-cards-playback": state,
+            "aria-pressed": String(state === "playing"),
+            "aria-busy": state === "loading" ? "true" : undefined,
+          });
+          if (state !== "loading") play.removeAttribute("aria-busy");
+          play.disabled = disabled || state === "loading" || !options.onPlayToggle;
+          path.setAttribute("d", playbackPaths[state]);
+        };
+        setPlayback(item.playbackState ?? "idle");
+        playbackControls?.set(item.id, setPlayback);
         append(actions, append(play, append(svg, path)));
-        if (!disabled && playback !== "loading" && options.onPlayToggle) {
-          scope.on(play, "click", () => options.onPlayToggle?.(item));
+        if (!disabled && options.onPlayToggle) {
+          scope.on(play, "click", () => {
+            if (!play.disabled) options.onPlayToggle?.(item);
+          });
         }
       }
 
@@ -127,13 +137,16 @@ export function mountMediaCard(
   options: MountMediaCardOptions = {},
 ): MountedMediaCardHandle {
   const scope = createCleanupScope();
+  const playbackControls = new Map<string, (state: MediaPlaybackState) => void>();
   try {
-    const element = buildMediaCard(resolveDocument(target, options.document), spec, options, scope);
+    const element = buildMediaCard(resolveDocument(target, options.document), spec, options, scope, playbackControls);
     append(target, element);
     return {
       element,
+      setPlaybackState: (itemId, state) => playbackControls.get(itemId)?.(state),
       destroy() {
         scope.dispose();
+        playbackControls.clear();
         removeNode(element);
       },
     };

@@ -36,7 +36,14 @@ export interface MountCardOptions {
   document?: Document;
 }
 
-export interface MountDeckOptions extends MountCardOptions {}
+export interface MountDeckOptions extends MountCardOptions {
+  /** Supply a renderer for decks that include archetypes from the extended subpath. */
+  mountCard?: (
+    target: HTMLElement,
+    spec: CardSpec,
+    options: MountCardOptions,
+  ) => Pick<MountedCardHandle, "element" | "destroy">;
+}
 
 export interface MountedCardHandle {
   readonly element: HTMLElement;

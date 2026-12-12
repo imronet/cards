@@ -90,6 +90,9 @@ const LOCALIZED_TEXT_KEYS = new Set([
   "body",
   "placeholder",
   "caption",
+  "content",
+  "detail",
+  "hint",
   "place",
   "sector",
 ]);
@@ -141,6 +144,8 @@ function auditTranslations(node, path, parentKey = "") {
 
   for (const [key, value] of Object.entries(node)) {
     const nextPath = `${path}.${key}`;
+    if (key === "key" && parentKey === "columns") continue;
+    if (parentKey === "cells" && !isPlainObject(value)) assertBilingualMap(value, nextPath);
     const isMachineValueField =
       key === "value" &&
       (parentKey === "emblem" ||
@@ -190,18 +195,18 @@ function collectLocalMediaPaths(node, acc = []) {
   return acc;
 }
 
-test("all 4 curated DeckSpec presets and standalone CardSpec preset validate cleanly with full EN/ES parity", () => {
+test("all six curated DeckSpec presets and the standalone CardSpec validate with full EN/ES parity", () => {
   const expectedIds = [
     "homelab-cockpit",
     "developer-dossier",
     "transit-builder",
     "city-itinerary",
+    "financial-ledger",
+    "agent-stream",
     "single-telemetry",
   ];
   const actualIds = PLAYGROUND_PRESETS.map((preset) => preset.id);
-  for (const id of expectedIds) {
-    assert.ok(actualIds.includes(id), `Missing required playground preset "${id}"`);
-  }
+  assert.deepEqual(actualIds, expectedIds);
 
   for (const preset of PLAYGROUND_PRESETS) {
     assertBilingualMap(preset.label, `preset(${preset.id}).label`);
@@ -238,6 +243,22 @@ test("all 4 curated DeckSpec presets and standalone CardSpec preset validate cle
       );
     }
   }
+});
+
+test("extended preset snippets mount the extended renderer and nested streams retain a specific diagnostic", () => {
+  for (const id of ["financial-ledger", "agent-stream"]) {
+    const preset = getPlaygroundPreset(id);
+    const snippet = generateVanillaSnippet(preset.spec, preset.kind);
+    assert.match(snippet, /import \{ mountExtendedCard \} from "@cards\/vanilla\/extended"/);
+    assert.match(snippet, /mountCard: mountExtendedCard,/);
+  }
+
+  const nested = structuredClone(getPlaygroundPreset("agent-stream").spec);
+  const stream = nested.cards[0];
+  stream.turns[1].groundedCards.push(structuredClone(stream));
+  const result = parseAndValidatePlaygroundInput(JSON.stringify(nested));
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(({ code }) => code === "NESTED_STREAM_FORBIDDEN"));
 });
 
 test("parseAndValidatePlaygroundInput() validates DeckSpec, standalone CardSpec, syntax errors, and schema diagnostics without throwing", () => {
