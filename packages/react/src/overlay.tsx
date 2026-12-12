@@ -181,6 +181,167 @@ export function CardsOverlay({
   );
 }
 
+export interface CardsModalProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  kicker?: string | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  footer?: ReactNode | undefined;
+  leadingFooter?: ReactNode | undefined;
+  /** App root to isolate. The modal is portaled to document.body. */
+  backgroundRoot?: OverlayElementTarget;
+  triggerRef?: RefObject<HTMLElement | null> | undefined;
+  closeOnBackdrop?: boolean | undefined;
+  closeOnEscape?: boolean | undefined;
+  children?: ReactNode | undefined;
+}
+
+export function getModalTabTarget<T>(
+  tabStops: readonly T[],
+  active: T | null,
+  backwards: boolean,
+): T | undefined {
+  const index = active === null ? -1 : tabStops.indexOf(active);
+  const next = index < 0 ? (backwards ? tabStops.length - 1 : 0) : index + (backwards ? -1 : 1);
+  return tabStops[(next + tabStops.length) % tabStops.length];
+}
+
+function getModalTabStops(dialog: HTMLElement): HTMLElement[] {
+  const view = dialog.ownerDocument.defaultView;
+  const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+    "a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [contenteditable], [tabindex]",
+  )).filter((element) =>
+    (element.tabIndex >= 0 || (element.isContentEditable && !element.hasAttribute("tabindex"))) &&
+    !element.matches(":disabled") &&
+    !element.closest("[inert]") &&
+    element.getClientRects().length > 0 &&
+    view?.getComputedStyle(element).visibility === "visible",
+  );
+  const radios = candidates.filter((element): element is HTMLInputElement =>
+    element.matches('input[type="radio"][name]'),
+  );
+  return candidates.filter((element) => {
+    if (!element.matches('input[type="radio"][name]')) {
+      return true;
+    }
+    const radio = element as HTMLInputElement;
+    const group = radios.filter((member) => member.name === radio.name && member.form === radio.form);
+    return !radio.name || radio === (group.find((member) => member.checked) ?? group[0]);
+  }).sort((a, b) =>
+    (a.tabIndex > 0 ? a.tabIndex : Infinity) - (b.tabIndex > 0 ? b.tabIndex : Infinity),
+  );
+}
+
+export function CardsModal({
+  open,
+  onClose,
+  title,
+  kicker,
+  size = "md",
+  footer,
+  leadingFooter,
+  backgroundRoot,
+  triggerRef,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  children,
+}: CardsModalProps) {
+  const isClient = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dismissal = useRef({ onClose, closeOnEscape });
+  dismissal.current = { onClose, closeOnEscape };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !isClient || !dialog) {
+      return;
+    }
+
+    const doc = dialog.ownerDocument;
+    const background = resolveElementTarget(backgroundRoot);
+    const isolated = background && !background.contains(dialog) ? background : null;
+    const wasInert = isolated?.inert ?? false;
+    const initialTrigger = triggerRef?.current ?? (doc.activeElement as HTMLElement | null);
+    if (isolated) {
+      isolated.inert = true;
+    }
+    (closeRef.current ?? dialog).focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (event.key === "Escape" && dismissal.current.closeOnEscape) {
+        event.preventDefault();
+        dismissal.current.onClose();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        const active = doc.activeElement as HTMLElement | null;
+        (getModalTabTarget(getModalTabStops(dialog), active, event.shiftKey) ?? dialog).focus();
+      }
+    };
+    doc.addEventListener("keydown", handleKeyDown);
+    return () => {
+      doc.removeEventListener("keydown", handleKeyDown);
+      if (isolated) {
+        isolated.inert = wasInert;
+      }
+      (triggerRef?.current ?? initialTrigger)?.focus?.();
+    };
+  }, [open, isClient, backgroundRoot, triggerRef]);
+
+  if (!open || !isClient || typeof document === "undefined") {
+    return null;
+  }
+
+  return createPortal(
+    <div
+      className="cards-overlay-backdrop cards-modal-backdrop"
+      onClick={(event) => {
+        if (closeOnBackdrop && event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        ref={dialogRef}
+        className={`cards-modal cards-modal--${size}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <header className="cards-modal__header">
+          <div className="cards-modal__heading">
+            {kicker !== undefined && <p className="cards-card__kicker">{sanitizePlainText(kicker)}</p>}
+            <h2 className="cards-card__title" id={titleId}>{sanitizePlainText(title)}</h2>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            className="cards-card__expand cards-modal__close"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <CardsIcon kind="close" />
+          </button>
+        </header>
+        <div className="cards-modal__body">{children}</div>
+        {(footer !== undefined || leadingFooter !== undefined) && (
+          <footer className="cards-modal__footer">
+            {leadingFooter !== undefined && <div className="cards-modal__status">{leadingFooter}</div>}
+            {footer !== undefined && <div className="cards-modal__actions">{footer}</div>}
+          </footer>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export interface CardsLightboxProps {
   open: boolean;
   items: readonly CardsLightboxItem[];

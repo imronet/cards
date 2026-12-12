@@ -247,6 +247,7 @@ test("static source hygiene: zero dangerouslySetInnerHTML, zero innerHTML, and p
     "table.tsx",
     "views.tsx",
     "overlay.tsx",
+    "dropzone.tsx",
     "hooks.ts",
     "controls.tsx",
   ]) {

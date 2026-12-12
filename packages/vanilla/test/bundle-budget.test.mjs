@@ -37,7 +37,9 @@ test("7. Minified @cards/vanilla renderer bundle stays strictly under 10 KB gzip
   assert.equal(typeof mod.createCardsPreferences, "function");
   assert.equal("renderTableCard" in mod, false);
   assert.equal("mountTableCard" in mod, false);
+  assert.equal("attachDropzone" in mod, false);
   assert.doesNotMatch(buf.toString(), /cards-table__bulk-bar/);
+  assert.doesNotMatch(buf.toString(), /data-cards-drop-state/);
 
   const doc = createMockDocument();
   const host = doc.createElement("div");

@@ -1,0 +1,225 @@
+@layer cards.components {
+  .cards-modal {
+    --cards-modal-width: 36rem;
+    position: relative;
+    z-index: var(--cards-z-modal);
+    container: cards-surface / inline-size;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(100%, var(--cards-modal-width));
+    min-inline-size: 0;
+    max-block-size: min(88dvh, 48rem);
+    overflow: hidden;
+    border: var(--cards-border-width-thin) solid var(--cards-border-strong);
+    border-radius: var(--cards-radius-md);
+    background: var(--cards-bg-surface-elevated);
+    color: var(--cards-text-primary);
+    animation: cards-overlay-enter var(--cards-duration-base) var(--cards-ease-decelerate);
+  }
+
+  .cards-modal--sm { --cards-modal-width: 24rem; }
+  .cards-modal--md { --cards-modal-width: 36rem; }
+  .cards-modal--lg { --cards-modal-width: 56rem; }
+
+  .cards-modal__header,
+  .cards-modal__footer {
+    position: sticky;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--cards-space-2) var(--cards-space-3);
+    padding: var(--cards-density-pad);
+  }
+
+  .cards-modal__header {
+    inset-block-start: 0;
+    justify-content: space-between;
+    border-block-end: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+  }
+
+  .cards-modal__heading,
+  .cards-modal__status {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cards-modal__close {
+    flex-shrink: 0;
+  }
+
+  .cards-modal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: var(--cards-density-pad);
+  }
+
+  .cards-modal__footer {
+    inset-block-end: 0;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-block-start: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+  }
+
+  .cards-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--cards-space-2);
+    margin-inline-start: auto;
+  }
+
+  .cards-dropzone__target {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cards-space-2);
+    min-block-size: 44px;
+    padding: var(--cards-density-pad);
+    border: var(--cards-border-width-thin) dashed var(--cards-text-muted);
+    background: var(--cards-bg-surface-subtle);
+    color: var(--cards-text-primary);
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .cards-dropzone[data-cards-drop-state="idle"] .cards-dropzone__target:hover:not(:has(:disabled)) {
+    border-color: var(--cards-text-primary);
+  }
+
+  .cards-dropzone[data-cards-drop-state="drag-over"] .cards-dropzone__target,
+  .cards-dropzone[data-cards-drop-state="parsing"] .cards-dropzone__target {
+    border-color: var(--cards-focus-ring);
+    border-style: solid;
+    background: var(--cards-bg-surface-elevated);
+  }
+
+  .cards-dropzone[data-cards-drop-state="parsing"] .cards-dropzone__target {
+    cursor: progress;
+  }
+
+  .cards-dropzone[data-cards-drop-state="error"] .cards-dropzone__target {
+    border-color: var(--cards-status-danger);
+    background: var(--cards-status-danger-bg);
+  }
+
+  .cards-dropzone__target:has(.cards-dropzone__input:disabled) {
+    cursor: not-allowed;
+  }
+
+  .cards-dropzone__target:has(.cards-dropzone__input:focus-visible) {
+    outline: var(--cards-border-width-thick) solid var(--cards-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .cards-dropzone__icon svg {
+    display: block;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5px;
+  }
+
+  .cards-dropzone__label {
+    font-weight: var(--cards-weight-semibold);
+  }
+
+  .cards-dropzone__meta,
+  .cards-dropzone__size {
+    color: var(--cards-text-secondary);
+    font-size: var(--cards-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cards-dropzone__error {
+    margin: 0;
+    color: var(--cards-status-danger);
+    font-size: var(--cards-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .cards-dropzone__error:not(:empty) {
+    margin-block-start: var(--cards-space-2);
+  }
+
+  .cards-dropzone__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cards-space-2);
+    margin: var(--cards-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards-dropzone__file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cards-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: var(--cards-space-2);
+    border: var(--cards-border-width-thin) solid var(--cards-border-strong);
+    border-radius: var(--cards-radius-sm);
+    background: var(--cards-bg-surface-elevated);
+    color: var(--cards-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .cards-dropzone__status {
+    padding-inline: var(--cards-space-2);
+    border: var(--cards-border-width-thin) solid var(--cards-border-strong);
+    border-radius: 999px;
+    color: var(--cards-text-secondary);
+    font-size: var(--cards-text-xs);
+  }
+
+  @media (width < 640px) {
+    .cards-overlay-backdrop.cards-modal-backdrop {
+      place-items: end stretch;
+      padding: 0;
+    }
+
+    .cards-modal {
+      inline-size: 100%;
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+      border-width: var(--cards-border-width-thin) 0 0;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+      animation-name: cards-modal-slide;
+    }
+
+    .cards-modal::before {
+      content: "";
+      flex: 0 0 var(--cards-border-width-thick);
+      align-self: center;
+      inline-size: 2.5rem;
+      margin-block-start: var(--cards-space-2);
+      background: var(--cards-border-strong);
+    }
+  }
+
+  @media (width < 640px), (pointer: coarse) {
+    .cards-dropzone__remove {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  @keyframes cards-modal-slide {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards-modal {
+      animation: none 0ms;
+    }
+  }
+}

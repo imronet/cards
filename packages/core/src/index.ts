@@ -126,6 +126,8 @@ export type {
   AutoCollapsePlan,
 } from "./auto-collapse.js";
 export { assertDeckSpec, validateDeckSpec } from "./deck-validator.js";
+export { validateDroppedFiles } from "./drop-files.js";
+export type { DropFileLimits, DropFileRejection, DropFileRejectionCode } from "./drop-files.js";
 export { isLocalizedText, resolveLocalizedText } from "./i18n.js";
 export {
   isSafeUrl,

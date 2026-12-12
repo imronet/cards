@@ -15,6 +15,8 @@ import {
 import type { CleanupScope } from "./dom.js";
 
 export { normalizeQuery };
+export { attachDropzone } from "./dropzone.js";
+export type { AttachDropzoneOptions, DropzoneHandle } from "./dropzone.js";
 export { mountTableCard, renderTableCard } from "./table.js";
 export type { MountedTableCardHandle, MountTableCardOptions, RenderTableCardOptions } from "./table.js";
 
