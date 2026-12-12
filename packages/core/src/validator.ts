@@ -18,6 +18,9 @@ import {
   GALLERY_ASPECT_RATIOS,
   GALLERY_LAYOUTS,
   LOCALE_KEY_PATTERN,
+  MEDIA_ASPECT_RATIOS,
+  MEDIA_PLAYBACK_STATES,
+  MEDIA_VARIANTS,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
   TABLE_COLUMN_ALIGNS,
@@ -68,6 +71,7 @@ const ARCHETYPE_KEYS: Record<CardArchetype, readonly string[]> = {
   map: ["place", "sector", "lat", "lng", "externalUrl", "embedUrl", "adaptiveFilter", "waypoints"],
   calendar: ["year", "month", "weekStartsOn", "legend", "days"],
   table: ["columns", "rows", "selectable", "bulkActions", "stickyHeader", "stackedMobile", "caption"],
+  media: ["variant", "aspectRatio", "maxItems", "items"],
 };
 
 const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
@@ -80,12 +84,17 @@ const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
   map: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.map]),
   calendar: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.calendar]),
   table: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.table]),
+  media: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.media]),
 };
 
 const ALL_SLOT_KEYS: ReadonlySet<string> = new Set(CARD_SLOT_NAMES);
 
 const HEADER_KEYS = new Set(["kicker", "title", "subtitle", "badge", "status"]);
 const BADGE_KEYS = new Set(["label", "variant"]);
+const MEDIA_ITEM_KEYS = new Set([
+  "id", "title", "subtitle", "meta", "coverUrl", "coverAlt", "badge",
+  "playable", "playbackState", "actionLabel", "actionId", "externalUrl",
+]);
 const STATUS_KEYS = new Set(["label", "variant", "pulse"]);
 const ACTION_KEYS = new Set(["id", "label", "variant", "href", "disabled"]);
 const META_ITEM_KEYS = new Set(["label", "value", "accent", "href", "actionId"]);
@@ -1371,6 +1380,41 @@ function validateTable(obj: JsonObject, errors: CardValidationError[]): void {
   checkLocalizedText(obj, "caption", "$", false, errors);
 }
 
+function validateMedia(obj: JsonObject, errors: CardValidationError[]): void {
+  checkEnum(obj, "variant", "$", MEDIA_VARIANTS, false, errors);
+  checkEnum(obj, "aspectRatio", "$", MEDIA_ASPECT_RATIOS, false, errors);
+  checkNumber(obj, "maxItems", "$", { required: false, integer: true, min: 1 }, errors);
+
+  const seenIds = new Set<string>();
+  checkArray(obj, "items", "$", true, 0, (item, path, field) => {
+    if (!isPlainObject(item)) {
+      pushError(errors, path, field, "INVALID_TYPE", 'Expected "items" entry to be an object.');
+      return;
+    }
+    checkUnknownProperties(item, MEDIA_ITEM_KEYS, path, errors);
+    const id = checkNonEmptyString(item, "id", path, true, errors);
+    if (id !== undefined) {
+      if (seenIds.has(id)) {
+        pushError(errors, joinPath(path, "id"), "id", "DUPLICATE_ITEM_ID", `Duplicate media item id "${id}".`);
+      }
+      seenIds.add(id);
+    }
+    checkLocalizedText(item, "title", path, true, errors);
+    checkLocalizedText(item, "subtitle", path, false, errors);
+    checkLocalizedText(item, "meta", path, false, errors);
+    checkSafeUrl(item, "coverUrl", path, false, "media", errors);
+    checkLocalizedText(item, "coverAlt", path, false, errors);
+    if (hasOwn(item, "badge")) {
+      validateBadge(item.badge, joinPath(path, "badge"), "badge", errors);
+    }
+    checkBoolean(item, "playable", path, false, errors);
+    checkEnum(item, "playbackState", path, MEDIA_PLAYBACK_STATES, false, errors);
+    checkLocalizedText(item, "actionLabel", path, false, errors);
+    checkNonEmptyString(item, "actionId", path, false, errors);
+    checkSafeUrl(item, "externalUrl", path, false, "link", errors);
+  }, errors);
+}
+
 export function validateCardSpec(input: unknown): CardValidationResult {
   const errors: CardValidationError[] = [];
 
@@ -1477,6 +1521,9 @@ export function validateCardSpec(input: unknown): CardValidationResult {
         break;
       case "table":
         validateTable(input, errors);
+        break;
+      case "media":
+        validateMedia(input, errors);
         break;
     }
   }

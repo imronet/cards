@@ -201,7 +201,7 @@ test("CATALOG_DECK_SPEC passes validateDeckSpec() with zero errors", () => {
   assert.equal(CATALOG_DECK_SPEC.layout, "workspace-65-35");
 });
 
-const catalogArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table");
+const catalogArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table" && type !== "media");
 
 test("all eight catalog archetypes are represented in CATALOG_DECK_SPEC", () => {
   const allCards = [

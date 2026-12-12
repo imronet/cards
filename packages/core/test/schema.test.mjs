@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CARD_ARCHETYPES, CARD_SCHEMA_DRAFT, CARD_SCHEMA_ID } from "../dist/index.js";
+import {
+  CARD_ARCHETYPES, CARD_SCHEMA_DRAFT, CARD_SCHEMA_ID,
+  MEDIA_ASPECT_RATIOS, MEDIA_PLAYBACK_STATES, MEDIA_VARIANTS,
+} from "../dist/index.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = resolve(__dirname, "..");
@@ -22,10 +25,10 @@ test("card.schema.json parses as valid JSON, targets Draft 2020-12, and matches 
   const schemaArchetypes = schema.$defs?.CardArchetype?.enum;
   assert.ok(Array.isArray(schemaArchetypes), "Expected $defs.CardArchetype.enum array");
   assert.deepEqual(schemaArchetypes, [...CARD_ARCHETYPES]);
-  assert.equal(schemaArchetypes.length, 9);
+  assert.equal(schemaArchetypes.length, 10);
 });
 
-test("card.schema.json defines closed oneOf definitions for all 9 archetypes and all nested objects", () => {
+test("card.schema.json defines closed oneOf definitions for all 10 archetypes and all nested objects", () => {
   const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
 
   assert.ok(Array.isArray(schema.oneOf), "Expected top-level oneOf array");
@@ -87,4 +90,17 @@ test("table schema requires at least one column and accepts an empty row set", (
     { $ref: "#/$defs/TableCellObject" },
   ]);
   assert.equal($defs.TableCellObject.properties.text.$ref, "#/$defs/LocalizedText");
+});
+
+test("media schema matches runtime enums and declares its required fields, defaults, and item limit", () => {
+  const { $defs } = JSON.parse(readFileSync(schemaPath, "utf8"));
+  const { variant, aspectRatio, maxItems, items } = $defs.MediaCard.properties;
+  assert.deepEqual($defs.MediaCard.required, ["id", "type", "header", "items"]);
+  assert.deepEqual($defs.MediaItem.required, ["id", "title"]);
+  assert.deepEqual(variant, { enum: [...MEDIA_VARIANTS], default: "grid-2x2" });
+  assert.deepEqual(aspectRatio, { enum: [...MEDIA_ASPECT_RATIOS], default: "1:1" });
+  assert.deepEqual($defs.MediaItem.properties.playbackState.enum, [...MEDIA_PLAYBACK_STATES]);
+  assert.deepEqual(maxItems, { type: "integer", minimum: 1 });
+  assert.equal(items.items.$ref, "#/$defs/MediaItem");
+  assert.equal(items.uniqueItems, true);
 });

@@ -24,6 +24,7 @@ export const CARD_ARCHETYPES = [
   "map",
   "calendar",
   "table",
+  "media",
 ] as const;
 
 export const CARD_STANDARD_SLOT_NAMES = ["header-actions", "body-inject", "footer"] as const;
@@ -50,6 +51,9 @@ export const CARD_ACTION_VARIANTS = ["default", "primary", "ghost", "danger"] as
 export const STEP_FIELD_KINDS = ["text", "time", "number"] as const;
 export const GALLERY_LAYOUTS = ["grid", "strip"] as const;
 export const GALLERY_ASPECT_RATIOS = ["16:10", "1:1", "4:5"] as const;
+export const MEDIA_VARIANTS = ["grid-2x2", "list-compact"] as const;
+export const MEDIA_ASPECT_RATIOS = ["1:1", "2:3", "16:9"] as const;
+export const MEDIA_PLAYBACK_STATES = ["idle", "loading", "playing"] as const;
 export const CALENDAR_WEEK_STARTS = ["monday", "sunday"] as const;
 export const CALENDAR_LEGEND_VARIANTS = ["active", "rest", "selected", "marker"] as const;
 export const CALENDAR_DAY_STATUSES = [
@@ -389,6 +393,33 @@ export interface TableCardSpec extends CardBaseSpec {
   caption?: LocalizedText;
 }
 
+export type MediaVariant = (typeof MEDIA_VARIANTS)[number];
+export type MediaAspectRatio = (typeof MEDIA_ASPECT_RATIOS)[number];
+export type MediaPlaybackState = (typeof MEDIA_PLAYBACK_STATES)[number];
+
+export interface MediaItem {
+  id: string;
+  title: LocalizedText;
+  subtitle?: LocalizedText;
+  meta?: LocalizedText;
+  coverUrl?: string;
+  coverAlt?: LocalizedText;
+  badge?: CardBadge;
+  playable?: boolean;
+  playbackState?: MediaPlaybackState;
+  actionLabel?: LocalizedText;
+  actionId?: string;
+  externalUrl?: string;
+}
+
+export interface MediaCardSpec extends CardBaseSpec {
+  type: "media";
+  variant?: MediaVariant;
+  aspectRatio?: MediaAspectRatio;
+  maxItems?: number;
+  items: MediaItem[];
+}
+
 export type CardSpec =
   | HeroCardSpec
   | TelemetryCardSpec
@@ -398,7 +429,8 @@ export type CardSpec =
   | GalleryCardSpec
   | MapCardSpec
   | CalendarCardSpec
-  | TableCardSpec;
+  | TableCardSpec
+  | MediaCardSpec;
 
 export type CardValidationErrorCode =
   | "INVALID_TYPE"
@@ -417,7 +449,8 @@ export type CardValidationErrorCode =
   | "EMPTY_LOCALIZED_TEXT"
   | "UNSAFE_URL"
   | "DUPLICATE_COLUMN_KEY"
-  | "DUPLICATE_ROW_ID";
+  | "DUPLICATE_ROW_ID"
+  | "DUPLICATE_ITEM_ID";
 
 export interface CardValidationError {
   path: string;

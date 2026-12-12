@@ -706,6 +706,54 @@ test("table validation covers localized cells, minimums, keyed uniqueness, and c
   }
 });
 
+test("media validates both variants, all cover shapes, and playback states", () => {
+  const spec = {
+    id: "catalog",
+    type: "media",
+    header: { title: "Catalog" },
+    items: [{
+      id: "episode", title: { en: "Episode", es: "Episodio" }, subtitle: "Series",
+      meta: "02:10", coverUrl: "/episode.jpg", coverAlt: "Cover",
+      badge: { label: "New", variant: "accent" }, playable: true, playbackState: "loading",
+      actionLabel: "Open episode", actionId: "open-episode", externalUrl: "https://example.test/episode",
+    }],
+  };
+  assert.equal(validateCardSpec(spec).valid, true);
+  assert.equal(validateCardSpec({ ...spec, items: [] }).valid, true);
+  for (const variant of ["grid-2x2", "list-compact"]) {
+    for (const aspectRatio of ["1:1", "2:3", "16:9"]) {
+      for (const playbackState of ["idle", "loading", "playing"]) {
+        const result = validateCardSpec({
+          ...spec, variant, aspectRatio, maxItems: 1, items: [{ ...spec.items[0], playbackState }],
+        });
+        assert.deepEqual(result.errors, []);
+      }
+    }
+  }
+});
+
+test("media rejects unsafe URLs, duplicate IDs, and invalid item limits at exact paths", () => {
+  const item = { id: "episode", title: "Episode" };
+  const spec = { id: "catalog", type: "media", header: { title: "Catalog" }, items: [item] };
+  const cases = [
+    [{ maxItems: 0 }, "$.maxItems", "OUT_OF_RANGE"],
+    [{ maxItems: -1 }, "$.maxItems", "OUT_OF_RANGE"],
+    [{ maxItems: 1.5 }, "$.maxItems", "INVALID_INTEGER"],
+    [{ items: [item, { ...item, title: "Different title" }] }, "$.items[1].id", "DUPLICATE_ITEM_ID"],
+  ];
+  for (const url of ["javascript:void(0)", "data:text/plain,example", "//example.test/media"]) {
+    cases.push(
+      [{ items: [{ ...item, coverUrl: url }] }, "$.items[0].coverUrl", "UNSAFE_URL"],
+      [{ items: [{ ...item, externalUrl: url }] }, "$.items[0].externalUrl", "UNSAFE_URL"],
+    );
+  }
+  for (const [overrides, path, code] of cases) {
+    const result = validateCardSpec({ ...spec, ...overrides });
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.errors.map(({ path, code }) => [path, code]), [[path, code]]);
+  }
+});
+
 test("assertCardSpec() throws formatted Error listing all validation issues", () => {
   assert.throws(
     () => {

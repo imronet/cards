@@ -25,6 +25,8 @@ export type CardActionEvent =
       lng: number;
     }
   | { type: "calendar-select"; cardId: string; date: string; actionId?: string }
+  | { type: "media-play-toggle"; cardId: string; itemId: string }
+  | { type: "media-item-action"; cardId: string; itemId: string; actionId?: string | undefined }
   | { type: "table-selection-change"; cardId: string; selectedRowIds: string[] }
   | {
       type: "table-bulk-action";
