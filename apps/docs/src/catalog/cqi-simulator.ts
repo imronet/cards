@@ -12,7 +12,7 @@ import {
   getCatalogCopy,
   type CatalogLocale,
 } from "../i18n/catalog-copy.js";
-import { createSimulatorCardSpec } from "./catalog-deck.js";
+import { createSimulatorCardSpec, type SimulatorArchetype } from "./catalog-deck.js";
 
 export const CQI_WIDTH_PRESETS = ["320px", "480px", "768px", "100%"] as const;
 export type CqiWidthPreset = (typeof CQI_WIDTH_PRESETS)[number];
@@ -35,7 +35,7 @@ export function mountCqiSimulator(
 ): CqiSimulatorHandle {
   let locale: CatalogLocale = opts.locale;
   let activeWidth: CqiWidthPreset = "768px";
-  let activeArchetype: CardArchetype = "telemetry";
+  let activeArchetype: SimulatorArchetype = "telemetry";
   let previewHandle: MountedCardHandle | null = null;
   let tooltipHandle: TooltipHandle | null = null;
   let resizeObserver: ResizeObserver | null = null;
@@ -123,6 +123,7 @@ export function mountCqiSimulator(
 
   const archetypeButtons = new Map<CardArchetype, HTMLButtonElement>();
   for (const arch of CARD_ARCHETYPES) {
+    if (arch === "table") continue;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cards-button cards-button--sm";

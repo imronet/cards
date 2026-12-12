@@ -81,6 +81,9 @@ export type {
   SharedArchetypeCardProps,
 } from "./archetypes.js";
 
+export { CardsTable } from "./table.js";
+export type { CardsTableProps, CardsTableSortState } from "./table.js";
+
 export { CardView, DeckView } from "./views.js";
 export type { CardViewProps, DeckViewProps } from "./views.js";
 
@@ -94,16 +97,23 @@ export type {
 export {
   clampSliderValue,
   filterComboboxOptions,
+  getInitialTableSelection,
   getNextEnabledIndex,
+  getTableSelectionState,
   matchesComboboxOption,
   reduceToastQueue,
   reduceTooltipInteraction,
   reduceTransientSlot,
   shouldDismissOutsideTarget,
+  toggleAllTableRowsSelection,
+  toggleTableRowExpanded,
+  toggleTableRowSelection,
 } from "./control-helpers.js";
 export type {
   ComboboxMatchableOption,
   NavigationKey,
+  TableRowIdentity,
+  TableSelectionSummary,
   ToastQueueAction,
   TooltipInteractionEvent,
   TooltipInteractionState,

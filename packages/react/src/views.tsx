@@ -16,6 +16,7 @@ import {
 import type { SharedArchetypeCardProps } from "./archetypes.js";
 import { cx } from "./internal.js";
 import { CardsBento, CardsStack, CardsWorkspace } from "./primitives.js";
+import { CardsTable } from "./table.js";
 import type { CardActionEvent, CardSlotMap } from "./types.js";
 
 export interface CardViewProps {
@@ -153,6 +154,19 @@ export function CardView({
           weekStartsOn={spec.weekStartsOn}
           legend={spec.legend}
           days={spec.days}
+        />
+      );
+    case "table":
+      return (
+        <CardsTable
+          {...shared}
+          columns={spec.columns}
+          rows={spec.rows}
+          selectable={spec.selectable}
+          bulkActions={spec.bulkActions}
+          stickyHeader={spec.stickyHeader}
+          stackedMobile={spec.stackedMobile}
+          caption={spec.caption}
         />
       );
   }

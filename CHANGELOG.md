@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0-alpha.1] - 2026-12-11
+
+### Added
+
+- US-020 adds the Data Table / Financial Ledger archetype with sticky headers, tabular numeric columns, semantic cells, expandable details, a responsive stacked layout, and sticky bulk actions.
+- Added the strict v1 table schema and runtime validation for unique column keys and row IDs.
+- Added SSR-safe `<CardsTable>` and `<CardView>` support, plus `renderTableCard()` and `mountTableCard()` through `@cards/vanilla/extended`.
+
 ## [1.1.0] - 2026-12-11
 
 ### Highlights — React 19 Adapter, Forms & Navigation Controls (v1.1.0)

@@ -1,6 +1,6 @@
 {
   "name": "@cards/react",
-  "version": "1.1.0",
+  "version": "1.2.0-alpha.1",
   "description": "SSR-safe React 19 adapter and composable primitives for C.A.R.D.S.",
   "type": "module",
   "license": "MIT",

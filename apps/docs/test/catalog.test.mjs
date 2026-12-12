@@ -201,13 +201,15 @@ test("CATALOG_DECK_SPEC passes validateDeckSpec() with zero errors", () => {
   assert.equal(CATALOG_DECK_SPEC.layout, "workspace-65-35");
 });
 
-test("all 8 C.A.R.D.S. archetypes are represented in CATALOG_DECK_SPEC", () => {
+const catalogArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table");
+
+test("all eight catalog archetypes are represented in CATALOG_DECK_SPEC", () => {
   const allCards = [
     ...CATALOG_DECK_SPEC.zones.primary,
     ...CATALOG_DECK_SPEC.zones.secondary,
   ];
   const presentTypes = new Set(allCards.map((card) => card.type));
-  for (const archetype of CARD_ARCHETYPES) {
+  for (const archetype of catalogArchetypes) {
     assert.ok(
       presentTypes.has(archetype),
       `Missing archetype "${archetype}" in CATALOG_DECK_SPEC`,
@@ -215,7 +217,7 @@ test("all 8 C.A.R.D.S. archetypes are represented in CATALOG_DECK_SPEC", () => {
   }
 });
 
-test("state preview and CQI simulator specs validate across all states and archetypes", () => {
+test("state preview and CQI simulator specs validate across all supported states and archetypes", () => {
   for (const state of CARD_STATES) {
     const spec = createStatePreviewSpec(state);
     const result = validateCardSpec(spec);
@@ -227,7 +229,7 @@ test("state preview and CQI simulator specs validate across all states and arche
     auditDeckTranslations(spec, `statePreview(${state})`);
   }
 
-  for (const archetype of CARD_ARCHETYPES) {
+  for (const archetype of catalogArchetypes) {
     const spec = createSimulatorCardSpec(archetype);
     const result = validateCardSpec(spec);
     assert.equal(

@@ -15,6 +15,8 @@ import {
 import type { CleanupScope } from "./dom.js";
 
 export { normalizeQuery };
+export { mountTableCard, renderTableCard } from "./table.js";
+export type { MountedTableCardHandle, MountTableCardOptions, RenderTableCardOptions } from "./table.js";
 
 export const CARDS_EXTENDED_VERSION = CARDS_VERSION;
 

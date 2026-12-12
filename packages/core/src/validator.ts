@@ -20,6 +20,7 @@ import {
   LOCALE_KEY_PATTERN,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
+  TABLE_COLUMN_ALIGNS,
 } from "./types.js";
 import type {
   CardArchetype,
@@ -66,6 +67,7 @@ const ARCHETYPE_KEYS: Record<CardArchetype, readonly string[]> = {
   gallery: ["layout", "aspectRatio", "lightbox", "items"],
   map: ["place", "sector", "lat", "lng", "externalUrl", "embedUrl", "adaptiveFilter", "waypoints"],
   calendar: ["year", "month", "weekStartsOn", "legend", "days"],
+  table: ["columns", "rows", "selectable", "bulkActions", "stickyHeader", "stackedMobile", "caption"],
 };
 
 const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
@@ -77,6 +79,7 @@ const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
   gallery: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.gallery]),
   map: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.map]),
   calendar: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.calendar]),
+  table: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.table]),
 };
 
 const ALL_SLOT_KEYS: ReadonlySet<string> = new Set(CARD_SLOT_NAMES);
@@ -122,6 +125,9 @@ const MAP_WAYPOINT_KEYS = new Set([
 ]);
 const CALENDAR_LEGEND_KEYS = new Set(["label", "variant"]);
 const CALENDAR_DAY_KEYS = new Set(["date", "status", "marker", "label", "actionId"]);
+const TABLE_COLUMN_KEYS = new Set(["key", "label", "align", "mono", "width"]);
+const TABLE_CELL_OBJECT_KEYS = new Set(["text", "badge", "tone"]);
+const TABLE_ROW_KEYS = new Set(["id", "cells", "selected", "detail", "disabled"]);
 
 function isPlainObject(value: unknown): value is JsonObject {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -1206,6 +1212,165 @@ function validateCalendar(obj: JsonObject, errors: CardValidationError[]): void 
   );
 }
 
+function validateTableCellValue(
+  value: unknown,
+  path: string,
+  field: string,
+  errors: CardValidationError[],
+): void {
+  if (typeof value === "string") {
+    validateLocalizedTextValue(value, path, field, errors);
+    return;
+  }
+
+  if (!isPlainObject(value)) {
+    pushError(
+      errors,
+      path,
+      field,
+      "INVALID_TYPE",
+      `Expected table cell "${field}" to be LocalizedText or a { text, badge?, tone? } object.`,
+    );
+    return;
+  }
+
+  const isRichCell =
+    hasOwn(value, "text") || hasOwn(value, "badge") || hasOwn(value, "tone");
+
+  if (!isRichCell) {
+    validateLocalizedTextValue(value, path, field, errors);
+    return;
+  }
+
+  checkUnknownProperties(value, TABLE_CELL_OBJECT_KEYS, path, errors);
+  checkLocalizedText(value, "text", path, true, errors);
+  if (hasOwn(value, "badge")) {
+    validateBadge(value.badge, joinPath(path, "badge"), "badge", errors);
+  }
+  checkEnum(value, "tone", path, SEMANTIC_VARIANTS, false, errors);
+}
+
+function validateTable(obj: JsonObject, errors: CardValidationError[]): void {
+  const seenColumnKeys = new Set<string>();
+  checkArray(
+    obj,
+    "columns",
+    "$",
+    true,
+    1,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "columns" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, TABLE_COLUMN_KEYS, itemPath, errors);
+      const colKey = checkNonEmptyString(item, "key", itemPath, true, errors);
+      if (colKey !== undefined) {
+        if (seenColumnKeys.has(colKey)) {
+          pushError(
+            errors,
+            joinPath(itemPath, "key"),
+            "key",
+            "DUPLICATE_COLUMN_KEY",
+            `Duplicate table column key "${colKey}".`,
+          );
+        } else {
+          seenColumnKeys.add(colKey);
+        }
+      }
+      checkLocalizedText(item, "label", itemPath, true, errors);
+      checkEnum(item, "align", itemPath, TABLE_COLUMN_ALIGNS, false, errors);
+      checkBoolean(item, "mono", itemPath, false, errors);
+      checkNonEmptyString(item, "width", itemPath, false, errors);
+    },
+    errors,
+  );
+
+  const seenRowIds = new Set<string>();
+  checkArray(
+    obj,
+    "rows",
+    "$",
+    true,
+    0,
+    (item, itemPath, field) => {
+      if (!isPlainObject(item)) {
+        pushError(
+          errors,
+          itemPath,
+          field,
+          "INVALID_TYPE",
+          'Expected "rows" entry to be an object.',
+        );
+        return;
+      }
+      checkUnknownProperties(item, TABLE_ROW_KEYS, itemPath, errors);
+      const rowId = checkNonEmptyString(item, "id", itemPath, true, errors);
+      if (rowId !== undefined) {
+        if (seenRowIds.has(rowId)) {
+          pushError(
+            errors,
+            joinPath(itemPath, "id"),
+            "id",
+            "DUPLICATE_ROW_ID",
+            `Duplicate table row id "${rowId}".`,
+          );
+        } else {
+          seenRowIds.add(rowId);
+        }
+      }
+
+      const cellsPath = joinPath(itemPath, "cells");
+      if (!hasOwn(item, "cells")) {
+        pushError(errors, cellsPath, "cells", "REQUIRED_FIELD", 'Missing required object "cells".');
+      } else if (!isPlainObject(item.cells)) {
+        pushError(errors, cellsPath, "cells", "INVALID_TYPE", 'Expected "cells" to be an object.');
+      } else {
+        const cellKeys = Object.keys(item.cells).sort();
+        for (const cellKey of cellKeys) {
+          const cellPath = joinPath(cellsPath, cellKey);
+          if (cellKey.trim().length === 0) {
+            pushError(
+              errors,
+              cellPath,
+              cellKey,
+              "EMPTY_STRING",
+              "Expected table cell key to be a non-empty string.",
+            );
+            continue;
+          }
+          validateTableCellValue(item.cells[cellKey], cellPath, cellKey, errors);
+        }
+      }
+
+      checkBoolean(item, "selected", itemPath, false, errors);
+      checkLocalizedText(item, "detail", itemPath, false, errors);
+      checkBoolean(item, "disabled", itemPath, false, errors);
+    },
+    errors,
+  );
+
+  checkBoolean(obj, "selectable", "$", false, errors);
+  checkArray(
+    obj,
+    "bulkActions",
+    "$",
+    false,
+    0,
+    (item, itemPath, field) => validateAction(item, itemPath, field, errors),
+    errors,
+  );
+  checkBoolean(obj, "stickyHeader", "$", false, errors);
+  checkBoolean(obj, "stackedMobile", "$", false, errors);
+  checkLocalizedText(obj, "caption", "$", false, errors);
+}
+
 export function validateCardSpec(input: unknown): CardValidationResult {
   const errors: CardValidationError[] = [];
 
@@ -1309,6 +1474,9 @@ export function validateCardSpec(input: unknown): CardValidationResult {
         break;
       case "calendar":
         validateCalendar(input, errors);
+        break;
+      case "table":
+        validateTable(input, errors);
         break;
     }
   }

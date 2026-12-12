@@ -22,10 +22,10 @@ test("card.schema.json parses as valid JSON, targets Draft 2020-12, and matches 
   const schemaArchetypes = schema.$defs?.CardArchetype?.enum;
   assert.ok(Array.isArray(schemaArchetypes), "Expected $defs.CardArchetype.enum array");
   assert.deepEqual(schemaArchetypes, [...CARD_ARCHETYPES]);
-  assert.equal(schemaArchetypes.length, 8);
+  assert.equal(schemaArchetypes.length, 9);
 });
 
-test("card.schema.json defines closed oneOf definitions for all 8 archetypes and all nested objects", () => {
+test("card.schema.json defines closed oneOf definitions for all 9 archetypes and all nested objects", () => {
   const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
 
   assert.ok(Array.isArray(schema.oneOf), "Expected top-level oneOf array");
@@ -72,4 +72,19 @@ test("@cards/core package.json cleanly exports ./schemas/v1/card.schema.json", (
 
   // Verify zero runtime dependencies invariant (AGENTS.md Rule 2)
   assert.equal(pkg.dependencies, undefined, "@cards/core must have zero runtime dependencies");
+});
+
+test("table schema requires at least one column and accepts an empty row set", () => {
+  const { $defs } = JSON.parse(readFileSync(schemaPath, "utf8"));
+  assert.deepEqual($defs.TableCard.required, ["id", "type", "header", "columns", "rows"]);
+  const { columns, rows } = $defs.TableCard.properties;
+  assert.equal(columns.minItems, 1);
+  assert.equal(rows.minItems ?? 0, 0);
+  assert.equal(columns.uniqueItems, true);
+  assert.equal(rows.uniqueItems, true);
+  assert.deepEqual($defs.TableCellValue.oneOf, [
+    { $ref: "#/$defs/LocalizedText" },
+    { $ref: "#/$defs/TableCellObject" },
+  ]);
+  assert.equal($defs.TableCellObject.properties.text.$ref, "#/$defs/LocalizedText");
 });

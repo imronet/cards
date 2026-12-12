@@ -665,6 +665,47 @@ test("empty required arrays and list.maxVisible boundaries are enforced", () => 
   );
 });
 
+test("table validation covers localized cells, minimums, keyed uniqueness, and closed objects", () => {
+  const table = {
+    type: "table",
+    id: "ledger",
+    header: { title: { en: "Ledger", es: "Libro contable" } },
+    caption: { en: "December", es: "Diciembre" },
+    columns: [
+      { key: "name", label: { en: "Name", es: "Nombre" } },
+      { key: "total", label: "Total", align: "right", mono: true },
+    ],
+    rows: [
+      {
+        id: "deposit",
+        cells: {
+          name: { en: "Deposit", es: "Depósito" },
+          total: { text: "$42.00", badge: { label: "Posted", variant: "success" }, tone: "success" },
+        },
+        detail: { en: "Cleared", es: "Confirmado" },
+        selected: true,
+      },
+      { id: "withdrawal", cells: { total: { text: "-$1.00", tone: "danger" } } },
+    ],
+    selectable: true,
+    bulkActions: [{ id: "review", label: "Review" }],
+  };
+  assert.equal(validateCardSpec(table).valid, true);
+  assert.equal(validateCardSpec({ ...table, columns: table.columns.slice(0, 1), rows: [] }).valid, true);
+  for (const [overrides, errorPath, code] of [
+    [{ columns: [] }, "$.columns", "EMPTY_ARRAY"],
+    [{ columns: [...table.columns, { key: "total", label: "Duplicate" }] }, "$.columns[2].key", "DUPLICATE_COLUMN_KEY"],
+    [{ rows: [...table.rows, { id: "deposit", cells: {} }] }, "$.rows[2].id", "DUPLICATE_ROW_ID"],
+    [{ selectible: true }, "$.selectible", "UNKNOWN_PROPERTY"],
+    [{ columns: [{ key: "total", label: "Total", aling: "right" }] }, "$.columns[0].aling", "UNKNOWN_PROPERTY"],
+    [{ rows: [{ id: "row", cells: { total: { text: "10", tones: "success" } } }] }, "$.rows[0].cells.total.tones", "UNKNOWN_PROPERTY"],
+  ]) {
+    const result = validateCardSpec({ ...table, ...overrides });
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((error) => error.path === errorPath && error.code === code), JSON.stringify(result.errors));
+  }
+});
+
 test("assertCardSpec() throws formatted Error listing all validation issues", () => {
   assert.throws(
     () => {

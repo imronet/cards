@@ -24,7 +24,20 @@ export type CardActionEvent =
       lat: number;
       lng: number;
     }
-  | { type: "calendar-select"; cardId: string; date: string; actionId?: string };
+  | { type: "calendar-select"; cardId: string; date: string; actionId?: string }
+  | { type: "table-selection-change"; cardId: string; selectedRowIds: string[] }
+  | {
+      type: "table-bulk-action";
+      cardId: string;
+      actionId: string;
+      selectedRowIds: string[];
+    }
+  | {
+      type: "table-row-expand";
+      cardId: string;
+      rowId: string;
+      expanded: boolean;
+    };
 
 export interface CardsLightboxItem {
   src: string;

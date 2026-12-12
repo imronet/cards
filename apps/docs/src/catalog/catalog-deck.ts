@@ -1011,8 +1011,10 @@ export function createStatePreviewSpec(state: CardState): TelemetryCardSpec {
   return assertCardSpec(spec) as TelemetryCardSpec;
 }
 
-export function createSimulatorCardSpec(archetype: CardArchetype): CardSpec {
-  const sourceByType: Record<CardArchetype, CardSpec> = {
+export type SimulatorArchetype = Exclude<CardArchetype, "table">;
+
+export function createSimulatorCardSpec(archetype: SimulatorArchetype): CardSpec {
+  const sourceByType: Record<SimulatorArchetype, CardSpec> = {
     hero: HERO_CARD,
     telemetry: TELEMETRY_CARD,
     dossier: DOSSIER_CARD,
