@@ -2,7 +2,7 @@
 
 **Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-`v1.1.0` | `9.93 KB gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
+`v1.2.0-alpha.1` | `9 918 bytes gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
 
 [Catálogo en Vivo](https://cards.ronet.site/#catalog) | [Playground JSON](https://cards.ronet.site/#playground) | [Manual Open-Source](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
@@ -37,7 +37,7 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 +-----------------------------------------------------------------------+
 |  @cards/css     Cascada de 5 @layer, tokens Mythic Signal 02,         |
 |                 Dark/Light + Signal/Transit/Monochrome, @container,   |
-|                 8 arquetipos + controles de formulario y PWA móvil    |
+|                 9 arquetipos + controles de formulario y PWA móvil    |
 +-----------------------------------------------------------------------+
 ```
 
@@ -45,13 +45,13 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 
 | Workspace | Paquete | Versión | Rol |
 | --- | --- | --- | --- |
-| `packages/css` | `@cards/css` | `1.1.0` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 8 arquetipos y controles de formulario/navegación/PWA |
-| `packages/core` | `@cards/core` | `1.1.0` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
-| `packages/vanilla` | `@cards/vanilla` | `1.1.0` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`) |
-| `packages/react` | `@cards/react` | `1.1.0` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsOverlay>`, 6 hooks y controles accesibles) |
-| `apps/docs` | `@cards/docs` | `1.1.0` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
+| `packages/css` | `@cards/css` | `1.2.0-alpha.1` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 9 arquetipos (incl. `.cards-table`) y controles de formulario/navegación/PWA |
+| `packages/core` | `@cards/core` | `1.2.0-alpha.1` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
+| `packages/vanilla` | `@cards/vanilla` | `1.2.0-alpha.1` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`, `renderTableCard`/`mountTableCard`) |
+| `packages/react` | `@cards/react` | `1.2.0-alpha.1` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsTable>`, `<CardsOverlay>`, 6 hooks y controles accesibles) |
+| `apps/docs` | `@cards/docs` | `1.2.0-alpha.1` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
 
-## Los 8 Arquetipos, Micro-Primitivas y Controles
+## Los 9 Arquetipos, Micro-Primitivas y Controles
 
 | Arquetipo | Uso Principal | Adaptación por Contenedor (`@container cards-surface`) |
 | --- | --- | --- |
@@ -63,6 +63,7 @@ C.A.R.D.S. es un sistema de diseño **CSS-first**, **guiado por JSON Schema** y 
 | `gallery` | Láminas multimedia con lightbox accesible integrado | 1 col `< 22rem`, 2 cols `>= 22rem`, 3 cols `>= 40rem` |
 | `map` | Coordenadas, waypoints, iframe o slot `map-canvas` | Marco adaptativo + chips interactivos de waypoints |
 | `calendar` | Matriz de 7 columnas con estados semánticos por día | Grilla sin desborde `min-width: 0` + leyenda |
+| `table` | Tabla de datos y libro contable con selección masiva | Encabezado fijo, detalles expandibles y filas apiladas en espacios estrechos |
 
 Micro-primitivas compartidas disponibles en cualquier tarjeta: **Callout** (`.cards-callout`), **Meta Strip** (`.cards-meta-strip`) y **Note** (`.cards-note`).
 
@@ -178,7 +179,7 @@ Ejecutar el sitio local de documentación (Catálogo, Playground y Manual):
 pnpm --filter @cards/docs dev
 ```
 
-`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.1.0`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
+`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.2.0-alpha.1`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
 
 ## Licencia
 

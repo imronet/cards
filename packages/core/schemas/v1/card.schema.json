@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cards.ronet.site/schemas/v1/card.schema.json",
   "title": "C.A.R.D.S. Card Schema v1",
-  "description": "Strict Draft 2020-12 JSON Schema for all 8 C.A.R.D.S. card archetypes.",
+  "description": "Strict Draft 2020-12 JSON Schema for all 9 C.A.R.D.S. card archetypes.",
   "type": "object",
   "required": ["id", "type", "header"],
   "properties": {
@@ -18,7 +18,8 @@
     { "$ref": "#/$defs/StepCard" },
     { "$ref": "#/$defs/GalleryCard" },
     { "$ref": "#/$defs/MapCard" },
-    { "$ref": "#/$defs/CalendarCard" }
+    { "$ref": "#/$defs/CalendarCard" },
+    { "$ref": "#/$defs/TableCard" }
   ],
   "$defs": {
     "NonEmptyString": {
@@ -81,7 +82,8 @@
         "step",
         "gallery",
         "map",
-        "calendar"
+        "calendar",
+        "table"
       ]
     },
     "CardZone": {
@@ -143,6 +145,10 @@
     "CalendarDayStatus": {
       "type": "string",
       "enum": ["default", "active", "rest", "selected", "today", "outside"]
+    },
+    "TableColumnAlign": {
+      "type": "string",
+      "enum": ["left", "center", "right"]
     },
     "Latitude": {
       "type": "number",
@@ -798,6 +804,107 @@
           "minItems": 1,
           "items": { "$ref": "#/$defs/CalendarDay" }
         }
+      }
+    },
+    "TableColumn": {
+      "type": "object",
+      "required": ["key", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/NonEmptyString" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "align": { "$ref": "#/$defs/TableColumnAlign" },
+        "mono": { "type": "boolean" },
+        "width": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "TableCellObject": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "$ref": "#/$defs/LocalizedText" },
+        "badge": { "$ref": "#/$defs/CardBadge" },
+        "tone": { "$ref": "#/$defs/SemanticVariant" }
+      }
+    },
+    "TableCellValue": {
+      "oneOf": [
+        { "$ref": "#/$defs/LocalizedText" },
+        { "$ref": "#/$defs/TableCellObject" }
+      ]
+    },
+    "TableCellMap": {
+      "type": "object",
+      "patternProperties": {
+        "\\S": { "$ref": "#/$defs/TableCellValue" }
+      },
+      "additionalProperties": false
+    },
+    "TableRow": {
+      "type": "object",
+      "required": ["id", "cells"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "cells": { "$ref": "#/$defs/TableCellMap" },
+        "selected": { "type": "boolean" },
+        "detail": { "$ref": "#/$defs/LocalizedText" },
+        "disabled": { "type": "boolean" }
+      }
+    },
+    "TableCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "columns", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "table" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "$comment": "@cards/core also enforces unique key values across columns.",
+          "items": { "$ref": "#/$defs/TableColumn" }
+        },
+        "rows": {
+          "type": "array",
+          "uniqueItems": true,
+          "$comment": "@cards/core also enforces unique id values across rows.",
+          "items": { "$ref": "#/$defs/TableRow" }
+        },
+        "selectable": { "type": "boolean" },
+        "bulkActions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardAction" }
+        },
+        "stickyHeader": { "type": "boolean" },
+        "stackedMobile": { "type": "boolean" },
+        "caption": { "$ref": "#/$defs/LocalizedText" }
       }
     }
   }

@@ -35,6 +35,9 @@ test("7. Minified @cards/vanilla renderer bundle stays strictly under 10 KB gzip
   assert.equal(typeof mod.attachTooltip, "function");
   assert.equal(typeof mod.attachListFilter, "function");
   assert.equal(typeof mod.createCardsPreferences, "function");
+  assert.equal("renderTableCard" in mod, false);
+  assert.equal("mountTableCard" in mod, false);
+  assert.doesNotMatch(buf.toString(), /cards-table__bulk-bar/);
 
   const doc = createMockDocument();
   const host = doc.createElement("div");

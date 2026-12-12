@@ -32,6 +32,7 @@ export {
   LOCALE_KEY_PATTERN,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
+  TABLE_COLUMN_ALIGNS,
 } from "./types.js";
 
 export type {
@@ -104,6 +105,12 @@ export type {
   StepField,
   StepFieldKind,
   StepSection,
+  TableCardSpec,
+  TableCellObject,
+  TableCellValue,
+  TableColumn,
+  TableColumnAlign,
+  TableRow,
   TelemetryCardSpec,
   TelemetryKpi,
   TelemetryMeter,

@@ -257,3 +257,105 @@ export function reduceToastQueue<T extends { id: string }>(
       return [];
   }
 }
+
+export interface TableRowIdentity {
+  readonly id: string;
+  readonly disabled?: boolean | undefined;
+  readonly selected?: boolean | undefined;
+}
+
+export interface TableSelectionSummary {
+  readonly selectedCount: number;
+  readonly selectableCount: number;
+  readonly allSelected: boolean;
+  readonly indeterminate: boolean;
+}
+
+export function getInitialTableSelection(
+  rows: readonly TableRowIdentity[],
+): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (row.selected === true && row.disabled !== true && !seen.has(row.id)) {
+      seen.add(row.id);
+      out.push(row.id);
+    }
+  }
+  return out;
+}
+
+export function getTableSelectionState(
+  selectedIds: readonly string[],
+  rows: readonly TableRowIdentity[],
+): TableSelectionSummary {
+  const selectedSet = new Set(selectedIds);
+  let selectableCount = 0;
+  let selectedCount = 0;
+
+  for (const row of rows) {
+    if (row.disabled !== true) {
+      selectableCount += 1;
+      if (selectedSet.has(row.id)) {
+        selectedCount += 1;
+      }
+    }
+  }
+
+  return {
+    selectedCount,
+    selectableCount,
+    allSelected: selectableCount > 0 && selectedCount === selectableCount,
+    indeterminate: selectedCount > 0 && selectedCount < selectableCount,
+  };
+}
+
+export function toggleTableRowSelection(
+  selectedIds: readonly string[],
+  rowId: string,
+  rows: readonly TableRowIdentity[],
+): string[] {
+  const target = rows.find((row) => row.id === rowId);
+  if (!target || target.disabled === true) {
+    return [...selectedIds];
+  }
+
+  const nextSet = new Set(selectedIds);
+  if (nextSet.has(rowId)) {
+    nextSet.delete(rowId);
+  } else {
+    nextSet.add(rowId);
+  }
+
+  const ordered: string[] = [];
+  for (const row of rows) {
+    if (row.disabled !== true && nextSet.has(row.id)) {
+      ordered.push(row.id);
+    }
+  }
+  return ordered;
+}
+
+export function toggleAllTableRowsSelection(
+  selectedIds: readonly string[],
+  rows: readonly TableRowIdentity[],
+): string[] {
+  const summary = getTableSelectionState(selectedIds, rows);
+  if (summary.selectableCount === 0 || summary.allSelected) {
+    return [];
+  }
+  return rows.filter((row) => row.disabled !== true).map((row) => row.id);
+}
+
+export function toggleTableRowExpanded(
+  expandedIds: readonly string[],
+  rowId: string,
+): string[] {
+  const next = new Set(expandedIds);
+  if (next.has(rowId)) {
+    next.delete(rowId);
+  } else {
+    next.add(rowId);
+  }
+  return Array.from(next);
+}

@@ -8,5 +8,5 @@ const SEMVER_RE =
 test("@cards/core exports a valid SemVer CARDS_VERSION string", () => {
   assert.equal(typeof CARDS_VERSION, "string");
   assert.match(CARDS_VERSION, SEMVER_RE);
-  assert.equal(CARDS_VERSION, "1.1.0");
+  assert.equal(CARDS_VERSION, "1.2.0-alpha.1");
 });

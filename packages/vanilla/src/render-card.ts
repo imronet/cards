@@ -45,11 +45,12 @@ const statusAttr = (variant?: string): AttrMap | undefined =>
 const formatCoords = (lat: number, lng: number): string =>
   `${Math.abs(lat).toFixed(4)} ${lat >= 0 ? "N" : "S"}, ${Math.abs(lng).toFixed(4)} ${lng >= 0 ? "E" : "W"}`;
 
-function renderCardElement(
+export function renderCardElement(
   doc: Document,
   spec: CardSpec,
   opts: MountCardOptions,
   scope: CleanupScope,
+  renderTable?: (root: HTMLElement) => HTMLElement,
 ): HTMLElement {
   const state = spec.state ?? "ready";
   const disabled = state === "disabled";
@@ -309,7 +310,7 @@ function renderCardElement(
     append(header, tools);
   }
 
-  if (state === "loading") {
+  if (!renderTable && state === "loading") {
     append(
       body,
       append(
@@ -320,7 +321,7 @@ function renderCardElement(
         h("div", "cards-skeleton__block"),
       ),
     );
-  } else if (state === "empty") {
+  } else if (!renderTable && state === "empty") {
     const empty = append(
       h("div", "cards-empty"),
       emptySpec?.code !== undefined && h("p", "cards-empty__code", sanitizePlainText(emptySpec.code)),
@@ -339,6 +340,11 @@ function renderCardElement(
     }
 
     switch (spec.type) {
+      case "table":
+        if (renderTable) {
+          append(body, renderTable(root));
+        }
+        break;
       case "hero":
         if (spec.badges?.length) {
           append(body, append(h("div", "cards-hero__meta"), ...spec.badges.map(renderBadge)));

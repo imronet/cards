@@ -669,7 +669,7 @@ export function CardsCard({
     footer !== undefined || footerSlot !== undefined || footerContent !== undefined;
 
   const renderBodyContent = () => {
-    if (state === "loading") {
+    if (state === "loading" && archetype !== "table") {
       return (
         <div className="cards-skeleton" role="status" aria-label="Loading">
           <div className="cards-skeleton__line cards-skeleton__line--title" />
@@ -680,7 +680,7 @@ export function CardsCard({
       );
     }
 
-    if (state === "empty") {
+    if (state === "empty" && archetype !== "table") {
       return (
         <div className="cards-empty">
           {emptyState?.code !== undefined && (

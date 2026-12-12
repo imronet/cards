@@ -70,6 +70,7 @@ export interface CatalogCopy {
   archetypeGallery: string;
   archetypeMap: string;
   archetypeCalendar: string;
+  archetypeTable: string;
   archetypeList: string;
   footerContract: string;
   footerSchemasLabel: string;
@@ -206,6 +207,7 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     archetypeGallery: "Gallery",
     archetypeMap: "Map",
     archetypeCalendar: "Calendar",
+    archetypeTable: "Data Table",
     archetypeList: "List",
     footerContract: "MYTHIC SIGNAL 02 // 100% JSON-DRIVEN VIA @cards/vanilla",
     footerSchemasLabel: "LIVE SCHEMAS",
@@ -344,6 +346,7 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     archetypeGallery: "Galería",
     archetypeMap: "Mapa",
     archetypeCalendar: "Calendario",
+    archetypeTable: "Tabla de datos",
     archetypeList: "Lista",
     footerContract: "MYTHIC SIGNAL 02 // 100% GUIADO POR JSON CON @cards/vanilla",
     footerSchemasLabel: "ESQUEMAS EN VIVO",
@@ -441,6 +444,8 @@ export function getArchetypeLabel(
       return copy.archetypeMap;
     case "calendar":
       return copy.archetypeCalendar;
+    case "table":
+      return copy.archetypeTable;
     case "list":
       return copy.archetypeList;
   }

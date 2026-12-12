@@ -244,6 +244,7 @@ test("static source hygiene: zero dangerouslySetInnerHTML, zero innerHTML, and p
   for (const clientFile of [
     "primitives.tsx",
     "archetypes.tsx",
+    "table.tsx",
     "views.tsx",
     "overlay.tsx",
     "hooks.ts",

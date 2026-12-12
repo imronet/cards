@@ -23,6 +23,7 @@ export const CARD_ARCHETYPES = [
   "gallery",
   "map",
   "calendar",
+  "table",
 ] as const;
 
 export const CARD_STANDARD_SLOT_NAMES = ["header-actions", "body-inject", "footer"] as const;
@@ -59,6 +60,7 @@ export const CALENDAR_DAY_STATUSES = [
   "today",
   "outside",
 ] as const;
+export const TABLE_COLUMN_ALIGNS = ["left", "center", "right"] as const;
 
 export type CardArchetype = (typeof CARD_ARCHETYPES)[number];
 export type CardStandardSlotName = (typeof CARD_STANDARD_SLOT_NAMES)[number];
@@ -78,6 +80,7 @@ export type GalleryAspectRatio = (typeof GALLERY_ASPECT_RATIOS)[number];
 export type CalendarWeekStart = (typeof CALENDAR_WEEK_STARTS)[number];
 export type CalendarLegendVariant = (typeof CALENDAR_LEGEND_VARIANTS)[number];
 export type CalendarDayStatus = (typeof CALENDAR_DAY_STATUSES)[number];
+export type TableColumnAlign = (typeof TABLE_COLUMN_ALIGNS)[number];
 
 export type LocalizedTextMap = Record<string, string>;
 export type LocalizedText = string | LocalizedTextMap;
@@ -351,6 +354,41 @@ export interface CalendarCardSpec extends CardBaseSpec {
   days: CalendarDay[];
 }
 
+export interface TableColumn {
+  key: string;
+  label: LocalizedText;
+  align?: TableColumnAlign;
+  mono?: boolean;
+  width?: string;
+}
+
+export interface TableCellObject {
+  text: LocalizedText;
+  badge?: CardBadge;
+  tone?: SemanticVariant;
+}
+
+export type TableCellValue = LocalizedText | TableCellObject;
+
+export interface TableRow {
+  id: string;
+  cells: Record<string, TableCellValue>;
+  selected?: boolean;
+  detail?: LocalizedText;
+  disabled?: boolean;
+}
+
+export interface TableCardSpec extends CardBaseSpec {
+  type: "table";
+  columns: TableColumn[];
+  rows: TableRow[];
+  selectable?: boolean;
+  bulkActions?: CardAction[];
+  stickyHeader?: boolean;
+  stackedMobile?: boolean;
+  caption?: LocalizedText;
+}
+
 export type CardSpec =
   | HeroCardSpec
   | TelemetryCardSpec
@@ -359,7 +397,8 @@ export type CardSpec =
   | StepCardSpec
   | GalleryCardSpec
   | MapCardSpec
-  | CalendarCardSpec;
+  | CalendarCardSpec
+  | TableCardSpec;
 
 export type CardValidationErrorCode =
   | "INVALID_TYPE"
@@ -376,7 +415,9 @@ export type CardValidationErrorCode =
   | "INVALID_SLOT"
   | "INVALID_LOCALE"
   | "EMPTY_LOCALIZED_TEXT"
-  | "UNSAFE_URL";
+  | "UNSAFE_URL"
+  | "DUPLICATE_COLUMN_KEY"
+  | "DUPLICATE_ROW_ID";
 
 export interface CardValidationError {
   path: string;

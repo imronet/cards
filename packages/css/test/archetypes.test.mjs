@@ -56,7 +56,7 @@ test("dist/cards.css places @layer cards.components after @layer cards.layout wi
   );
 });
 
-test("dist/cards.css defines shared anatomy, all 8 archetypes, 3 micro-primitives, and operational states", () => {
+test("dist/cards.css defines shared anatomy, all 9 archetypes, 3 micro-primitives, and operational states", () => {
   const css = readFileSync(distCardsPath, "utf8");
   const componentBlocks = extractLayerBlocks(css, "cards.components");
 
@@ -154,6 +154,16 @@ test("dist/cards.css defines shared anatomy, all 8 archetypes, 3 micro-primitive
     '[aria-current="date"]',
     ".cards-calendar__dot",
     ".cards-calendar__legend",
+    // 9. Data Table / Financial Ledger
+    ".cards-table",
+    ".cards-table__th--right",
+    ".cards-table__cell--num",
+    ".cards-table__checkbox-wrap",
+    ".cards-table__expand-btn",
+    ".cards-table__detail-row[hidden]",
+    ".cards-table__bulk-bar",
+    ".cards-table__skeleton-row",
+    ".cards-table__empty-row",
     // Micro-primitives: Callout, Meta Strip, Note
     ".cards-callout",
     ".cards-callout--info",
