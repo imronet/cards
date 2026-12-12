@@ -38,6 +38,9 @@ test("7. Minified @cards/vanilla renderer bundle stays strictly under 10 KB gzip
   assert.equal("renderTableCard" in mod, false);
   assert.equal("mountTableCard" in mod, false);
   assert.equal("attachDropzone" in mod, false);
+  assert.equal("renderMediaCard" in mod, false);
+  assert.equal("mountMediaCard" in mod, false);
+  assert.doesNotMatch(buf.toString(), /cards-media__items/);
   assert.doesNotMatch(buf.toString(), /cards-table__bulk-bar/);
   assert.doesNotMatch(buf.toString(), /data-cards-drop-state/);
 

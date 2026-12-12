@@ -19,7 +19,8 @@
     { "$ref": "#/$defs/GalleryCard" },
     { "$ref": "#/$defs/MapCard" },
     { "$ref": "#/$defs/CalendarCard" },
-    { "$ref": "#/$defs/TableCard" }
+    { "$ref": "#/$defs/TableCard" },
+    { "$ref": "#/$defs/MediaCard" }
   ],
   "$defs": {
     "NonEmptyString": {
@@ -83,7 +84,8 @@
         "gallery",
         "map",
         "calendar",
-        "table"
+        "table",
+        "media"
       ]
     },
     "CardZone": {
@@ -905,6 +907,67 @@
         "stickyHeader": { "type": "boolean" },
         "stackedMobile": { "type": "boolean" },
         "caption": { "$ref": "#/$defs/LocalizedText" }
+      }
+    },
+    "MediaItem": {
+      "type": "object",
+      "required": ["id", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/NonEmptyString" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "subtitle": { "$ref": "#/$defs/LocalizedText" },
+        "meta": { "$ref": "#/$defs/LocalizedText" },
+        "coverUrl": { "$ref": "#/$defs/NonEmptyString" },
+        "coverAlt": { "$ref": "#/$defs/LocalizedText" },
+        "badge": { "$ref": "#/$defs/CardBadge" },
+        "playable": { "type": "boolean" },
+        "playbackState": { "enum": ["idle", "loading", "playing"] },
+        "actionLabel": { "$ref": "#/$defs/LocalizedText" },
+        "actionId": { "$ref": "#/$defs/NonEmptyString" },
+        "externalUrl": { "$ref": "#/$defs/NonEmptyString" }
+      }
+    },
+    "MediaCard": {
+      "type": "object",
+      "required": ["id", "type", "header", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "$ref": "#/$defs/NonEmptyString" },
+        "id": { "$ref": "#/$defs/CardId" },
+        "type": { "const": "media" },
+        "zone": { "$ref": "#/$defs/CardZone" },
+        "tile": { "$ref": "#/$defs/CardTile" },
+        "density": { "$ref": "#/$defs/CardDensity" },
+        "tone": { "$ref": "#/$defs/CardTone" },
+        "priority": { "$ref": "#/$defs/CardPriority" },
+        "collapsible": { "type": "boolean" },
+        "defaultCollapsed": { "type": "boolean" },
+        "collapsedSummary": { "$ref": "#/$defs/LocalizedText" },
+        "expandable": { "type": "boolean" },
+        "state": { "$ref": "#/$defs/CardState" },
+        "slots": { "$ref": "#/$defs/CardSlots" },
+        "header": { "$ref": "#/$defs/CardHeader" },
+        "metaStrip": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardMetaItem" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CardCallout" }
+        },
+        "note": { "$ref": "#/$defs/CardNote" },
+        "emptyState": { "$ref": "#/$defs/CardEmptyState" },
+        "footer": { "$ref": "#/$defs/CardFooter" },
+        "variant": { "enum": ["grid-2x2", "list-compact"], "default": "grid-2x2" },
+        "aspectRatio": { "enum": ["1:1", "2:3", "16:9"], "default": "1:1" },
+        "maxItems": { "type": "integer", "minimum": 1 },
+        "items": {
+          "type": "array",
+          "uniqueItems": true,
+          "$comment": "@cards/core also enforces unique id values across items.",
+          "items": { "$ref": "#/$defs/MediaItem" }
+        }
       }
     }
   }

@@ -123,7 +123,7 @@ export function mountCqiSimulator(
 
   const archetypeButtons = new Map<CardArchetype, HTMLButtonElement>();
   for (const arch of CARD_ARCHETYPES) {
-    if (arch === "table") continue;
+    if (arch === "table" || arch === "media") continue;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cards-button cards-button--sm";

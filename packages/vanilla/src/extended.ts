@@ -18,6 +18,8 @@ export { normalizeQuery };
 export { attachDropzone } from "./dropzone.js";
 export type { AttachDropzoneOptions, DropzoneHandle } from "./dropzone.js";
 export { mountTableCard, renderTableCard } from "./table.js";
+export { mountMediaCard, renderMediaCard } from "./media.js";
+export type { MountedMediaCardHandle, MountMediaCardOptions, RenderMediaCardOptions } from "./media.js";
 export type { MountedTableCardHandle, MountTableCardOptions, RenderTableCardOptions } from "./table.js";
 
 export const CARDS_EXTENDED_VERSION = CARDS_VERSION;

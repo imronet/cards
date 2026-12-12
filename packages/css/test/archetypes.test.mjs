@@ -56,7 +56,7 @@ test("dist/cards.css places @layer cards.components after @layer cards.layout wi
   );
 });
 
-test("dist/cards.css defines shared anatomy, all 9 archetypes, 3 micro-primitives, and operational states", () => {
+test("dist/cards.css defines shared anatomy, all 10 archetypes, 3 micro-primitives, and operational states", () => {
   const css = readFileSync(distCardsPath, "utf8");
   const componentBlocks = extractLayerBlocks(css, "cards.components");
 
@@ -164,6 +164,15 @@ test("dist/cards.css defines shared anatomy, all 9 archetypes, 3 micro-primitive
     ".cards-table__bulk-bar",
     ".cards-table__skeleton-row",
     ".cards-table__empty-row",
+    ".cards-media",
+    ".cards-media--grid-2x2",
+    ".cards-media--list-compact",
+    ".cards-media__cover--square",
+    ".cards-media__cover--poster",
+    ".cards-media__cover--wide",
+    ".cards-media__badge",
+    ".cards-media__actions",
+    ".cards-media__play",
     // Micro-primitives: Callout, Meta Strip, Note
     ".cards-callout",
     ".cards-callout--info",
@@ -270,6 +279,18 @@ test("dist/cards.css includes the modal and dropzone contract in the declared la
   }
   assert.match(components, /\.cards-dropzone__target:has\(\.cards-dropzone__input:focus-visible\)/);
   assert.match(components, /\.cards-dropzone__files\s*\{/);
+});
+
+test("media changes column count at 20rem and keeps controls accessible in compact rows", () => {
+  const css = readFileSync(resolve(archetypesDir, "media.css"), "utf8");
+  assert.match(css, /\.cards-media__items\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(css, /@container cards-surface \(min-width: 20rem\)\s*\{\s*\.cards-media--grid-2x2 .cards-media__items\s*\{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.cards-media__actions > :is\(button, a\)\s*\{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
+  assert.match(css, /\.cards-media__actions\s*\{[^}]*flex-shrink: 0;/);
+  assert.match(css, /text-overflow: ellipsis;/);
+  assert.match(css, /font-variant-numeric: tabular-nums;/);
+  assert.match(css, /\.cards-media__play svg\s*\{[^}]*stroke-width: 1\.5px;/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
 });
 
 test("dist/cards.css contains zero hardcoded hex colors outside @layer cards.tokens", () => {

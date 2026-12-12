@@ -82,6 +82,8 @@ export type {
 } from "./archetypes.js";
 
 export { CardsTable } from "./table.js";
+export { CardsMediaGrid } from "./media.js";
+export type { CardsMediaGridProps } from "./media.js";
 export type { CardsTableProps, CardsTableSortState } from "./table.js";
 
 export { CardView, DeckView } from "./views.js";

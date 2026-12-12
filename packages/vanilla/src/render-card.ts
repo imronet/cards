@@ -50,9 +50,10 @@ export function renderCardElement(
   spec: CardSpec,
   opts: MountCardOptions,
   scope: CleanupScope,
-  renderTable?: (root: HTMLElement) => HTMLElement,
+  renderExtended?: (root: HTMLElement) => HTMLElement,
 ): HTMLElement {
   const state = spec.state ?? "ready";
+  const tableOwnsState = spec.type === "table" && renderExtended !== undefined;
   const disabled = state === "disabled";
   const cardId = spec.id;
   const h = <K extends keyof HTMLElementTagNameMap>(
@@ -310,7 +311,7 @@ export function renderCardElement(
     append(header, tools);
   }
 
-  if (!renderTable && state === "loading") {
+  if (!tableOwnsState && state === "loading") {
     append(
       body,
       append(
@@ -321,7 +322,7 @@ export function renderCardElement(
         h("div", "cards-skeleton__block"),
       ),
     );
-  } else if (!renderTable && state === "empty") {
+  } else if (!tableOwnsState && state === "empty") {
     const empty = append(
       h("div", "cards-empty"),
       emptySpec?.code !== undefined && h("p", "cards-empty__code", sanitizePlainText(emptySpec.code)),
@@ -341,8 +342,9 @@ export function renderCardElement(
 
     switch (spec.type) {
       case "table":
-        if (renderTable) {
-          append(body, renderTable(root));
+      case "media":
+        if (renderExtended) {
+          append(body, renderExtended(root));
         }
         break;
       case "hero":

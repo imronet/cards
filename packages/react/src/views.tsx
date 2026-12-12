@@ -17,6 +17,7 @@ import type { SharedArchetypeCardProps } from "./archetypes.js";
 import { cx } from "./internal.js";
 import { CardsBento, CardsStack, CardsWorkspace } from "./primitives.js";
 import { CardsTable } from "./table.js";
+import { CardsMediaGrid } from "./media.js";
 import type { CardActionEvent, CardSlotMap } from "./types.js";
 
 export interface CardViewProps {
@@ -154,6 +155,20 @@ export function CardView({
           weekStartsOn={spec.weekStartsOn}
           legend={spec.legend}
           days={spec.days}
+        />
+      );
+    case "media":
+      return (
+        <CardsMediaGrid
+          {...shared}
+          items={spec.items}
+          variant={spec.variant}
+          aspectRatio={spec.aspectRatio}
+          maxItems={spec.maxItems}
+          onPlayToggle={onAction && ((item) =>
+            onAction({ type: "media-play-toggle", cardId: spec.id, itemId: item.id }))}
+          onItemAction={onAction && ((item) =>
+            onAction({ type: "media-item-action", cardId: spec.id, itemId: item.id, actionId: item.actionId }))}
         />
       );
     case "table":
