@@ -23,7 +23,13 @@ export function generateVanillaSnippet(
   options?: SnippetOptions,
 ): string {
   const locale = options?.locale ?? "en";
-  const mountFn = kind === "deck" ? "mountDeck" : "mountCard";
+  const deck = kind === "deck" ? parsedSpec as DeckSpec : null;
+  const cards = deck?.layout === "workspace-65-35"
+    ? [...deck.zones.primary, ...deck.zones.secondary]
+    : deck?.cards ?? [parsedSpec as CardSpec];
+  const extended = cards.some(({ type }) => type === "table" || type === "media" || type === "stream");
+  const mountFn = kind === "deck" ? "mountDeck" : extended ? "mountExtendedCard" : "mountCard";
+  const coreImports = mountFn === "mountExtendedCard" ? "createOverlayController" : `createOverlayController, ${mountFn}`;
   const specVar = kind === "deck" ? "deckSpec" : "cardSpec";
   const formattedJson = escapeScriptClose(JSON.stringify(parsedSpec, null, 2));
   const theme =
@@ -51,7 +57,8 @@ export function generateVanillaSnippet(
     '    <div id="cards-root" class="cards-canvas"></div>',
     '    <script type="module">',
     '      import "@cards/css";',
-    `      import { createOverlayController, ${mountFn} } from "@cards/vanilla";`,
+    `      import { ${coreImports} } from "@cards/vanilla";`,
+    ...(extended ? ['      import { mountExtendedCard } from "@cards/vanilla/extended";'] : []),
     "",
     `      const ${specVar} = ${indentBlock(formattedJson, 6).trimStart()};`,
     "",
@@ -61,6 +68,7 @@ export function generateVanillaSnippet(
     `      const handle = ${mountFn}(root, ${specVar}, {`,
     `        locale: "${locale}",`,
     '        fallbackLocale: "en",',
+    ...(extended && kind === "deck" ? ["        mountCard: mountExtendedCard,"] : []),
     "        onAction(event) {",
     "          overlay.handleAction(event, handle.element);",
     "        },",

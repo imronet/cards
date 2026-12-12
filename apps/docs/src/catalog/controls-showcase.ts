@@ -18,43 +18,45 @@ import {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const STATION_OPTIONS: readonly VanillaComboboxOption[] = [
+const STATIONS = [
   {
-    value: "portal-norte",
-    label: "Portal del Norte",
+    value: "north-portal",
+    label: { en: "North Portal", es: "Portal Norte" },
     code: "B01",
-    meta: "Autonorte",
-    keywords: ["norte", "troncal", "portal"],
+    meta: { en: "Trunk A", es: "Troncal A" },
   },
   {
-    value: "estacion-cad",
-    label: "Estación CAD",
+    value: "relay-station",
+    label: { en: "Relay Station", es: "Estación Relevo" },
     code: "E42",
-    meta: "NQS Central",
-    keywords: ["estacion", "centro", "nqs"],
+    meta: { en: "Central branch", es: "Ramal central" },
   },
   {
-    value: "bogota-calle-26",
-    label: "Bogotá — Calle 26",
+    value: "meridian",
+    label: { en: "Meridian Terminal", es: "Terminal Meridión" },
     code: "K10",
-    meta: "El Dorado",
-    keywords: ["bogota", "dorado", "aeropuerto"],
+    meta: { en: "Aerial branch", es: "Ramal aéreo" },
   },
   {
-    value: "hospital-san-jose",
-    label: "Hospital San José",
+    value: "south-junction",
+    label: { en: "South Junction", es: "Cruce Sur" },
     code: "A60",
-    meta: "Caracas Sur",
-    keywords: ["san jose", "salud", "caracas"],
+    meta: { en: "Trunk B", es: "Troncal B" },
   },
   {
-    value: "universidades-aguas",
-    label: "Universidades — Aguas",
+    value: "phase-depot",
+    label: { en: "Phase Depot", es: "Terminal Fase" },
     code: "J02",
-    meta: "Eje Ambiental",
-    keywords: ["aguas", "centro", "universidades"],
+    meta: { en: "Feeder branch", es: "Ramal alimentador" },
   },
 ];
+
+function getStationOptions(locale: CatalogLocale): VanillaComboboxOption[] {
+  return STATIONS.map(({ value, code, label, meta }) => ({
+    value, code, label: label[locale], meta: meta[locale],
+    keywords: [label.en, label.es],
+  }));
+}
 
 const TOAST_VARIANTS: readonly VanillaToastVariant[] = [
   "success",
@@ -106,7 +108,7 @@ export function mountControlsShowcase(
 ): ControlsShowcaseHandle {
   let locale: CatalogLocale = opts.locale;
   let activeTabId = "trunk";
-  let selectedStationValue = "portal-norte";
+  let selectedStationValue = "north-portal";
   let sliderMinutes = 20;
   let switchEnabled = false;
   let toastCount = 0;
@@ -503,7 +505,7 @@ export function mountControlsShowcase(
   // --- Helpers ---
   const updateComboboxReadout = (): void => {
     const copy = getCatalogCopy(locale);
-    const match = STATION_OPTIONS.find((opt) => opt.value === selectedStationValue);
+    const match = getStationOptions(locale).find((opt) => opt.value === selectedStationValue);
     if (match) {
       comboboxReadout.textContent = formatTemplate(copy.controlsComboboxSelected, {
         label: match.label,
@@ -577,7 +579,7 @@ export function mountControlsShowcase(
 
     comboboxHandle?.destroy();
     comboboxHandle = attachCombobox(comboboxRoot, {
-      options: STATION_OPTIONS,
+      options: getStationOptions(locale),
       initialValue: selectedStationValue,
       emptyText: copy.controlsComboboxEmpty,
       onSelect: (value, option) => {

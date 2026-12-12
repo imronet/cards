@@ -1,4 +1,10 @@
 import { CARDS_VERSION, normalizeQuery } from "@cards/core";
+import type { CardSpec } from "@cards/core";
+import { mountMediaCard } from "./media.js";
+import { mountCard } from "./render-card.js";
+import { mountStreamCard } from "./stream.js";
+import { mountTableCard } from "./table.js";
+import type { MountCardOptions } from "./types.js";
 import {
   append,
   attr,
@@ -23,6 +29,16 @@ export { attachComposer, mountStreamCard, renderStreamCard } from "./stream.js";
 export type { AttachComposerOptions, ComposerHandle, MountedStreamCardHandle, MountStreamCardOptions, RenderStreamCardOptions } from "./stream.js";
 export type { MountedMediaCardHandle, MountMediaCardOptions, RenderMediaCardOptions } from "./media.js";
 export type { MountedTableCardHandle, MountTableCardOptions, RenderTableCardOptions } from "./table.js";
+
+/** Mount any v1 archetype, either directly or as the card renderer for mountDeck. */
+export function mountExtendedCard(target: HTMLElement, spec: CardSpec, options: MountCardOptions = {}) {
+  switch (spec.type) {
+    case "table": return mountTableCard(target, spec, options);
+    case "media": return mountMediaCard(target, spec, options);
+    case "stream": return mountStreamCard(target, spec, options);
+    default: return mountCard(target, spec, options);
+  }
+}
 
 export const CARDS_EXTENDED_VERSION = CARDS_VERSION;
 

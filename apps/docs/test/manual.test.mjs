@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  CARD_ARCHETYPES,
   validateCardSpec,
   validateDeckSpec,
 } from "../../../packages/core/dist/index.js";
@@ -153,6 +154,19 @@ test("every JSON example embedded in the manual validates against @cards/core wi
   }
 
   assert.ok(validatedCount >= 4, `Expected at least 4 validated JSON examples, found ${validatedCount}`);
+});
+
+test("manual references all 11 archetypes and documents the extended migration path", () => {
+  const { MANUAL_CHAPTERS } = manualMod;
+  const archetypes = MANUAL_CHAPTERS.find(({ id }) => id === "ch-archetypes");
+  const reference = archetypes.blocks.find(({ type }) => type === "table");
+  for (const locale of ["en", "es"]) {
+    assert.deepEqual(reference.rows.map(([name]) => name[locale]).sort(), [...CARD_ARCHETYPES].sort());
+  }
+  const text = JSON.stringify(MANUAL_CHAPTERS);
+  for (const topic of [".cards-modal", ".cards-dropzone", "NESTED_STREAM_FORBIDDEN", "Incremental Migration Guide", "Guía de migración gradual"]) {
+    assert.ok(text.includes(topic), `Missing manual topic ${topic}`);
+  }
 });
 
 test("apps/docs/src/ has zero emojis and zero unsafe innerHTML/outerHTML/insertAdjacentHTML sinks", () => {

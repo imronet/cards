@@ -490,6 +490,11 @@
     outline-offset: 2px;
   }
 
+  /* Switch foreground and background together to preserve contrast on selection. */
+  .cards-button[aria-pressed] {
+    transition-property: border-color;
+  }
+
   .cards-button--primary,
   .cards-button[aria-pressed="true"] {
     background-color: var(--cards-accent-solid);
@@ -784,6 +789,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cards-button,
     .cards-status-dot--pulse,
     .cards-skeleton__line,
     .cards-skeleton__block,

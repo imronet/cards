@@ -31,7 +31,7 @@ export const MANUAL_UI_COPY: Record<CatalogLocale, ManualUiCopy> = {
     kicker: "OPEN-SOURCE MANUAL // MYTHIC SIGNAL 02",
     title: "C.A.R.D.S. Technical Reference",
     subtitle:
-      "Seven concise chapters covering CSS-first layers, spatial laws, all 8 archetypes, JSON Schema v1 contracts, Vanilla + Extended primitives, and official React 19 / Next.js 16 SSR integration.",
+      "Seven concise chapters covering CSS-first layers, spatial laws, all 11 archetypes, JSON Schema v1 contracts, Vanilla + Extended primitives, and React 19 / Next.js 16 integration.",
     indexTitle: "Manual Index",
     indexSubtitle: "7 chapters with Scroll-Spy",
     filterPlaceholder: "Filter chapters or topics...",
@@ -57,7 +57,7 @@ export const MANUAL_UI_COPY: Record<CatalogLocale, ManualUiCopy> = {
     kicker: "MANUAL OPEN-SOURCE // MYTHIC SIGNAL 02",
     title: "Referencia Técnica de C.A.R.D.S.",
     subtitle:
-      "Siete capítulos concisos sobre capas CSS-first, leyes espaciales, los 8 arquetipos, contratos JSON Schema v1, primitivas Vanilla + Extended e integración oficial con React 19 / Next.js 16 SSR.",
+      "Siete capítulos concisos sobre capas CSS-first, leyes espaciales, los 11 arquetipos, contratos JSON Schema v1, primitivas Vanilla + Extended e integración con React 19 / Next.js 16.",
     indexTitle: "Índice del Manual",
     indexSubtitle: "7 capítulos con Scroll-Spy",
     filterPlaceholder: "Filtrar capítulos o temas...",
@@ -146,8 +146,8 @@ export const MANUAL_CHAPTERS: readonly ManualChapter[] = [
       {
         type: "paragraph",
         text: {
-          en: "C.A.R.D.S. is modular by design. Every GitHub Release ships self-contained .tar.gz bundles with workspace:* dependencies rewritten in memory to the synced release version (1.1.0) and promoted dist exports, so external Next.js or Vite apps install them cleanly without monorepo workspace errors.",
-          es: "C.A.R.D.S. es modular por diseño. Cada GitHub Release distribuye paquetes .tar.gz autocontenidos con dependencias workspace:* reescritas en memoria a la versión sincronizada (1.1.0) y exports dist promovidos, permitiendo instalarlos en proyectos Next.js o Vite externos sin errores de workspace.",
+          en: "C.A.R.D.S. is modular by design. Every GitHub Release ships self-contained .tar.gz bundles with workspace:* dependencies rewritten in memory to the synced release version (1.2.0) and promoted dist exports, so external Next.js or Vite apps install them cleanly without monorepo workspace errors.",
+          es: "C.A.R.D.S. es modular por diseño. Cada GitHub Release distribuye paquetes .tar.gz autocontenidos con dependencias workspace:* reescritas en memoria a la versión sincronizada (1.2.0) y exports dist promovidos, permitiendo instalarlos en proyectos Next.js o Vite externos sin errores de workspace.",
         },
       },
       {
@@ -155,20 +155,20 @@ export const MANUAL_CHAPTERS: readonly ManualChapter[] = [
         id: "quickstart-tarball-install",
         language: "bash",
         label: {
-          en: "Install v1.1.0 from GitHub Release Tarballs (Zero workspace:* Issues)",
-          es: "Instalar v1.1.0 desde Tarballs de GitHub Releases (Sin Problemas de workspace:*)",
+          en: "Install v1.2.0 from GitHub Release Tarballs (Zero workspace:* Issues)",
+          es: "Instalar v1.2.0 desde Tarballs de GitHub Releases (Sin Problemas de workspace:*)",
         },
         code: `# React 19 / Next.js 16 applications
 pnpm add \\
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \\
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \\
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-react-v1.1.0.tar.gz
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-css-v1.2.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-core-v1.2.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-react-v1.2.0.tar.gz
 
 # Vanilla DOM applications (@cards/vanilla + @cards/vanilla/extended)
 pnpm add \\
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-css-v1.1.0.tar.gz \\
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-core-v1.1.0.tar.gz \\
-  https://github.com/imronet/cards/releases/download/v1.1.0/cards-vanilla-v1.1.0.tar.gz`,
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-css-v1.2.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-core-v1.2.0.tar.gz \\
+  https://github.com/imronet/cards/releases/download/v1.2.0/cards-vanilla-v1.2.0.tar.gz`,
       },
       {
         type: "code",
@@ -245,7 +245,7 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
                 en: "Edit this JSON in the Playground to test live schema validation, bilingual switching, and Container Query adaptation.",
                 es: "Edita este JSON en el Playground para probar validación de esquema en vivo, cambio bilingüe y adaptación por Container Queries.",
               },
-              badge: { label: "v1.1.0", variant: "accent" },
+              badge: { label: { en: "v1.2.0", es: "v1.2.0" }, variant: "accent" },
             },
             badges: [
               { label: { en: "CSS-FIRST", es: "CSS-FIRST" }, variant: "success" },
@@ -324,6 +324,13 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
             },
           ],
         ],
+      },
+      {
+        type: "paragraph",
+        text: {
+          en: "Law 2 in an assistant workspace pairs a scrollable Stream with an anchored Composer. A turn can embed grounded cards for supporting data. The validator rejects any grounded Stream with NESTED_STREAM_FORBIDDEN, keeping the conversation and composer at one level.",
+          es: "La Ley 2 en un espacio de asistentes combina un flujo desplazable con un compositor anclado. Cada turno puede integrar tarjetas con datos de respaldo. El validador rechaza un flujo integrado con NESTED_STREAM_FORBIDDEN para mantener la conversación y el compositor en un solo nivel.",
+        },
       },
       {
         type: "code",
@@ -480,14 +487,14 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
       es: "CAPÍTULO 04 // GRAMÁTICA DE COMPONENTES",
     },
     title: {
-      en: "Archetypes (8) & Micro-Primitives (3)",
-      es: "Arquetipos (8) y Micro-Primitivas (3)",
+      en: "Archetypes (11) & Micro-Primitives (3)",
+      es: "Arquetipos (11) y Micro-Primitivas (3)",
     },
     summary: {
-      en: "Compact reference for all 8 card archetypes and the 3 shared micro-primitives available inside any card.",
-      es: "Referencia compacta de los 8 arquetipos de tarjeta y las 3 micro-primitivas compartidas disponibles en cualquier tarjeta.",
+      en: "Reference for all 11 archetypes and the 3 shared micro-primitives available in any card.",
+      es: "Referencia de los 11 arquetipos y las 3 microprimitivas disponibles en cualquier tarjeta.",
     },
-    keywords: "archetypes hero telemetry dossier list step gallery map calendar callout meta-strip note arquetipos",
+    keywords: "archetypes hero telemetry dossier list step gallery map calendar table media stream callout meta-strip note arquetipos",
     blocks: [
       {
         type: "table",
@@ -536,6 +543,21 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
             { en: "calendar", es: "calendar" },
             { en: "7-column date matrix with semantic day states", es: "Matriz de 7 columnas con estados semánticos por día" },
             { en: "Zero-overflow min-width: 0 grid + legend", es: "Grilla sin desborde min-width: 0 + leyenda" },
+          ],
+          [
+            { en: "table", es: "table" },
+            { en: "Ledgers with tabular amounts, status, and bulk actions", es: "Registros con importes tabulares, estados y acciones masivas" },
+            { en: "Sticky header, expandable details, stacked rows below 640px", es: "Encabezado fijo, detalles desplegables y filas apiladas por debajo de 640px" },
+          ],
+          [
+            { en: "media", es: "media" },
+            { en: "Cover art and host-controlled playback", es: "Portadas y reproducción controlada por la aplicación" },
+            { en: "Responsive grid-2x2 or list-compact", es: "Cuadrícula adaptable grid-2x2 o lista list-compact" },
+          ],
+          [
+            { en: "stream", es: "stream" },
+            { en: "Conversation turns, tool status, and grounded cards", es: "Turnos de conversación, estado de herramientas y tarjetas de respaldo" },
+            { en: "Scrollable log above a composer anchored within the card", es: "Registro desplazable sobre un compositor anclado dentro de la tarjeta" },
           ],
         ],
       },
@@ -688,7 +710,7 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
       en: "Six core controllers inside a verified < 10 KB gzipped budget, plus tree-shakable tabs, combobox, and toast controllers under @cards/vanilla/extended.",
       es: "Seis controladores base dentro de un presupuesto verificado < 10 KB gzip, más controladores tree-shakable de pestañas, combobox y toasts en @cards/vanilla/extended.",
     },
-    keywords: "primitives overlay scroll-spy auto-collapse tooltip list-filter preferences extended attachTabs attachCombobox createToastManager 9.93 kb gzipped primitivas",
+    keywords: "primitives overlay scroll-spy auto-collapse tooltip list-filter preferences extended attachTabs attachCombobox createToastManager modal bottom sheet dropzone composer primitivas",
     blocks: [
       {
         type: "table",
@@ -762,6 +784,14 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
               es: "Cola DOM segura (createElement/textContent) con roles polite/assertive, pausa por hover/foco, límite maxVisible y destroy().",
             },
           ],
+          [
+            { en: "attachDropzone(root, opts)", es: "attachDropzone(root, opts)" },
+            { en: "File Dropzone (.cards-dropzone)", es: "Zona para soltar archivos (.cards-dropzone)" },
+            {
+              en: "Pair a native file input with dropped-file validation. Use accept, maxSizeBytes, and maxFiles and handle accepted and rejected files in the host. Destroy the handle when the form unmounts.",
+              es: "Combina un selector de archivos nativo con validación al soltar. Usa accept, maxSizeBytes y maxFiles y gestiona los archivos aceptados y rechazados en la aplicación. Destruye el controlador al desmontar el formulario.",
+            },
+          ],
         ],
       },
       {
@@ -772,9 +802,22 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
           es: "Presupuesto Base Verificado: < 10 KB Gzip (Extended Desacoplado)",
         },
         body: {
-          en: "The core @cards/vanilla/min ESM bundle (all 8 archetypes + all 6 context-aware primitives) stays strictly under 10,240 bytes gzipped, while @cards/vanilla/extended ships as a separate tree-shakable subpath.",
-          es: "El paquete ESM base @cards/vanilla/min (los 8 arquetipos + las 6 primitivas base) se mantiene estrictamente por debajo de 10,240 bytes comprimido con gzip, mientras @cards/vanilla/extended se importa por separado con tree-shaking.",
+          en: "The core @cards/vanilla/min ESM bundle stays below 10,240 bytes gzipped. Import table, media, and stream renderers from @cards/vanilla/extended.",
+          es: "El paquete ESM base @cards/vanilla/min se mantiene por debajo de 10,240 bytes gzip. Importa los renderizadores de tabla, medios y flujo desde @cards/vanilla/extended.",
         },
+      },
+      {
+        type: "list",
+        items: [
+          {
+            en: "Form Modal / Bottom Sheet (.cards-modal). Use CardsModal in React or a native dialog opened with showModal() in Vanilla. Keep the header and footer sticky around .cards-modal__body. Below 640px, the panel anchors to the bottom. Give it an accessible name and restore focus to its trigger on dismissal.",
+            es: "Modal de formulario / panel inferior (.cards-modal). Usa CardsModal en React o un diálogo nativo abierto con showModal() en Vanilla. Mantén fijos el encabezado y el pie alrededor de .cards-modal__body. Por debajo de 640px, el panel se ancla abajo. Dale un nombre accesible y devuelve el foco al botón de apertura al cerrar.",
+          },
+          {
+            en: "Stream / Composer. Pass onSubmit to mountStreamCard() to handle local input. Enter submits, Shift+Enter adds a line, and Enter during IME composition stays with the input method.",
+            es: "Flujo / compositor. Pasa onSubmit a mountStreamCard() para gestionar la entrada local. Enter envía, Mayús+Enter añade una línea y Enter durante la composición IME queda bajo el control del método de entrada.",
+          },
+        ],
       },
     ],
   },
@@ -793,7 +836,7 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
       en: "Official @cards/react SSR guide: zero-FOUC getCardsRootAttributes(), composable primitives, <CardView>/<DeckView> ReactNode slots, <CardsOverlay> createPortal, hooks, Leaflet slots, and SemVer.",
       es: "Guía oficial SSR de @cards/react: getCardsRootAttributes() sin FOUC, primitivas componibles, slots ReactNode en <CardView>/<DeckView>, <CardsOverlay> createPortal, hooks, Leaflet y SemVer.",
     },
-    keywords: "recipes react 19 nextjs 16 ssr getCardsRootAttributes zero fouc CardView DeckView CardsOverlay createPortal hooks useCardsOverlay useScrollSpy useAutoCollapse useCardsTooltip useTransientSlot useCardsToast leaflet maplibre tarball semver recetas",
+    keywords: "recipes react 19 nextjs 16 ssr getCardsRootAttributes zero fouc CardView DeckView CardsOverlay createPortal hooks useCardsOverlay useScrollSpy useAutoCollapse useCardsTooltip useTransientSlot useCardsToast leaflet maplibre tarball semver incremental migration migración recetas",
     blocks: [
       {
         type: "paragraph",
@@ -801,6 +844,28 @@ const handle = mountCard(document.getElementById("app")!, spec, { locale: "en" }
           en: "@cards/react ships as a first-class, SSR-safe React 19 / Next.js 16 adapter with react and react-dom (>= 19.0.0) strictly as peer dependencies. Import getCardsRootAttributes from @cards/react/ssr inside Server Components to hydrate exact data-cards-* attributes on <html> with zero FOUC, and compose either native JSX primitives or JSON-driven <CardView>/<DeckView> components.",
           es: "@cards/react es el adaptador oficial para React 19 / Next.js 16 compatible con SSR, con react y react-dom (>= 19.0.0) estrictamente como peer dependencies. Importa getCardsRootAttributes desde @cards/react/ssr en Server Components para hidratar los atributos data-cards-* exactos en <html> sin FOUC, y compone tanto primitivas JSX como <CardView>/<DeckView> guiados por JSON.",
         },
+      },
+      {
+        type: "callout",
+        variant: "info",
+        title: { en: "Incremental Migration Guide", es: "Guía de migración gradual" },
+        body: {
+          en: "Install the matching v1.2.0 tarballs from Quickstart. Migrate one surface at a time and check its behavior in both themes and at narrow widths.",
+          es: "Instala los tarballs de la misma versión v1.2.0 desde Inicio rápido. Migra una superficie a la vez y comprueba su comportamiento en ambos temas y en anchuras reducidas.",
+        },
+      },
+      {
+        type: "list",
+        items: [
+          {
+            en: "Vanilla static sites. Load cards.css, apply the root data-cards-* attributes, and add .cards-surface to existing cards. Validate each JSON spec before mounting. For table, media, and stream, call mountExtendedCard() directly or pass it as the mountCard option to mountDeck().",
+            es: "Sitios estáticos con Vanilla. Carga cards.css, aplica los atributos data-cards-* en la raíz y añade .cards-surface a las tarjetas existentes. Valida cada especificación JSON antes de montarla. Para tabla, medios y flujo, llama a mountExtendedCard() o pásala en la opción mountCard de mountDeck().",
+          },
+          {
+            en: "Next.js / React 19. Import @cards/css once in the root layout and apply getCardsRootAttributes() from @cards/react/ssr on the server. Replace individual surfaces with CardView or DeckView. Keep modal, dropzone, and composer callbacks in client components.",
+            es: "Next.js / React 19. Importa @cards/css una vez en el layout raíz y aplica getCardsRootAttributes() de @cards/react/ssr en el servidor. Sustituye cada superficie con CardView o DeckView. Mantén las funciones del modal, la zona de archivos y el compositor en componentes cliente.",
+          },
+        ],
       },
       {
         type: "code",
@@ -965,17 +1030,17 @@ import type { MapCardSpec } from "@cards/core";
 const mapSpec: MapCardSpec = {
   id: "hub-map",
   type: "map",
-  header: { title: "Transit Hub" },
+  header: { title: { en: "Simulated transit hub", es: "Nodo de tránsito simulado" } },
   slots: { "map-canvas": "live-leaflet-map" },
-  place: "Central Station",
-  lat: 40.4168,
-  lng: -3.7038,
+  place: { en: "Central Station", es: "Estación Central" },
+  lat: 0.12,
+  lng: -0.24,
 };
 
 const card = mountCard(container, mapSpec, {
   slots: {
     "map-canvas": (slotHost) => {
-      const map = L.map(slotHost).setView([40.4168, -3.7038], 13);
+      const map = L.map(slotHost).setView([mapSpec.lat, mapSpec.lng], 13);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
       // Returned cleanup runs automatically on card.update() or card.destroy()
       return () => map.remove();
@@ -999,24 +1064,24 @@ const card = mountCard(container, mapSpec, {
             type: "map",
             header: {
               kicker: { en: "RECIPE B // MAP-CANVAS SLOT", es: "RECETA B // SLOT MAP-CANVAS" },
-              title: { en: "Madrid Transit Hub", es: "Nodo de Tránsito Madrid" },
+              title: { en: "Simulated transit hub", es: "Nodo de tránsito simulado" },
             },
             slots: { "map-canvas": "live-leaflet-map" },
-            place: { en: "Puerta del Sol — Central Interchange", es: "Puerta del Sol — Intercambiador Central" },
-            lat: 40.4168,
-            lng: -3.7038,
+            place: { en: "Central Interchange", es: "Intercambiador Central" },
+            lat: 0.12,
+            lng: -0.24,
             waypoints: [
               {
-                id: "wp-sol",
-                label: { en: "Sol Hub", es: "Estación Sol" },
-                lat: 40.4168,
-                lng: -3.7038,
+                id: "wp-central",
+                label: { en: "Central Station", es: "Estación Central" },
+                lat: 0.12,
+                lng: -0.24,
               },
               {
-                id: "wp-atocha",
-                label: { en: "Atocha Rail", es: "Estación Atocha" },
-                lat: 40.4065,
-                lng: -3.6909,
+                id: "wp-relay",
+                label: { en: "Relay Station", es: "Estación Relevo" },
+                lat: 0.18,
+                lng: -0.16,
               },
             ],
           },
@@ -1032,8 +1097,8 @@ const card = mountCard(container, mapSpec, {
             es: "Lista de Accesibilidad: navegación completa por teclado, bloqueo inert del fondo en modales, cumplimiento de prefers-reduced-motion y áreas táctiles >= 44px en dispositivos móviles.",
           },
           {
-            en: "Synchronized SemVer Policy: @cards/css, @cards/core, @cards/vanilla, @cards/react, and @cards/docs share one locked version (1.1.0), enforced automatically by pnpm check.",
-            es: "Política SemVer Sincronizada: @cards/css, @cards/core, @cards/vanilla, @cards/react y @cards/docs comparten una única versión bloqueada (1.1.0), validada automáticamente por pnpm check.",
+            en: "Synchronized SemVer Policy: @cards/css, @cards/core, @cards/vanilla, @cards/react, and @cards/docs share one locked version (1.2.0), enforced automatically by pnpm check.",
+            es: "Política SemVer Sincronizada: @cards/css, @cards/core, @cards/vanilla, @cards/react y @cards/docs comparten una única versión bloqueada (1.2.0), validada automáticamente por pnpm check.",
           },
           {
             en: "Contributor Gate: run pnpm check (hygiene, SemVer parity, typecheck, unit tests, bundle budget, and production build) and confirm exit code 0 before opening any Pull Request.",

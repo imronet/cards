@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { MEDIA_CARD } from "../../apps/docs/src/extended-specs";
 
 const VIEWPORTS = [
   { name: "mobile-360", width: 360, height: 800 },
@@ -11,7 +12,7 @@ const VIEWPORTS = [
 
 const VIEWS = ["catalog", "playground", "manual"] as const;
 
-const EIGHT_ARCHETYPE_CARD_IDS = [
+const ARCHETYPE_CARD_IDS = [
   "catalog-hero",
   "catalog-telemetry",
   "catalog-dossier",
@@ -20,6 +21,13 @@ const EIGHT_ARCHETYPE_CARD_IDS = [
   "catalog-map",
   "catalog-calendar",
   "catalog-list",
+  "catalog-ledger",
+  "catalog-media",
+  "catalog-stream",
+] as const;
+const EXTENDED_PRESETS = [
+  { id: "financial-ledger", content: ".cards-table__table" },
+  { id: "agent-stream", content: ".cards-stream__feed" },
 ] as const;
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -85,6 +93,24 @@ async function waitForLayoutSettle(page: Page): Promise<void> {
   await page.waitForTimeout(350);
 }
 
+async function openExtendedPreset(page: Page, preset: (typeof EXTENDED_PRESETS)[number]): Promise<void> {
+  await page.locator(`[data-preset-id="${preset.id}"]`).click();
+  const preview = page.locator(".docs-playground__preview-stage");
+  await expect(preview.locator(`[data-cards-deck-id="${preset.id}"] ${preset.content}`)).toBeVisible();
+  await expect(page.locator(".docs-validation-console")).toHaveAttribute("data-valid", "true");
+}
+
+async function assertWcag(page: Page, context: string): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const blocking = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+  expect(
+    blocking.map(({ id, impact, nodes }) => ({
+      id, impact, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+    })),
+    `WCAG 2.1 AA violations on ${context}`,
+  ).toEqual([]);
+}
+
 test.describe("1. Multi-Viewport Zero Horizontal Overflow & Core Integrity", () => {
   for (const vp of VIEWPORTS) {
     test(`zero horizontal overflow across all views at ${vp.name} (${vp.width}x${vp.height})`, async ({
@@ -103,18 +129,18 @@ test.describe("1. Multi-Viewport Zero Horizontal Overflow & Core Integrity", () 
       expect(errors.pageErrors, "Unexpected uncaught page errors").toEqual([]);
     });
 
-    test(`all 8 archetypes render visibly in #catalog at ${vp.name} with zero runtime errors`, async ({
+    test(`all 11 archetypes render visibly in #catalog at ${vp.name} with zero runtime errors`, async ({
       page,
     }) => {
       const errors = attachErrorCollectors(page);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await openView(page, "catalog");
 
-      // Ensure fluid mode so all 8 cards are uncollapsed and visible
+      // Fluid mode exposes all cards without priority collapse.
       await clickTopbarButton(page, "Fluid");
       await waitForLayoutSettle(page);
 
-      for (const cardId of EIGHT_ARCHETYPE_CARD_IDS) {
+      for (const cardId of ARCHETYPE_CARD_IDS) {
         const card = page.locator(`[data-cards-card-id="${cardId}"]`).first();
         await expect(card, `Card ${cardId} should be visible`).toBeVisible();
         const box = await card.boundingBox();
@@ -138,6 +164,142 @@ test.describe("1. Multi-Viewport Zero Horizontal Overflow & Core Integrity", () 
       expect(errors.pageErrors, "Unexpected uncaught page errors").toEqual([]);
     });
   }
+});
+
+test.describe("Extended Catalog and Playground at every viewport", () => {
+  for (const vp of VIEWPORTS) {
+    test(`ledger selection, details, and file modal at ${vp.name}`, async ({ page }) => {
+      const errors = attachErrorCollectors(page);
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await openView(page, "catalog");
+      const ledger = page.locator('[data-cards-card-id="catalog-ledger"]');
+      const rows = ledger.locator(".cards-table__row");
+      const selectAll = ledger.getByRole("checkbox", { name: "Select all rows" });
+      const bulk = ledger.getByRole("region", { name: "Bulk actions" });
+
+      await expect(bulk).toBeHidden();
+      await expect(ledger.locator(".cards-table__cell--num").first()).toHaveCSS("font-variant-numeric", "tabular-nums");
+      if (vp.width === 360) {
+        await expect(rows.first()).toHaveCSS("flex-direction", "column");
+        await assertZeroHorizontalOverflow(page, "mobile stacked ledger");
+      }
+      await rows.nth(0).getByRole("checkbox").check();
+      await rows.nth(1).getByRole("checkbox").check();
+      await expect(bulk).toBeVisible();
+      await expect(bulk).toHaveCSS("position", "sticky");
+      await expect(bulk.locator(".cards-table__bulk-count")).toHaveText("2 SELECTED");
+      await bulk.getByRole("button", { name: "Mark reviewed" }).click();
+      await expect(ledger.getByRole("status")).toHaveText("2 entries reviewed");
+      await expect(selectAll).toHaveJSProperty("indeterminate", true);
+      await selectAll.click();
+      await expect(selectAll).toBeChecked();
+      await expect(bulk.locator(".cards-table__bulk-count")).toHaveText("3 SELECTED");
+      await selectAll.click();
+      await expect(bulk).toBeHidden();
+
+      const details = ledger.getByRole("button", { name: "Expand detail for SIM-A" });
+      await details.click();
+      await expect(ledger.locator('[data-cards-detail-for="SIM-A"]')).toBeVisible();
+
+      const trigger = ledger.getByRole("button", { name: "Validate files" });
+      await trigger.click();
+      const dialog = page.getByRole("dialog", { name: "Validate sample files" });
+      await expect(dialog.locator(".cards-modal__header")).toHaveCSS("position", "sticky");
+      await expect(dialog.locator(".cards-modal__footer")).toHaveCSS("position", "sticky");
+      const dropzone = dialog.locator(".cards-dropzone");
+      await expect(dropzone).toBeVisible();
+      if (vp.width === 360) {
+        const panel = await dialog.locator(".cards-modal").boundingBox();
+        expect(panel!.y + panel!.height).toBeCloseTo(vp.height, 0);
+      }
+      await dropzone.locator('input[type="file"]').setInputFiles([
+        { name: "fixture.csv", mimeType: "text/csv", buffer: Buffer.from("entry,amount\nsample,10") },
+        { name: "fixture.json", mimeType: "application/json", buffer: Buffer.from("{}") },
+        { name: "fixture.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-fixture") },
+        { name: "fixture.txt", mimeType: "text/plain", buffer: Buffer.from("sample") },
+      ]);
+      await expect(dropzone.getByText("Accepted", { exact: true })).toHaveCount(3);
+      await expect(dropzone.getByText("Unsupported format")).toBeVisible();
+      await dropzone.getByRole("button", { name: "Remove fixture.txt" }).click();
+      await expect(dropzone.getByText("Unsupported format")).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+      expect(errors.consoleErrors).toEqual([]);
+      expect(errors.pageErrors).toEqual([]);
+    });
+
+    test(`media layouts, local composer, and extended presets at ${vp.name}`, async ({ page }) => {
+      const errors = attachErrorCollectors(page);
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await openView(page, "catalog");
+
+      const media = page.locator('[data-cards-card-id="catalog-media"]');
+      const items = media.locator(".cards-media__item:visible");
+      await expect(media).toHaveClass(/cards-media--grid-2x2/);
+      await expect(items).toHaveCount(4);
+      for (const cover of await items.locator("img").all()) {
+        await cover.scrollIntoViewIfNeeded();
+        await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      }
+      await media.getByRole("button", { name: "Compact list" }).click();
+      await expect(media).toHaveClass(/cards-media--list-compact/);
+      await expect(items).toHaveCount(5);
+      const play = media.getByRole("button", { name: "Play Pulse sequence" });
+      await play.click();
+      await expect(play).toHaveAttribute("data-cards-playback", "playing");
+      await expect(play).toBeFocused();
+      await play.click();
+      await expect(play).toHaveAttribute("data-cards-playback", "idle");
+      await media.getByRole("button", { name: "Grid", exact: true }).click();
+      await expect(items).toHaveCount(4);
+
+      const stream = page.locator('[data-cards-card-id="catalog-stream"]');
+      const input = stream.getByRole("textbox");
+      const turns = stream.locator(".cards-stream__turn");
+      await expect(stream.locator(".cards-stream__tool")).toBeVisible();
+      await expect(stream.locator(".cards-stream__grounded .cards-telemetry")).toBeVisible();
+      await input.fill("Synthetic prompt");
+      await input.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+      await expect(turns).toHaveCount(2);
+      await input.press("Shift+Enter");
+      await expect(input).toHaveValue("Synthetic prompt\n");
+      await input.press("Enter");
+      await expect(turns).toHaveCount(3);
+      await expect(turns.last()).toHaveAttribute("data-cards-role", "user");
+      await expect(turns.last()).toContainText("Synthetic prompt");
+      await expect(input).toBeEmpty();
+
+      await openView(page, "playground");
+      for (const preset of EXTENDED_PRESETS) {
+        await openExtendedPreset(page, preset);
+        await assertZeroHorizontalOverflow(page, `${vp.name} #playground ${preset.id}`);
+      }
+      expect(errors.consoleErrors).toEqual([]);
+      expect(errors.pageErrors).toEqual([]);
+    });
+  }
+
+  test("Playground preserves the stream on nested-stream errors and renders standalone media", async ({ page }) => {
+    const errors = attachErrorCollectors(page);
+    await openView(page, "playground");
+    await openExtendedPreset(page, EXTENDED_PRESETS[1]);
+    const editor = page.locator(".docs-json-editor__input");
+    const deck = JSON.parse(await editor.inputValue());
+    deck.cards[0].turns[1].groundedCards.push(structuredClone(deck.cards[0]));
+    await editor.fill(JSON.stringify(deck, null, 2));
+    await expect(page.locator(".docs-validation-console")).toContainText("NESTED_STREAM_FORBIDDEN");
+    await expect(page.locator(".docs-playground__preserved")).toBeVisible();
+    await expect(page.locator(".docs-playground__preview-stage .cards-stream__turn")).toHaveCount(2);
+
+    await editor.fill(JSON.stringify({ ...MEDIA_CARD, maxItems: 4 }, null, 2));
+    await expect(page.locator(".docs-validation-console")).toHaveAttribute("data-valid", "true");
+    await expect(page.locator(".docs-playground__preview-stage .cards-media__item")).toHaveCount(4);
+    expect(errors.consoleErrors).toEqual([]);
+    expect(errors.pageErrors).toEqual([]);
+  });
 });
 
 test.describe("2. Contained-Mode Collapsed Header Regression Check", () => {
@@ -223,6 +385,9 @@ test.describe("3. Zero-Scroll Viewport Mode Lock", () => {
     await clickTopbarButton(page, "Viewport");
     await expect(page.locator("html")).toHaveAttribute("data-cards-canvas", "viewport");
     await waitForLayoutSettle(page);
+    const extended = page.locator(".cards-workspace__primary > :is(.cards-table, .cards-media, .cards-stream)");
+    await expect(extended).toHaveCount(3);
+    expect(await extended.and(page.locator('[data-cards-auto-collapsed="true"]')).count()).toBeGreaterThan(0);
 
     const dims = await page.evaluate(() => ({
       scrollHeight: document.documentElement.scrollHeight,
@@ -234,7 +399,7 @@ test.describe("3. Zero-Scroll Viewport Mode Lock", () => {
     expect(
       dims.scrollHeight,
       `Viewport mode vertical overflow: scrollHeight=${dims.scrollHeight} > innerHeight=${dims.innerHeight}`,
-    ).toBeLessThanOrEqual(dims.innerHeight + 1);
+    ).toBeLessThanOrEqual(dims.innerHeight);
     expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth);
     expect(errors.consoleErrors).toEqual([]);
     expect(errors.pageErrors).toEqual([]);
@@ -268,6 +433,9 @@ test.describe("4. Interactive Primitives, Playground, Manual & EN/ES Parity", ()
     await expect(
       page.locator(".docs-controls-section > .cards-card__header .cards-card__title"),
     ).toHaveText("Controles de Formulario y Navegación");
+    await expect(page.getByRole("button", { name: "Validar archivos" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Lista compacta" })).toBeVisible();
+    await expect(page.getByPlaceholder("Escribe un mensaje de prueba")).toBeVisible();
 
     // Verify Spanish in #playground
     await page.locator(".docs-topbar__nav a[href='#playground']").click();
@@ -276,6 +444,8 @@ test.describe("4. Interactive Primitives, Playground, Manual & EN/ES Parity", ()
     await expect(page.locator(".docs-validation-console__label")).toContainText(
       "CONSOLA DE VALIDACIÓN",
     );
+    await expect(page.locator('[data-preset-id="financial-ledger"]')).toHaveText("Registro financiero");
+    await expect(page.locator('[data-preset-id="agent-stream"]')).toHaveText("Flujo del agente");
 
     // Verify Spanish in #manual
     await page.locator(".docs-topbar__nav a[href='#manual']").click();
@@ -283,6 +453,7 @@ test.describe("4. Interactive Primitives, Playground, Manual & EN/ES Parity", ()
     await expect(page.locator(".docs-manual__h1")).toContainText("Referencia Técnica");
     await expect(page.locator("#ch-quickstart .cards-card__title")).toContainText("Inicio Rápido");
     await expect(page.locator("#ch-recipes .cards-card__title")).toContainText("React 19 / Next.js 16 SSR");
+    await expect(page.getByText("Guía de migración gradual", { exact: true })).toBeVisible();
 
     // Toggle back to English and verify update
     await clickTopbarButton(page, "EN");
@@ -457,6 +628,12 @@ test.describe("5. Published Schemas & MPA Route Integrity", () => {
       expect(schema.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
       expect(typeof schema.$id).toBe("string");
       expect(String(schema.$id)).toContain(schemaPath);
+      if (schemaPath.endsWith("/card.schema.json")) {
+        const defs = schema.$defs as { CardArchetype: { enum: string[] } };
+        expect(defs.CardArchetype.enum.toSorted()).toEqual([
+          "calendar", "dossier", "gallery", "hero", "list", "map", "media", "step", "stream", "table", "telemetry",
+        ]);
+      }
     }
 
     const oritineraryRes = await request.get("/oritinerary/");
@@ -503,24 +680,30 @@ test.describe("6. Automated WCAG 2.1 AA Accessibility Audit (@axe-core/playwrigh
       await expect(page.locator("html")).toHaveAttribute("data-cards-accent", target.accent);
       await waitForLayoutSettle(page);
 
-      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-      const blocking = results.violations.filter(
-        (v) => v.impact === "critical" || v.impact === "serious",
-      );
+      const context = `#${target.view} (${target.theme} / ${target.accent})`;
+      await assertWcag(page, context);
+      if (target.view === "playground") {
+        for (const preset of EXTENDED_PRESETS) {
+          await openExtendedPreset(page, preset);
+          await assertWcag(page, `${context} ${preset.id}`);
+        }
+      }
+    });
+  }
 
-      expect(
-        blocking,
-        `axe-core violations on #${target.view} (${target.theme} / ${target.accent}):\n${JSON.stringify(
-          blocking.map((v) => ({
-            id: v.id,
-            impact: v.impact,
-            help: v.help,
-            nodes: v.nodes.map((n) => ({ target: n.target, failureSummary: n.failureSummary })),
-          })),
-          null,
-          2,
-        )}`,
-      ).toEqual([]);
+  for (const theme of ["Dark", "Light"]) {
+    test(`open file modal and validation chips meet WCAG 2.1 AA in ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await openView(page, "catalog");
+      await clickTopbarButton(page, theme);
+      await page.getByRole("button", { name: "Validate files" }).click();
+      const dialog = page.getByRole("dialog", { name: "Validate sample files" });
+      await dialog.locator('input[type="file"]').setInputFiles([
+        { name: "fixture.csv", mimeType: "text/csv", buffer: Buffer.from("entry,amount") },
+        { name: "fixture.txt", mimeType: "text/plain", buffer: Buffer.from("fixture") },
+      ]);
+      await expect(dialog.getByText("Accepted")).toBeVisible();
+      await assertWcag(page, `mobile catalog dialog (${theme})`);
     });
   }
 });
@@ -576,31 +759,31 @@ test.describe("7. Form & Navigation Controls Showcase (v1.1.0)", () => {
 
       await comboboxInput.scrollIntoViewIfNeeded();
       await comboboxInput.click();
-      await comboboxInput.fill("estacion");
+      await comboboxInput.fill("relay");
       await expect(comboboxInput).toHaveAttribute("aria-expanded", "true");
       await expect(comboboxListbox).toBeVisible();
 
-      const cadOption = comboboxListbox
+      const relayOption = comboboxListbox
         .locator(".cards-combobox__option")
-        .filter({ hasText: "Estación CAD" });
-      await expect(cadOption).toBeVisible();
-      await cadOption.click();
+        .filter({ hasText: "Relay Station" });
+      await expect(relayOption).toBeVisible();
+      await relayOption.click();
 
       await expect(comboboxInput).toHaveAttribute("aria-expanded", "false");
-      await expect(comboboxInput).toHaveValue("Estación CAD");
-      await expect(comboboxReadout).toContainText("Estación CAD");
+      await expect(comboboxInput).toHaveValue("Relay Station");
+      await expect(comboboxReadout).toContainText("Relay Station");
       await expect(comboboxReadout).toContainText("E42");
 
       // Unaccented query followed by Escape dismiss restores committed selection
-      await comboboxInput.fill("bogota");
+      await comboboxInput.fill("meridion");
       await expect(comboboxInput).toHaveAttribute("aria-expanded", "true");
       await expect(
-        comboboxListbox.locator(".cards-combobox__option").filter({ hasText: "Bogotá — Calle 26" }),
+        comboboxListbox.locator(".cards-combobox__option").filter({ hasText: "Meridian Terminal" }),
       ).toBeVisible();
       await comboboxInput.press("Escape");
       await expect(comboboxInput).toHaveAttribute("aria-expanded", "false");
       await expect(comboboxListbox).toBeHidden();
-      await expect(comboboxInput).toHaveValue("Estación CAD");
+      await expect(comboboxInput).toHaveValue("Relay Station");
 
       // 3) Slider live tabular-nums readout, select, switch toggle, and toast push/dismiss
       const sliderInput = showcase.locator("#docs-controls-slider");

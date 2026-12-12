@@ -24,6 +24,7 @@ import {
   getCatalogCopy,
   type CatalogLocale,
 } from "../i18n/catalog-copy.js";
+import { LEDGER_CARD } from "../extended-specs.js";
 import {
   CATALOG_ACTION_IDS,
   CATALOG_CARD_IDS,
@@ -38,6 +39,7 @@ import {
   mountCqiSimulator,
   type CqiSimulatorHandle,
 } from "./cqi-simulator.js";
+import { mountCatalogCard, mountLedgerImport } from "./extended-showcase.js";
 
 const STATE_MODES: readonly CardState[] = ["ready", "loading", "empty", "disabled"];
 
@@ -146,6 +148,8 @@ export function mountCatalogView(
     };
 
     return {
+      [`${LEDGER_CARD.id}:header-actions`]: (host) => mountLedgerImport(host, locale),
+
       [`${CATALOG_CARD_IDS.telemetry}:telemetry-help`]: (slotHost: HTMLElement) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -425,6 +429,7 @@ export function mountCatalogView(
   const renderForLocale = (locale: CatalogLocale): void => {
     activeLocale = locale;
     const deckOptions = {
+      mountCard: mountCatalogCard,
       locale,
       fallbackLocale: "en",
       slots: createDeckSlots(locale),

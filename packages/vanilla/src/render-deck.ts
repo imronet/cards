@@ -9,11 +9,13 @@ import type {
   MountedDeckHandle,
 } from "./types.js";
 
+type DeckChild = Pick<MountedCardHandle, "element" | "destroy">;
+
 function renderDeckElement(
   doc: Document,
   deckSpec: DeckSpec,
   opts: MountDeckOptions,
-): { root: HTMLElement; children: MountedCardHandle[] } {
+): { root: HTMLElement; children: DeckChild[] } {
   const root = el(doc, "div", "cards-deck", {
     "data-cards-deck-id": deckSpec.id,
     "data-cards-canvas": deckSpec.canvas,
@@ -31,7 +33,8 @@ function renderDeckElement(
   if (fallback !== undefined) {
     childOpts.fallbackLocale = fallback;
   }
-  const children: MountedCardHandle[] = [];
+  const children: DeckChild[] = [];
+  const mountChild = opts.mountCard ?? mountCard;
 
   const mountInto = (
     container: HTMLElement,
@@ -39,7 +42,7 @@ function renderDeckElement(
     secondaryRail = false,
   ) => {
     for (const card of cards) {
-      const handle = mountCard(container, card, childOpts);
+      const handle = mountChild(container, card, childOpts);
       if (secondaryRail) {
         const isScrollableList = card.type === "list" && card.scrollable !== false;
         handle.element.classList.add(
@@ -83,7 +86,7 @@ export function mountDeck(
   opts: MountDeckOptions = {},
 ): MountedDeckHandle {
   let currentOpts: MountDeckOptions = { ...opts };
-  let state: { root: HTMLElement; children: MountedCardHandle[] } | null = null;
+  let state: { root: HTMLElement; children: DeckChild[] } | null = null;
 
   const destroyChildren = () => {
     state?.children.forEach((c) => c.destroy());

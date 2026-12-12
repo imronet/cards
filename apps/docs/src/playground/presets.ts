@@ -4,6 +4,7 @@ import {
   CARD_SCHEMA_ID,
   DECK_SCHEMA_ID,
 } from "@cards/core";
+import { LEDGER_CARD, LEDGER_KPIS, STREAM_CARD } from "../extended-specs.js";
 import type {
   CalendarDay,
   CardSpec,
@@ -24,6 +25,8 @@ export type PlaygroundPresetId =
   | "developer-dossier"
   | "transit-builder"
   | "city-itinerary"
+  | "financial-ledger"
+  | "agent-stream"
   | "single-telemetry";
 
 export interface PlaygroundPresetRecommendation {
@@ -627,7 +630,7 @@ const TRANSIT_BUILDER_DECK: WorkspaceDeckSpec = assertDeckSpec({
               {
                 value: "feeder",
                 title: { en: "Feeder + Transfer (F08)", es: "Alimentador + Transbordo (F08)" },
-                description: { en: "Neighborhood loop to Portal Norte", es: "Circuito zonal hacia Portal Norte" },
+                description: { en: "Neighborhood loop to North Portal", es: "Circuito zonal hacia Portal Norte" },
               },
             ],
           },
@@ -637,7 +640,7 @@ const TRANSIT_BUILDER_DECK: WorkspaceDeckSpec = assertDeckSpec({
             id: "tr-origin",
             label: { en: "Origin Station", es: "Estación de Origen" },
             placeholder: { en: "e.g. Central Portal", es: "ej. Portal Central" },
-            value: "Portal Norte Central",
+            value: "North Exchange",
             kind: "text",
           },
           {
@@ -676,8 +679,8 @@ const TRANSIT_BUILDER_DECK: WorkspaceDeckSpec = assertDeckSpec({
         collapsible: true,
         expandable: true,
         collapsedSummary: {
-          en: "Central Exchange Hub · 4.6512, -74.0631",
-          es: "Intercambiador Central · 4.6512, -74.0631",
+          en: "Central Exchange Hub · 0.2200, -0.4200",
+          es: "Intercambiador Central · 0.2200, -0.4200",
         },
         header: {
           kicker: { en: "CORRIDOR GEOMETRY // HUB LOCATOR", es: "GEOMETRÍA DEL CORREDOR // NODO" },
@@ -685,35 +688,30 @@ const TRANSIT_BUILDER_DECK: WorkspaceDeckSpec = assertDeckSpec({
         },
         place: { en: "Central Exchange Hub", es: "Intercambiador Central" },
         sector: { en: "Trunk Line A · Platform B2", es: "Troncal A · Plataforma B2" },
-        lat: 4.6512,
-        lng: -74.0631,
-        externalUrl: "https://www.openstreetmap.org/?mlat=4.6512&mlon=-74.0631#map=15/4.6512/-74.0631",
-        embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-74.0750%2C4.6420%2C-74.0510%2C4.6600&layer=mapnik&marker=4.6512%2C-74.0631",
-        adaptiveFilter: true,
+        lat: 0.22,
+        lng: -0.42,
+        slots: { "map-canvas": "demo-map" },
         waypoints: [
           {
             id: "wp-north",
             label: { en: "North Portal", es: "Portal Norte" },
             sector: { en: "Origin Terminal", es: "Terminal de Origen" },
-            lat: 4.7546,
-            lng: -74.0462,
-            embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-74.0580%2C4.7460%2C-74.0340%2C4.7630&layer=mapnik&marker=4.7546%2C-74.0462",
+            lat: 0.32,
+            lng: -0.32,
           },
           {
             id: "wp-civic",
             label: { en: "Civic Museum", es: "Estación Museo" },
             sector: { en: "Mid-Corridor Transfer", es: "Transbordo Intermedio" },
-            lat: 4.6512,
-            lng: -74.0631,
-            embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-74.0750%2C4.6420%2C-74.0510%2C4.6600&layer=mapnik&marker=4.6512%2C-74.0631",
+            lat: 0.22,
+            lng: -0.42,
           },
           {
             id: "wp-south",
             label: { en: "South Depot", es: "Terminal Sur" },
             sector: { en: "Final Stop", es: "Parada Final" },
-            lat: 4.5981,
-            lng: -74.0761,
-            embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-74.0880%2C4.5890%2C-74.0640%2C4.6070&layer=mapnik&marker=4.5981%2C-74.0761",
+            lat: 0.12,
+            lng: -0.52,
           },
         ],
       },
@@ -843,8 +841,8 @@ const CITY_ITINERARY_DECK: WorkspaceDeckSpec = assertDeckSpec({
         collapsible: true,
         expandable: true,
         collapsedSummary: {
-          en: "Harbor Arts District · 38.7117, -9.1367",
-          es: "Distrito de Artes del Puerto · 38.7117, -9.1367",
+          en: "Harbor Arts District · 0.3100, -0.2100",
+          es: "Distrito de Artes del Puerto · 0.3100, -0.2100",
         },
         header: {
           kicker: { en: "DISTRICT ATLAS // WALKING WAYPOINTS", es: "ATLAS DISTRITAL // PUNTOS DE RUTA" },
@@ -852,27 +850,23 @@ const CITY_ITINERARY_DECK: WorkspaceDeckSpec = assertDeckSpec({
         },
         place: { en: "Harbor Arts Pavilion", es: "Pabellón de Artes del Puerto" },
         sector: { en: "Waterfront Promenade", es: "Paseo Marítimo" },
-        lat: 38.7117,
-        lng: -9.1367,
-        externalUrl: "https://www.openstreetmap.org/?mlat=38.7117&mlon=-9.1367#map=15/38.7117/-9.1367",
-        embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-9.1520%2C38.7040%2C-9.1220%2C38.7200&layer=mapnik&marker=38.7117%2C-9.1367",
-        adaptiveFilter: true,
+        lat: 0.31,
+        lng: -0.21,
+        slots: { "map-canvas": "demo-map" },
         waypoints: [
           {
             id: "city-wp-pavilion",
             label: { en: "Harbor Pavilion", es: "Pabellón del Puerto" },
             sector: { en: "Day 01 Morning", es: "Día 01 Mañana" },
-            lat: 38.7117,
-            lng: -9.1367,
-            embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-9.1520%2C38.7040%2C-9.1220%2C38.7200&layer=mapnik&marker=38.7117%2C-9.1367",
+            lat: 0.31,
+            lng: -0.21,
           },
           {
             id: "city-wp-observatory",
             label: { en: "Civic Observatory", es: "Observatorio Cívico" },
             sector: { en: "Day 02 Sunset", es: "Día 02 Atardecer" },
-            lat: 38.7158,
-            lng: -9.1445,
-            embedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-9.1580%2C38.7080%2C-9.1300%2C38.7240&layer=mapnik&marker=38.7158%2C-9.1445",
+            lat: 0.35,
+            lng: -0.25,
           },
         ],
       },
@@ -1204,6 +1198,38 @@ export const PLAYGROUND_PRESETS: readonly PlaygroundPreset[] = [
     },
     recommended: { theme: "dark", accent: "signal", canvas: "fluid" },
     spec: CITY_ITINERARY_DECK,
+  },
+  {
+    id: "financial-ledger",
+    kind: "deck",
+    label: { en: "Financial Ledger", es: "Registro financiero" },
+    summary: {
+      en: "Synthetic settlement entries with bulk selection, expandable details, and KPI totals.",
+      es: "Asientos de liquidación sintéticos con selección múltiple, detalle desplegable e indicadores.",
+    },
+    recommended: { theme: "light", accent: "monochrome", canvas: "fluid" },
+    spec: assertDeckSpec({
+      $schema: DECK_SCHEMA_ID,
+      id: "financial-ledger",
+      layout: "stack",
+      cards: [LEDGER_KPIS, LEDGER_CARD],
+    }),
+  },
+  {
+    id: "agent-stream",
+    kind: "deck",
+    label: { en: "Agent Stream", es: "Flujo del agente" },
+    summary: {
+      en: "A synthetic assistant conversation with a tool status, grounded KPI card, and local echo composer.",
+      es: "Una conversación sintética con estado de herramienta, tarjeta KPI de respaldo y compositor con eco local.",
+    },
+    recommended: { theme: "dark", accent: "signal", canvas: "fluid" },
+    spec: assertDeckSpec({
+      $schema: DECK_SCHEMA_ID,
+      id: "agent-stream",
+      layout: "stack",
+      cards: [STREAM_CARD],
+    }),
   },
   {
     id: "single-telemetry",

@@ -5,12 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.0-alpha.1] - 2026-12-11
+## [1.2.0] - 2026-12-12
 
 ### Added
 
 - US-023 adds Stream & Anchored Composer with a scrollable conversation log, tool status, embedded grounded cards, and an auto-growing composer with Send and Stop controls.
-- Added v1 stream validation with nested-stream rejection, React `<CardsStream>` and `<CardsComposer>` with `<CardView>` support, and `renderStreamCard()`, `mountStreamCard()`, and `attachComposer()` in `@cards/vanilla/extended`.
+- Added v1 stream validation with the `NESTED_STREAM_FORBIDDEN` recursion guard, React `<CardsStream>` and `<CardsComposer>` with `<CardView>` support, and `renderStreamCard()`, `mountStreamCard()`, and `attachComposer()` in `@cards/vanilla/extended`.
 
 - US-022 adds the Media Tile & Grid archetype for audio and video catalogs, with responsive grids, compact rows, and host-controlled playback triggers.
 - Added the v1 media schema, SSR-safe `<CardsMediaGrid>` and `<CardView>` support, and `renderMediaCard()` and `mountMediaCard()` through `@cards/vanilla/extended`.
@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added SSR-safe `<CardsTable>` and `<CardView>` support, plus `renderTableCard()` and `mountTableCard()` through `@cards/vanilla/extended`.
 - US-021 adds `.cards-modal` and `<CardsModal>` with a scrollable form body, a mobile bottom sheet, keyboard focus trapping, and focus restoration.
 - Added `.cards-dropzone`, `<CardsDropzone>`, and `@cards/vanilla/extended`'s `attachDropzone()` with shared file validation for picker and drag-and-drop selections.
+- US-024 expands the bilingual Catalog and Manual to all 11 archetypes, adds the financial-ledger and agent-stream Playground presets, and documents incremental Vanilla and React 19 / Next.js migration. Valid extended cards mount in the live preview while invalid edits preserve the last valid render.
+- Expanded the Playwright and axe-core PR and release gate with four-viewport checks, new interaction coverage, and WCAG 2.1 AA audits in Dark and Light. The `v1.2.0` tag packages checksummed release tarballs with resolved dependency versions.
 
 ## [1.1.0] - 2026-12-11
 

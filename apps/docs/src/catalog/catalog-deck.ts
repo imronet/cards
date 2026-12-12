@@ -19,6 +19,7 @@ import type {
   TelemetryCardSpec,
   WorkspaceDeckSpec,
 } from "@cards/core";
+import { LEDGER_CARD, MEDIA_CARD, STREAM_CARD } from "../extended-specs.js";
 
 export const CATALOG_CARD_IDS = {
   hero: "catalog-hero",
@@ -567,10 +568,9 @@ const MAP_CARD: MapCardSpec = {
   priority: "low",
   collapsible: true,
   expandable: true,
-  adaptiveFilter: true,
   collapsedSummary: {
-    en: "BOGOTÁ // 3 SYNTHETIC WAYPOINTS",
-    es: "BOGOTÁ // 3 PUNTOS SINTÉTICOS",
+    en: "SIGNAL // 3 SYNTHETIC WAYPOINTS",
+    es: "SIGNAL // 3 PUNTOS SINTÉTICOS",
   },
   header: {
     kicker: {
@@ -578,65 +578,54 @@ const MAP_CARD: MapCardSpec = {
       es: "ARQUETIPO 06 // MAPA Y UBICACIÓN",
     },
     title: {
-      en: "Bogotá Corridor Waypoints",
-      es: "Puntos de Corredor en Bogotá",
+      en: "Signal Corridor Waypoints",
+      es: "Puntos del corredor Signal",
     },
     subtitle: {
-      en: "Zero-SDK lazy OpenStreetMap embed with adaptive Dark/Light contrast filter, tabular coordinates, and selectable waypoints.",
-      es: "Mapa OpenStreetMap diferido sin SDK, filtro adaptativo Oscuro/Claro, coordenadas tabulares y puntos seleccionables.",
+      en: "Local route diagram with tabular coordinates and selectable waypoints.",
+      es: "Diagrama de ruta local con coordenadas tabulares y puntos seleccionables.",
     },
     badge: {
-      label: { en: "ADAPTIVE FILTER", es: "FILTRO ADAPTATIVO" },
+      label: { en: "SYNTHETIC ROUTE", es: "RUTA SINTÉTICA" },
       variant: "info",
     },
   },
   place: {
-    en: "Chapinero Signal Hub",
-    es: "Nodo Signal Chapinero",
+    en: "Signal Hub",
+    es: "Nodo Signal",
   },
   sector: {
-    en: "BOGOTÁ CENTRAL CORRIDOR",
-    es: "CORREDOR CENTRAL BOGOTÁ",
+    en: "SIGNAL CENTRAL CORRIDOR",
+    es: "CORREDOR CENTRAL SIGNAL",
   },
-  lat: 4.6486,
-  lng: -74.0631,
-  externalUrl: "https://www.google.com/maps/search/?api=1&query=4.6486,-74.0631",
-  embedUrl:
-    "https://www.openstreetmap.org/export/embed.html?bbox=-74.0781%2C4.6386%2C-74.0481%2C4.6586&layer=mapnik&marker=4.6486%2C-74.0631",
+  lat: 0.12,
+  lng: -0.24,
+  slots: { "map-canvas": "demo-map" },
   waypoints: [
     {
-      id: "wp-chapinero",
-      label: { en: "Chapinero Signal Hub", es: "Nodo Signal Chapinero" },
-      sector: { en: "SECTOR 01 // CHAPINERO", es: "SECTOR 01 // CHAPINERO" },
-      lat: 4.6486,
-      lng: -74.0631,
-      externalUrl: "https://www.google.com/maps/search/?api=1&query=4.6486,-74.0631",
-      embedUrl:
-        "https://www.openstreetmap.org/export/embed.html?bbox=-74.0781%2C4.6386%2C-74.0481%2C4.6586&layer=mapnik&marker=4.6486%2C-74.0631",
+      id: "wp-signal",
+      label: { en: "Signal Hub", es: "Nodo Signal" },
+      sector: { en: "SECTOR 01 // SIGNAL", es: "SECTOR 01 // SIGNAL" },
+      lat: 0.12,
+      lng: -0.24,
     },
     {
-      id: "wp-calle72",
-      label: { en: "Estación Calle 72", es: "Estación Calle 72" },
-      sector: { en: "SECTOR 02 // AV. CARACAS", es: "SECTOR 02 // AV. CARACAS" },
-      lat: 4.6583,
-      lng: -74.0628,
-      externalUrl: "https://www.google.com/maps/search/?api=1&query=4.6583,-74.0628",
-      embedUrl:
-        "https://www.openstreetmap.org/export/embed.html?bbox=-74.0778%2C4.6483%2C-74.0478%2C4.6683&layer=mapnik&marker=4.6583%2C-74.0628",
+      id: "wp-relay",
+      label: { en: "Relay Station", es: "Estación Relevo" },
+      sector: { en: "SECTOR 02 // RELAY", es: "SECTOR 02 // RELAY" },
+      lat: 0.18,
+      lng: -0.16,
     },
     {
-      id: "wp-bolivar",
-      label: { en: "Parque Simón Bolívar", es: "Parque Simón Bolívar" },
-      sector: { en: "SECTOR 03 // METROPOLITANO", es: "SECTOR 03 // METROPOLITANO" },
-      lat: 4.6581,
-      lng: -74.0939,
-      externalUrl: "https://www.google.com/maps/search/?api=1&query=4.6581,-74.0939",
-      embedUrl:
-        "https://www.openstreetmap.org/export/embed.html?bbox=-74.1089%2C4.6481%2C-74.0789%2C4.6681&layer=mapnik&marker=4.6581%2C-74.0939",
+      id: "wp-phase",
+      label: { en: "Phase Terminal", es: "Terminal Fase" },
+      sector: { en: "SECTOR 03 // PHASE", es: "SECTOR 03 // FASE" },
+      lat: 0.24,
+      lng: -0.08,
     },
   ],
   footer: {
-    left: { en: "OPENSTREETMAP HTTPS EMBED // NO-REFERRER", es: "OPENSTREETMAP HTTPS // SIN REFERENCIA" },
+    left: { en: "LOCAL DIAGRAM // MAP-CANVAS SLOT", es: "DIAGRAMA LOCAL // SLOT MAP-CANVAS" },
     right: { en: "WGS84 TABULAR-NUMS", es: "WGS84 TABULAR-NUMS" },
   },
 };
@@ -871,10 +860,10 @@ const LIST_CARD: ListCardSpec = {
     {
       id: CATALOG_CARD_IDS.map,
       index: "06",
-      title: { en: "Bogotá Corridor Map", es: "Mapa de Corredor Bogotá" },
+      title: { en: "Signal Corridor Map", es: "Mapa del corredor Signal" },
       subtitle: { en: "type: map // OSM embed + adaptive filter + waypoints", es: "type: map // mapa OSM + filtro adaptativo + puntos" },
       badge: { label: { en: "GEO", es: "GEO" }, variant: "info" },
-      meta: { en: "4.6486 N", es: "4.6486 N" },
+      meta: { en: "0.1200 N", es: "0.1200 N" },
     },
     {
       id: CATALOG_CARD_IDS.states,
@@ -899,8 +888,8 @@ const RAW_CATALOG_DECK_SPEC: WorkspaceDeckSpec = {
     es: "Catálogo Interactivo de Interfaz C.A.R.D.S.",
   },
   description: {
-    en: "Live 65/35 workspace showcasing all 8 C.A.R.D.S. archetypes, micro-primitives, and operational states.",
-    es: "Espacio de trabajo 65/35 en vivo con los 8 arquetipos, micro-primitivas y estados operativos de C.A.R.D.S.",
+    en: "Live 65/35 workspace showcasing all 11 C.A.R.D.S. archetypes, micro-primitives, and operational states.",
+    es: "Espacio de trabajo 65/35 en vivo con los 11 arquetipos, micro-primitivas y estados operativos de C.A.R.D.S.",
   },
   layout: "workspace-65-35",
   locale: "en",
@@ -914,6 +903,9 @@ const RAW_CATALOG_DECK_SPEC: WorkspaceDeckSpec = {
       GALLERY_CARD,
       MAP_CARD,
       STATES_CARD,
+      LEDGER_CARD,
+      MEDIA_CARD,
+      STREAM_CARD,
     ],
     secondary: [CALENDAR_CARD, LIST_CARD],
   },

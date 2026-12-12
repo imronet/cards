@@ -106,6 +106,10 @@ const LOCALIZED_TEXT_KEYS = new Set([
   "body",
   "placeholder",
   "caption",
+  "content",
+  "detail",
+  "hint",
+  "coverAlt",
   "place",
   "sector",
 ]);
@@ -157,6 +161,8 @@ function auditDeckTranslations(node, path, parentKey = "") {
 
   for (const [key, value] of Object.entries(node)) {
     const nextPath = `${path}.${key}`;
+    if (key === "key" && parentKey === "columns") continue;
+    if (parentKey === "cells" && !isPlainObject(value)) assertBilingualMap(value, nextPath);
 
     // Machine identifiers whose property name happens to be "value"
     const isMachineValueField =
@@ -201,20 +207,15 @@ test("CATALOG_DECK_SPEC passes validateDeckSpec() with zero errors", () => {
   assert.equal(CATALOG_DECK_SPEC.layout, "workspace-65-35");
 });
 
-const catalogArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table" && type !== "media" && type !== "stream");
+const simulatorArchetypes = CARD_ARCHETYPES.filter((type) => type !== "table" && type !== "media" && type !== "stream");
 
-test("all eight catalog archetypes are represented in CATALOG_DECK_SPEC", () => {
+test("all 11 archetypes are represented in CATALOG_DECK_SPEC", () => {
   const allCards = [
     ...CATALOG_DECK_SPEC.zones.primary,
     ...CATALOG_DECK_SPEC.zones.secondary,
   ];
   const presentTypes = new Set(allCards.map((card) => card.type));
-  for (const archetype of catalogArchetypes) {
-    assert.ok(
-      presentTypes.has(archetype),
-      `Missing archetype "${archetype}" in CATALOG_DECK_SPEC`,
-    );
-  }
+  assert.deepEqual([...presentTypes].sort(), [...CARD_ARCHETYPES].sort());
 });
 
 test("state preview and CQI simulator specs validate across all supported states and archetypes", () => {
@@ -229,7 +230,7 @@ test("state preview and CQI simulator specs validate across all supported states
     auditDeckTranslations(spec, `statePreview(${state})`);
   }
 
-  for (const archetype of catalogArchetypes) {
+  for (const archetype of simulatorArchetypes) {
     const spec = createSimulatorCardSpec(archetype);
     const result = validateCardSpec(spec);
     assert.equal(
@@ -272,7 +273,8 @@ test("every human-facing LocalizedText in CATALOG_DECK_SPEC has non-empty en and
 
 test("apps/docs/src/ has zero emojis, zero replacement chars, and zero unsafe HTML sinks", () => {
   const EMOJI_RE = /\p{Extended_Pictographic}/u;
-  const UNSAFE_HTML_RE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/;
+  const UNSAFE_HTML_RE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|dangerouslySetInnerHTML)\b/;
+  const PRIVATE_FIXTURE_RE = /(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:last4|accountNumber|routingNumber|SSN|streetAddress)\b|\b(?:Bank of America|JPMorgan Chase|Wells Fargo|Bancolombia|Davivienda|Calle\s+\d+|Avenida Caracas|Puerta del Sol)\b)/iu;
   const decoder = new TextDecoder("utf-8", { fatal: true });
 
   const files = collectAllFiles(srcDir);
@@ -296,6 +298,7 @@ test("apps/docs/src/ has zero emojis, zero replacement chars, and zero unsafe HT
       false,
       `Unsafe DOM HTML sink detected in ${rel}`,
     );
+    assert.doesNotMatch(text, PRIVATE_FIXTURE_RE, `Personal or real-world fixture data in ${rel}`);
   }
 });
 
@@ -310,6 +313,8 @@ test("apps/docs/dist publishes live JSON schemas, CNAME, .nojekyll, main catalog
     "plates/plate-01.svg",
     "plates/plate-02.svg",
     "plates/plate-03.svg",
+    "plates/plate-04.svg",
+    "plates/route-diagram.svg",
   ];
 
   for (const relPath of requiredFiles) {
