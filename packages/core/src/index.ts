@@ -35,6 +35,9 @@ export {
   LOCALE_KEY_PATTERN,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
+  STREAM_ROLES,
+  STREAM_TOOL_STATUSES,
+  STREAM_TURN_STATUSES,
   TABLE_COLUMN_ALIGNS,
 } from "./types.js";
 
@@ -108,6 +111,10 @@ export type {
   StepField,
   StepFieldKind,
   StepSection,
+  StreamCardSpec,
+  StreamComposerSpec,
+  StreamToolEvent,
+  StreamTurn,
   TableCardSpec,
   TableCellObject,
   TableCellValue,
@@ -137,6 +144,7 @@ export { assertDeckSpec, validateDeckSpec } from "./deck-validator.js";
 export { validateDroppedFiles } from "./drop-files.js";
 export type { DropFileLimits, DropFileRejection, DropFileRejectionCode } from "./drop-files.js";
 export { isLocalizedText, resolveLocalizedText } from "./i18n.js";
+export { getStreamLabels, shouldSubmitComposerKey } from "./stream.js";
 export {
   isSafeUrl,
   normalizeQuery,

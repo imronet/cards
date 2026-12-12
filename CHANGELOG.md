@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- US-023 adds Stream & Anchored Composer with a scrollable conversation log, tool status, embedded grounded cards, and an auto-growing composer with Send and Stop controls.
+- Added v1 stream validation with nested-stream rejection, React `<CardsStream>` and `<CardsComposer>` with `<CardView>` support, and `renderStreamCard()`, `mountStreamCard()`, and `attachComposer()` in `@cards/vanilla/extended`.
+
 - US-022 adds the Media Tile & Grid archetype for audio and video catalogs, with responsive grids, compact rows, and host-controlled playback triggers.
 - Added the v1 media schema, SSR-safe `<CardsMediaGrid>` and `<CardView>` support, and `renderMediaCard()` and `mountMediaCard()` through `@cards/vanilla/extended`.
 

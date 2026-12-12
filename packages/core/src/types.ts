@@ -25,6 +25,7 @@ export const CARD_ARCHETYPES = [
   "calendar",
   "table",
   "media",
+  "stream",
 ] as const;
 
 export const CARD_STANDARD_SLOT_NAMES = ["header-actions", "body-inject", "footer"] as const;
@@ -54,6 +55,9 @@ export const GALLERY_ASPECT_RATIOS = ["16:10", "1:1", "4:5"] as const;
 export const MEDIA_VARIANTS = ["grid-2x2", "list-compact"] as const;
 export const MEDIA_ASPECT_RATIOS = ["1:1", "2:3", "16:9"] as const;
 export const MEDIA_PLAYBACK_STATES = ["idle", "loading", "playing"] as const;
+export const STREAM_ROLES = ["user", "assistant", "system"] as const;
+export const STREAM_TURN_STATUSES = ["complete", "streaming", "error"] as const;
+export const STREAM_TOOL_STATUSES = ["running", "done", "error"] as const;
 export const CALENDAR_WEEK_STARTS = ["monday", "sunday"] as const;
 export const CALENDAR_LEGEND_VARIANTS = ["active", "rest", "selected", "marker"] as const;
 export const CALENDAR_DAY_STATUSES = [
@@ -420,6 +424,40 @@ export interface MediaCardSpec extends CardBaseSpec {
   items: MediaItem[];
 }
 
+export interface StreamToolEvent {
+  id: string;
+  label: LocalizedText;
+  status: (typeof STREAM_TOOL_STATUSES)[number];
+  detail?: LocalizedText;
+}
+
+export interface StreamTurn {
+  id: string;
+  role: (typeof STREAM_ROLES)[number];
+  author?: LocalizedText;
+  timestamp?: string;
+  content: LocalizedText;
+  status?: (typeof STREAM_TURN_STATUSES)[number];
+  toolEvents?: StreamToolEvent[];
+  groundedCards?: CardSpec[];
+}
+
+export interface StreamComposerSpec {
+  enabled?: boolean;
+  placeholder?: LocalizedText;
+  submitLabel?: LocalizedText;
+  stopLabel?: LocalizedText;
+  hint?: LocalizedText;
+  streaming?: boolean;
+  disabled?: boolean;
+}
+
+export interface StreamCardSpec extends CardBaseSpec {
+  type: "stream";
+  turns: StreamTurn[];
+  composer?: StreamComposerSpec;
+}
+
 export type CardSpec =
   | HeroCardSpec
   | TelemetryCardSpec
@@ -430,7 +468,8 @@ export type CardSpec =
   | MapCardSpec
   | CalendarCardSpec
   | TableCardSpec
-  | MediaCardSpec;
+  | MediaCardSpec
+  | StreamCardSpec;
 
 export type CardValidationErrorCode =
   | "INVALID_TYPE"
@@ -450,7 +489,8 @@ export type CardValidationErrorCode =
   | "UNSAFE_URL"
   | "DUPLICATE_COLUMN_KEY"
   | "DUPLICATE_ROW_ID"
-  | "DUPLICATE_ITEM_ID";
+  | "DUPLICATE_ITEM_ID"
+  | "NESTED_STREAM_FORBIDDEN";
 
 export interface CardValidationError {
   path: string;

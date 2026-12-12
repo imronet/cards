@@ -56,7 +56,7 @@ test("dist/cards.css places @layer cards.components after @layer cards.layout wi
   );
 });
 
-test("dist/cards.css defines shared anatomy, all 10 archetypes, 3 micro-primitives, and operational states", () => {
+test("dist/cards.css defines shared anatomy, all 11 archetypes, 3 micro-primitives, and operational states", () => {
   const css = readFileSync(distCardsPath, "utf8");
   const componentBlocks = extractLayerBlocks(css, "cards.components");
 
@@ -173,6 +173,16 @@ test("dist/cards.css defines shared anatomy, all 10 archetypes, 3 micro-primitiv
     ".cards-media__badge",
     ".cards-media__actions",
     ".cards-media__play",
+    ".cards-stream",
+    ".cards-stream__feed",
+    ".cards-stream__turn",
+    ".cards-stream__tools",
+    ".cards-stream__grounded",
+    ".cards-composer",
+    ".cards-composer__input",
+    ".cards-composer__leading",
+    ".cards-composer__actions",
+    ".cards-composer__meta",
     // Micro-primitives: Callout, Meta Strip, Note
     ".cards-callout",
     ".cards-callout--info",
@@ -291,6 +301,20 @@ test("media changes column count at 20rem and keeps controls accessible in compa
   assert.match(css, /font-variant-numeric: tabular-nums;/);
   assert.match(css, /\.cards-media__play svg\s*\{[^}]*stroke-width: 1\.5px;/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
+});
+
+test("stream allows its feed to shrink while the composer stays anchored", () => {
+  const css = readFileSync(distCardsPath, "utf8");
+  assert.ok(css.startsWith("@layer cards.tokens, cards.base, cards.layout, cards.components, cards.utilities;"));
+  const components = extractLayerBlocks(css, "cards.components").join("\n");
+  assert.match(components, /\.cards-stream\s*\{[^}]*flex: 1 1 0;[^}]*min-height: 0;/);
+  assert.match(components, /\.cards-stream__viewport\s*\{[^}]*grid-template-rows: minmax\(0, 1fr\) auto;/);
+  assert.match(components, /\.cards-stream__feed\s*\{[^}]*min-height: 0;[^}]*overflow-y: auto;[^}]*scrollbar-gutter: stable;/);
+  assert.match(components, /\.cards-stream__body\s*\{[^}]*white-space: pre-wrap;[^}]*overflow-wrap: anywhere;/);
+  assert.match(components, /@container cards-grounded \(min-width: 32rem\)/);
+  assert.match(components, /\.cards-composer\s*\{[^}]*flex: 0 0 auto;[^}]*env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(components, /\.cards-composer__input\s*\{[^}]*max-block-size: 10rem;/);
+  assert.match(components, /\.cards-composer :is\(button, a\)\s*\{[^}]*min-inline-size: 44px;[^}]*min-block-size: 44px;/);
 });
 
 test("dist/cards.css contains zero hardcoded hex colors outside @layer cards.tokens", () => {

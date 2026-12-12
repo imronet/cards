@@ -23,6 +23,9 @@ import {
   MEDIA_VARIANTS,
   SEMANTIC_VARIANTS,
   STEP_FIELD_KINDS,
+  STREAM_ROLES,
+  STREAM_TOOL_STATUSES,
+  STREAM_TURN_STATUSES,
   TABLE_COLUMN_ALIGNS,
 } from "./types.js";
 import type {
@@ -72,6 +75,7 @@ const ARCHETYPE_KEYS: Record<CardArchetype, readonly string[]> = {
   calendar: ["year", "month", "weekStartsOn", "legend", "days"],
   table: ["columns", "rows", "selectable", "bulkActions", "stickyHeader", "stackedMobile", "caption"],
   media: ["variant", "aspectRatio", "maxItems", "items"],
+  stream: ["turns", "composer"],
 };
 
 const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
@@ -85,6 +89,7 @@ const ARCHETYPE_ALLOWED_KEY_SETS: Record<CardArchetype, ReadonlySet<string>> = {
   calendar: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.calendar]),
   table: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.table]),
   media: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.media]),
+  stream: new Set([...BASE_KEYS, ...ARCHETYPE_KEYS.stream]),
 };
 
 const ALL_SLOT_KEYS: ReadonlySet<string> = new Set(CARD_SLOT_NAMES);
@@ -137,6 +142,9 @@ const CALENDAR_DAY_KEYS = new Set(["date", "status", "marker", "label", "actionI
 const TABLE_COLUMN_KEYS = new Set(["key", "label", "align", "mono", "width"]);
 const TABLE_CELL_OBJECT_KEYS = new Set(["text", "badge", "tone"]);
 const TABLE_ROW_KEYS = new Set(["id", "cells", "selected", "detail", "disabled"]);
+const STREAM_TURN_KEYS = new Set(["id", "role", "author", "timestamp", "content", "status", "toolEvents", "groundedCards"]);
+const STREAM_TOOL_KEYS = new Set(["id", "label", "status", "detail"]);
+const STREAM_COMPOSER_KEYS = new Set(["enabled", "placeholder", "submitLabel", "stopLabel", "hint", "streaming", "disabled"]);
 
 function isPlainObject(value: unknown): value is JsonObject {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -1415,6 +1423,81 @@ function validateMedia(obj: JsonObject, errors: CardValidationError[]): void {
   }, errors);
 }
 
+function checkStreamId(
+  obj: JsonObject,
+  path: string,
+  seen: Set<string>,
+  kind: string,
+  errors: CardValidationError[],
+): void {
+  const id = checkNonEmptyString(obj, "id", path, true, errors);
+  if (id === undefined) return;
+  if (seen.has(id)) {
+    pushError(errors, joinPath(path, "id"), "id", "DUPLICATE_ITEM_ID", `Duplicate ${kind} id "${id}".`);
+  }
+  seen.add(id);
+}
+
+function validateStream(obj: JsonObject, errors: CardValidationError[]): void {
+  const seenTurns = new Set<string>();
+  checkArray(obj, "turns", "$", true, 0, (turn, path, field) => {
+    if (!isPlainObject(turn)) {
+      pushError(errors, path, field, "INVALID_TYPE", "Expected a stream turn object.");
+      return;
+    }
+    checkUnknownProperties(turn, STREAM_TURN_KEYS, path, errors);
+    checkStreamId(turn, path, seenTurns, "turn", errors);
+    checkEnum(turn, "role", path, STREAM_ROLES, true, errors);
+    checkLocalizedText(turn, "author", path, false, errors);
+    checkNonEmptyString(turn, "timestamp", path, false, errors);
+    checkLocalizedText(turn, "content", path, true, errors);
+    checkEnum(turn, "status", path, STREAM_TURN_STATUSES, false, errors);
+
+    const seenTools = new Set<string>();
+    checkArray(turn, "toolEvents", path, false, 0, (tool, toolPath, toolField) => {
+      if (!isPlainObject(tool)) {
+        pushError(errors, toolPath, toolField, "INVALID_TYPE", "Expected a tool event object.");
+        return;
+      }
+      checkUnknownProperties(tool, STREAM_TOOL_KEYS, toolPath, errors);
+      checkStreamId(tool, toolPath, seenTools, "tool event", errors);
+      checkLocalizedText(tool, "label", toolPath, true, errors);
+      checkEnum(tool, "status", toolPath, STREAM_TOOL_STATUSES, true, errors);
+      checkLocalizedText(tool, "detail", toolPath, false, errors);
+    }, errors);
+
+    checkArray(turn, "groundedCards", path, false, 0, (card, cardPath, cardField) => {
+      if (isPlainObject(card) && card.type === "stream") {
+        pushError(errors, joinPath(cardPath, "type"), "type", "NESTED_STREAM_FORBIDDEN", "Grounded cards cannot be streams.");
+        return;
+      }
+      for (const issue of validateCardSpec(card).errors) {
+        errors.push({
+          ...issue,
+          path: cardPath + issue.path.slice(1),
+          field: issue.field === "$" ? cardField : issue.field,
+        });
+      }
+    }, errors);
+  }, errors);
+
+  if (hasOwn(obj, "composer")) {
+    const composer = obj.composer;
+    const path = "$.composer";
+    if (!isPlainObject(composer)) {
+      pushError(errors, path, "composer", "INVALID_TYPE", "Expected a stream composer object.");
+      return;
+    }
+    checkUnknownProperties(composer, STREAM_COMPOSER_KEYS, path, errors);
+    for (const key of ["enabled", "streaming", "disabled"]) {
+      checkBoolean(composer, key, path, false, errors);
+    }
+    for (const key of ["placeholder", "submitLabel", "stopLabel", "hint"]) {
+      checkLocalizedText(composer, key, path, false, errors);
+    }
+  }
+}
+
 export function validateCardSpec(input: unknown): CardValidationResult {
   const errors: CardValidationError[] = [];
 
@@ -1524,6 +1607,9 @@ export function validateCardSpec(input: unknown): CardValidationResult {
         break;
       case "media":
         validateMedia(input, errors);
+        break;
+      case "stream":
+        validateStream(input, errors);
         break;
     }
   }
