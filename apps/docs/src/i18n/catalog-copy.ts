@@ -136,6 +136,12 @@ export interface CatalogCopy {
   controlsFooterLeft: string;
   controlsFooterRight: string;
   liveActionControls: string;
+  catalogTabsAria: string;
+  catalogTabCore: string;
+  catalogTabData: string;
+  catalogTabAgentic: string;
+  catalogTabCqi: string;
+  liveActionCatalogTab: string;
 }
 
 export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
@@ -279,6 +285,12 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     controlsFooterLeft: "SAFE DOM API // KEYBOARD + COARSE POINTER >= 44PX",
     controlsFooterRight: "@CARDS/VANILLA/EXTENDED + @CARDS/CSS",
     liveActionControls: "CONTROLS // {value}",
+    catalogTabsAria: "Catalog sections",
+    catalogTabCore: "Core & Layout",
+    catalogTabData: "Data & Media",
+    catalogTabAgentic: "Agentic & Forms",
+    catalogTabCqi: "CQI Lab",
+    liveActionCatalogTab: "CATALOG TAB // {value}",
   },
   es: {
     pageTitle: "C.A.R.D.S. — Catálogo Interactivo de Interfaz",
@@ -420,6 +432,12 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     controlsFooterLeft: "DOM SEGURO // TECLADO + TOQUE >= 44PX",
     controlsFooterRight: "@CARDS/VANILLA/EXTENDED + @CARDS/CSS",
     liveActionControls: "CONTROLES // {value}",
+    catalogTabsAria: "Secciones del catálogo",
+    catalogTabCore: "Núcleo y Diseño",
+    catalogTabData: "Datos y Medios",
+    catalogTabAgentic: "Agentes y Formularios",
+    catalogTabCqi: "Laboratorio CQI",
+    liveActionCatalogTab: "PESTAÑA CATÁLOGO // {value}",
   },
 };
 

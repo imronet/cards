@@ -5,12 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.1-alpha.1] - 2026-12-12
+## [1.2.1] - 2026-12-12
 
 ### Added
 
 - US-025 adds cooperative wheel zoom for Archetype 07 (Map): `attachMapCooperativeZoom()` in `@cards/vanilla/extended` (strictly decoupled from the `< 10 KB` gzipped core bundle), SSR-safe `useMapCooperativeZoom()` hook and opt-in `cooperativeZoom` prop on `<CardsMap>` in `@cards/react`, shared pure helpers (`resolveMapZoomHint`, `isCooperativeZoomModifier`, `isApplePlatform`) in `@cards/core`, and tokenized `.cards-map__zoom-hint` overlay styles inside `@layer cards.components` with `prefers-reduced-motion` support.
 - Disables passive wheel zoom by default on desktop maps, enables zoom only while `Ctrl` or `Cmd` (`ctrlKey` / `metaKey`) is held, preserves normal page scroll on plain wheel interaction with a transient accessible EN/ES overlay hint, and wires cooperative zoom into the docs Map demo and Leaflet recipe.
+
+### Changed
+
+- US-026 reorganizes `#catalog` into 4 bilingual EN/ES `attachTabs()` categories (`Core & Layout`, `Data & Media`, `Agentic & Forms`, `CQI Lab`) with clean mount/destroy lifecycle on tab switch, fixes `.cards-workspace__secondary` height stretching in `fluid`/`contained` modes so collapsing cards reflows without dead voids, frames and centers `.docs-resizer-frame` in the CQI Lab with `tabular-nums` readouts, and hydrates Gallery/Media/Map SVG plates with live `cards.tokens` CSS custom properties in both Dark and Light modes.
 
 ## [1.2.0] - 2026-12-12
 

@@ -119,6 +119,7 @@
     }
 
     [data-cards-canvas="viewport"] .cards-workspace {
+      grid-template-rows: minmax(0, 1fr);
       align-items: stretch;
       height: 100%;
     }
@@ -501,7 +502,7 @@
     [data-cards-canvas="contained"] .cards-workspace__secondary {
       position: sticky;
       top: var(--cards-workspace-sticky-top, var(--cards-space-4));
-      height: calc(100dvh - var(--cards-workspace-sticky-offset, 5.5rem));
+      height: auto;
       max-height: calc(100dvh - var(--cards-workspace-sticky-offset, 5.5rem));
       display: flex;
       flex-direction: column;
