@@ -1025,6 +1025,7 @@ export function TransitCockpit({ mapSpec }: { mapSpec: CardSpec }) {
         },
         code: `import L from "leaflet";
 import { mountCard } from "@cards/vanilla";
+import { attachMapCooperativeZoom } from "@cards/vanilla/extended";
 import type { MapCardSpec } from "@cards/core";
 
 const mapSpec: MapCardSpec = {
@@ -1040,10 +1041,14 @@ const mapSpec: MapCardSpec = {
 const card = mountCard(container, mapSpec, {
   slots: {
     "map-canvas": (slotHost) => {
-      const map = L.map(slotHost).setView([mapSpec.lat, mapSpec.lng], 13);
+      const map = L.map(slotHost, { scrollWheelZoom: false }).setView([mapSpec.lat, mapSpec.lng], 13);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+      const zoom = attachMapCooperativeZoom(slotHost, { map, locale: "en" });
       // Returned cleanup runs automatically on card.update() or card.destroy()
-      return () => map.remove();
+      return () => {
+        zoom.destroy();
+        map.remove();
+      };
     },
   },
 });`,

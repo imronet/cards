@@ -42,6 +42,7 @@ import {
 } from "./internal.js";
 import { CardsCallout, CardsCard, CardsMetaStrip } from "./primitives.js";
 import type { CardsCardProps } from "./primitives.js";
+import { useMapCooperativeZoom } from "./hooks.js";
 
 export type SharedArchetypeCardProps = Omit<
   CardsCardProps,
@@ -633,6 +634,11 @@ export interface CardsMapProps extends SharedArchetypeCardProps {
   adaptiveFilter?: boolean | undefined;
   waypoints?: readonly MapWaypoint[] | undefined;
   mapCanvas?: ReactNode | undefined;
+  cooperativeZoom?: boolean | undefined;
+  cooperativeZoomHint?: LocalizedText | undefined;
+  cooperativeZoomDurationMs?: number | undefined;
+  onWheelZoom?: ((event: WheelEvent) => void) | undefined;
+  onBlockedWheel?: ((event: WheelEvent) => void) | undefined;
 }
 
 export function CardsMap({
@@ -645,12 +651,25 @@ export function CardsMap({
   adaptiveFilter = true,
   waypoints,
   mapCanvas,
+  cooperativeZoom = false,
+  cooperativeZoomHint,
+  cooperativeZoomDurationMs,
+  onWheelZoom,
+  onBlockedWheel,
   children,
   ...cardProps
 }: CardsMapProps) {
   const { cardId, locale, fallbackLocale, onAction, slots, declaredSlots } = cardProps;
   const disabled = cardProps.state === "disabled";
   const [selectedWaypoint, setSelectedWaypoint] = useState<MapWaypoint | null>(null);
+  const zoom = useMapCooperativeZoom({
+    enabled: cooperativeZoom,
+    locale: locale ?? fallbackLocale,
+    hintText: cooperativeZoomHint,
+    hintDurationMs: cooperativeZoomDurationMs,
+    onWheelZoom,
+    onBlockedWheel,
+  });
 
   const activePlace = selectedWaypoint ? selectedWaypoint.label : place;
   const activeSector = selectedWaypoint
@@ -699,7 +718,11 @@ export function CardsMap({
         )}
       </div>
 
-      <div className="cards-map__frame">
+      <div
+        className="cards-map__frame"
+        ref={cooperativeZoom ? zoom.containerRef : undefined}
+        {...(cooperativeZoom ? zoom.containerProps : {})}
+      >
         {resolvedCanvas !== undefined ? (
           <div className="cards-map__slot" data-cards-slot="map-canvas">
             {resolvedCanvas}
@@ -715,6 +738,13 @@ export function CardsMap({
           />
         ) : (
           <div className="cards-map__slot" data-cards-slot="map-canvas" />
+        )}
+        {cooperativeZoom && (
+          <div {...zoom.hintProps}>
+            <span className="cards-map__zoom-hint-label">
+              {zoom.hintVisible ? zoom.hintText : ""}
+            </span>
+          </div>
         )}
       </div>
 

@@ -144,6 +144,16 @@ export { assertDeckSpec, validateDeckSpec } from "./deck-validator.js";
 export { validateDroppedFiles } from "./drop-files.js";
 export type { DropFileLimits, DropFileRejection, DropFileRejectionCode } from "./drop-files.js";
 export { isLocalizedText, resolveLocalizedText } from "./i18n.js";
+export {
+  isApplePlatform,
+  isCooperativeZoomModifier,
+  resolveMapZoomHint,
+} from "./map-zoom.js";
+export type {
+  CooperativeZoomMapAdapter,
+  CooperativeZoomModifierEvent,
+  MapZoomHintOptions,
+} from "./map-zoom.js";
 export { getStreamLabels, shouldSubmitComposerKey } from "./stream.js";
 export {
   isSafeUrl,

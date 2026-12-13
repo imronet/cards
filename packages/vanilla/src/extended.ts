@@ -21,6 +21,21 @@ import {
 import type { CleanupScope } from "./dom.js";
 
 export { normalizeQuery };
+export {
+  isApplePlatform,
+  isCooperativeZoomModifier,
+  resolveMapZoomHint,
+} from "@cards/core";
+export type {
+  CooperativeZoomMapAdapter,
+  CooperativeZoomModifierEvent,
+  MapZoomHintOptions,
+} from "@cards/core";
+export { attachMapCooperativeZoom } from "./map-zoom.js";
+export type {
+  AttachMapCooperativeZoomOptions,
+  MapCooperativeZoomHandle,
+} from "./map-zoom.js";
 export { attachDropzone } from "./dropzone.js";
 export type { AttachDropzoneOptions, DropzoneHandle } from "./dropzone.js";
 export { mountTableCard, renderTableCard } from "./table.js";
