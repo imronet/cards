@@ -683,10 +683,87 @@ test.describe("5. Published Schemas & MPA Route Integrity", () => {
     expect(oritineraryRes.status(), "/oritinerary/ HTTP status").toBe(200);
     const html = await oritineraryRes.text();
     expect(html.toLowerCase()).toContain("<!doctype html>");
+    expect(html).toMatch(/<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i);
 
     const errors = attachErrorCollectors(page);
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/oritinerary/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("body")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
+
+    const outings = page.locator('[data-ori-kind="outing"]');
+    const restDays = page.locator('[data-ori-kind="rest"]');
+    await expect(outings).toHaveCount(9);
+    await expect(restDays).toHaveCount(8);
+
+    // Confirm hidden dates never render in visible text or DOM attributes
+    const domSnapshot = await page.evaluate(() => ({
+      text: document.body.innerText,
+      markup: document.documentElement.outerHTML,
+    }));
+    for (const forbidden of ["24 dic", "2026-12-24", "31 dic", "2026-12-31"]) {
+      expect(domSnapshot.text.toLowerCase(), `Hidden date text leak: ${forbidden}`).not.toContain(
+        forbidden,
+      );
+      expect(domSnapshot.markup.toLowerCase(), `Hidden date DOM leak: ${forbidden}`).not.toContain(
+        forbidden,
+      );
+    }
+
+    // Collapsible practical-note drawers start closed and expand cleanly
+    const firstDrawerBtn = page.locator(".ori-drawer__trigger").first();
+    await expect(firstDrawerBtn).toHaveAttribute("aria-expanded", "false");
+    await firstDrawerBtn.click();
+    await expect(firstDrawerBtn).toHaveAttribute("aria-expanded", "true");
+
+    // Filter pills switch between full route and outings only
+    await page.getByRole("button", { name: "Solo salidas" }).click();
+    await expect(outings).toHaveCount(9);
+    await expect(page.locator('[data-ori-kind="rest"]:visible')).toHaveCount(0);
+    await page.getByRole("button", { name: "Ruta completa" }).click();
+    await expect(page.locator('[data-ori-kind="rest"]:visible')).toHaveCount(8);
+
+    // Cooperative map zoom is wired and theme toggle switches dark/light cleanly
+    await expect(page.locator(".ori-map__frame")).toHaveAttribute(
+      "data-cards-cooperative-zoom",
+      "true",
+    );
+    await waitForLayoutSettle(page);
+    const darkAxe = await new AxeBuilder({ page })
+      .exclude("iframe")
+      .withTags(WCAG_TAGS)
+      .analyze();
+    expect(
+      darkAxe.violations.filter((v) => v.impact === "critical" || v.impact === "serious"),
+      "WCAG 2.1 AA violations on /oritinerary/ (dark)",
+    ).toEqual([]);
+
+    await page.locator(".ori-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-cards-theme", "light");
+    await waitForLayoutSettle(page);
+    const lightAxe = await new AxeBuilder({ page })
+      .exclude("iframe")
+      .withTags(WCAG_TAGS)
+      .analyze();
+    expect(
+      lightAxe.violations.filter((v) => v.impact === "critical" || v.impact === "serious"),
+      "WCAG 2.1 AA violations on /oritinerary/ (light)",
+    ).toEqual([]);
+
+    await page.locator(".ori-theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-cards-theme", "dark");
+
+    // Zero horizontal overflow on mobile (390px) and desktop (1280px)
+    await waitForLayoutSettle(page);
+    await assertZeroHorizontalOverflow(page, "/oritinerary/ mobile-390");
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await waitForLayoutSettle(page);
+    await assertZeroHorizontalOverflow(page, "/oritinerary/ desktop-1280");
+
     expect(errors.pageErrors).toEqual([]);
   });
 });
