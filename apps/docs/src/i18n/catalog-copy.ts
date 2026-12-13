@@ -89,7 +89,9 @@ export interface CatalogCopy {
   controlsKicker: string;
   controlsTitle: string;
   controlsSubtitle: string;
+  controlsStatus: string;
   controlsBadge: string;
+  controlsSummary: string;
   controlsTabsHeading: string;
   controlsTabsAria: string;
   controlsTabTrunk: string;
@@ -224,18 +226,20 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     footerCardSchema: "card.schema.json",
     footerDeckSchema: "deck.schema.json",
     footerOritinerary: "Oritinerary Demo",
-    footerLiveStatus: "READY // 8 ARCHETYPES VALIDATED",
+    footerLiveStatus: "READY // 11 ARCHETYPES VALIDATED",
     liveActionReset: "RESET // CANVAS DEFAULTS RESTORED",
     liveActionChoice: "STRATEGY // {value}",
     liveActionWaypoint: "WAYPOINT // {value}",
     liveActionCalendar: "DATE // {value}",
     liveActionList: "INDEX // {value}",
     liveActionState: "STATE PREVIEW // {value}",
-    controlsKicker: "EXTENDED CONTROLS // @CARDS/CSS + @CARDS/VANILLA/EXTENDED",
+    controlsKicker: "M5 CONTROLS // @CARDS/CSS + @CARDS/VANILLA/EXTENDED",
     controlsTitle: "Form & Navigation Controls",
     controlsSubtitle:
-      "Interactive v1.1.0 primitives wired with attachTabs(), attachCombobox(), and createToastManager() alongside pure CSS slider, switch, checkbox, select, and contained mobile toolbar.",
-    controlsBadge: "v1.1.0 // EXTENDED",
+      "Accessible tabs, accent-insensitive combobox, range slider, switch, checkbox, select, live toast queue, and contained mobile toolbar.",
+    controlsStatus: "INTERACTIVE",
+    controlsBadge: "M5 // EXTENDED",
+    controlsSummary: "TABS // COMBOBOX // SLIDER // TOAST // TOOLBAR",
     controlsTabsHeading: "Navigation Tabs (.cards-tabs)",
     controlsTabsAria: "Transit telemetry views",
     controlsTabTrunk: "Trunk Lines",
@@ -371,18 +375,20 @@ export const CATALOG_COPY: Record<CatalogLocale, CatalogCopy> = {
     footerCardSchema: "card.schema.json",
     footerDeckSchema: "deck.schema.json",
     footerOritinerary: "Demo Oritinerary",
-    footerLiveStatus: "LISTO // 8 ARQUETIPOS VALIDADOS",
+    footerLiveStatus: "LISTO // 11 ARQUETIPOS VALIDADOS",
     liveActionReset: "REINICIO // VALORES POR DEFECTO RESTAURADOS",
     liveActionChoice: "ESTRATEGIA // {value}",
     liveActionWaypoint: "PUNTO // {value}",
     liveActionCalendar: "FECHA // {value}",
     liveActionList: "ÍNDICE // {value}",
     liveActionState: "VISTA DE ESTADO // {value}",
-    controlsKicker: "CONTROLES EXTENDIDOS // @CARDS/CSS + @CARDS/VANILLA/EXTENDED",
+    controlsKicker: "CONTROLES M5 // @CARDS/CSS + @CARDS/VANILLA/EXTENDED",
     controlsTitle: "Controles de Formulario y Navegación",
     controlsSubtitle:
-      "Primitivas interactivas v1.1.0 conectadas con attachTabs(), attachCombobox() y createToastManager() junto a slider, switch, checkbox, select y barra móvil contenida en CSS puro.",
-    controlsBadge: "v1.1.0 // EXTENDED",
+      "Pestañas accesibles, combobox sin acentos, deslizador, interruptor, casilla, selector, cola de notificaciones y barra móvil contenida.",
+    controlsStatus: "INTERACTIVO",
+    controlsBadge: "M5 // EXTENDED",
+    controlsSummary: "PESTAÑAS // COMBOBOX // SLIDER // TOAST // BARRA",
     controlsTabsHeading: "Pestañas de Navegación (.cards-tabs)",
     controlsTabsAria: "Vistas de telemetría de tránsito",
     controlsTabTrunk: "Troncales",

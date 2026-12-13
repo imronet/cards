@@ -90,16 +90,16 @@ const HERO_CARD: HeroCardSpec = {
   },
   header: {
     kicker: {
-      en: "ARCHETYPE 01 // HERO // JSON-DRIVEN CATALOG",
-      es: "ARQUETIPO 01 // HERO // CATÁLOGO GUIADO POR JSON",
+      en: "ARCHETYPE 01 // HERO",
+      es: "ARQUETIPO 01 // HERO",
     },
     title: {
       en: "C.A.R.D.S. Interactive UI Catalog",
       es: "Catálogo Interactivo de Interfaz C.A.R.D.S.",
     },
     subtitle: {
-      en: "100% schema-validated DeckSpec rendered directly through @cards/vanilla. Container Queries first, explicit 5-layer CSS cascade, Mythic Signal 02 tokens, and bilingual EN/ES parity.",
-      es: "DeckSpec 100% validado por esquema y renderizado directamente con @cards/vanilla. Container Queries primero, cascada CSS de 5 capas, tokens Mythic Signal 02 y paridad bilingüe EN/ES.",
+      en: "Schema-validated DeckSpec mounted via @cards/vanilla with CQI layouts, 5 CSS layers, and EN/ES parity.",
+      es: "DeckSpec validado por esquema con @cards/vanilla, Container Queries, 5 capas CSS y paridad EN/ES.",
     },
     status: {
       label: { en: "ONLINE", es: "EN LÍNEA" },
@@ -112,7 +112,7 @@ const HERO_CARD: HeroCardSpec = {
     },
   },
   badges: [
-    { label: { en: "8 ARCHETYPES", es: "8 ARQUETIPOS" }, variant: "accent" },
+    { label: { en: "11 ARCHETYPES", es: "11 ARQUETIPOS" }, variant: "accent" },
     { label: { en: "65/35 WORKSPACE", es: "ESPACIO 65/35" }, variant: "info" },
     { label: { en: "WCAG AA", es: "WCAG AA" }, variant: "success" },
     { label: { en: "CQI FIRST", es: "CQI PRIMERO" }, variant: "neutral" },
@@ -136,16 +136,6 @@ const HERO_CARD: HeroCardSpec = {
       href: "/schemas/v1/deck.schema.json",
     },
   ],
-  callouts: [
-    {
-      variant: "info",
-      title: { en: "DOGFOOD CONTRACT", es: "CONTRATO DE AUTO-USO" },
-      text: {
-        en: "Every card in this 65/35 workspace is declared in catalog-deck.ts, verified by assertDeckSpec(), and mounted with mountDeck() without hand-coded card markup.",
-        es: "Cada tarjeta de este espacio 65/35 está declarada en catalog-deck.ts, verificada con assertDeckSpec() y montada con mountDeck() sin HTML manual.",
-      },
-    },
-  ],
   footer: {
     left: {
       en: "MYTHIC SIGNAL 02 // FLUID + VIEWPORT + CONTAINED",
@@ -162,7 +152,7 @@ const TELEMETRY_CARD: TelemetryCardSpec = {
   id: CATALOG_CARD_IDS.telemetry,
   type: "telemetry",
   zone: "primary",
-  priority: "normal",
+  priority: "high",
   collapsible: true,
   expandable: true,
   collapsedSummary: {
@@ -273,8 +263,8 @@ const DOSSIER_CARD: DossierCardSpec = {
       es: "Matriz de Especificación del Sistema",
     },
     subtitle: {
-      en: "Dense key-value architecture specification paired with prose context, semantic chips, and live schema metadata.",
-      es: "Especificación compacta clave-valor con prosa técnica, etiquetas semánticas y metadatos del esquema en vivo.",
+      en: "Key-value architecture matrix with semantic chips and live schema metadata.",
+      es: "Matriz clave-valor de arquitectura con etiquetas semánticas y metadatos del esquema.",
     },
     badge: {
       label: { en: "DRAFT 2020-12", es: "BORRADOR 2020-12" },
@@ -307,7 +297,7 @@ const DOSSIER_CARD: DossierCardSpec = {
     },
     {
       key: { en: "DOM ADAPTER", es: "ADAPTADOR DOM" },
-      value: { en: "@cards/vanilla (9.93 KB gz)", es: "@cards/vanilla (9.93 KB gz)" },
+      value: { en: "@cards/vanilla (< 10 KB gz)", es: "@cards/vanilla (< 10 KB gz)" },
     },
     {
       key: { en: "LAYER ORDER", es: "ORDEN DE CAPAS" },
@@ -320,19 +310,10 @@ const DOSSIER_CARD: DossierCardSpec = {
       key: { en: "RESPONSIVE MODEL", es: "MODELO RESPONSIVO" },
       value: { en: "@container cards-surface (cqi)", es: "@container cards-surface (cqi)" },
     },
-    {
-      key: { en: "ACCENT PACKS", es: "PAQUETES DE ACENTO" },
-      value: { en: "signal / transit / monochrome", es: "signal / transit / monochrome" },
-    },
-    {
-      key: { en: "MOTION POLICY", es: "POLÍTICA DE MOVIMIENTO" },
-      value: { en: "Pure CSS + reduced-motion safe", es: "CSS puro + reduced-motion seguro" },
-      mono: false,
-    },
   ],
   bio: {
-    en: "C.A.R.D.S. enforces strict JSON Schema validation and safe DOM construction via createElement and textContent, ensuring every card degrades gracefully from 2560px ultrawide cockpits down to 320px narrow containers.",
-    es: "C.A.R.D.S. aplica validación estricta con JSON Schema y construcción segura del DOM mediante createElement y textContent, garantizando que cada tarjeta se adapte desde paneles de 2560px hasta contenedores de 320px.",
+    en: "Strict JSON Schema validation and safe DOM APIs adapt every card smoothly from 2560px cockpits to 320px containers.",
+    es: "Validación estricta con JSON Schema y APIs seguras del DOM adaptan cada tarjeta de 2560px hasta 320px.",
   },
   chips: [
     { en: "@cards/css", es: "@cards/css" },
@@ -374,19 +355,19 @@ const STEP_CARD: StepCardSpec = {
       es: "Ventana de Lanzamiento y Estrategia",
     },
     subtitle: {
-      en: "Structured workflow step combining nested prose sections, callouts, typed inputs, and segmented radio-card choices.",
-      es: "Paso operativo estructurado que combina secciones anidadas, avisos, campos tipados y opciones segmentadas tipo tarjeta.",
+      en: "Workflow step combining nested callouts, typed inputs, and segmented radio-card choices.",
+      es: "Paso operativo con avisos anidados, campos tipados y opciones segmentadas tipo tarjeta.",
     },
   },
   sections: [
     {
       title: {
-        en: "PRE-FLIGHT VERIFICATION CHECK",
-        es: "VERIFICACIÓN PREVIA AL DESPLIEGUE",
+        en: "PRE-FLIGHT VERIFICATION",
+        es: "VERIFICACIÓN PREVIA",
       },
       body: {
-        en: "Confirm target cluster, maintenance window, and traffic ramp policy before promoting the release candidate to edge nodes.",
-        es: "Confirma el clúster objetivo, la ventana de mantenimiento y la política de tráfico antes de promover la versión candidata a los nodos de borde.",
+        en: "Confirm target cluster, maintenance window, and traffic ramp before edge promotion.",
+        es: "Confirma clúster objetivo, ventana de mantenimiento y política de tráfico antes de promover.",
       },
       metaStrip: [
         {
@@ -404,8 +385,8 @@ const STEP_CARD: StepCardSpec = {
           variant: "warning",
           title: { en: "CUTOVER GUARD", es: "RESGUARDO DE CAMBIO" },
           text: {
-            en: "Canary rollout monitors P99 latency for 15 minutes before routing 100% of production traffic.",
-            es: "El despliegue canario supervisa la latencia P99 durante 15 minutos antes de enrutar el 100% del tráfico productivo.",
+            en: "Canary monitors P99 latency for 15 minutes before routing 100% traffic.",
+            es: "El canario supervisa latencia P99 durante 15 minutos antes de enrutar 100%.",
           },
         },
       ],
@@ -655,8 +636,8 @@ const STATES_CARD: DossierCardSpec = {
       es: "Avisos, Franja Meta, Nota y Laboratorio de Estados",
     },
     subtitle: {
-      en: "Demonstrates shared micro-primitives alongside a live mountCard() sub-card injected through the body-inject named slot.",
-      es: "Demuestra las micro-primitivas compartidas junto con una sub-tarjeta real mountCard() inyectada en el slot body-inject.",
+      en: "Shared micro-primitives paired with a live mountCard() sub-card in the body-inject slot.",
+      es: "Micro-primitivas compartidas junto a una sub-tarjeta real mountCard() en el slot body-inject.",
     },
     badge: {
       label: { en: "4 STATES", es: "4 ESTADOS" },
@@ -705,32 +686,24 @@ const STATES_CARD: DossierCardSpec = {
       variant: "info",
       title: { en: "INFO CALLOUT", es: "AVISO INFORMATIVO" },
       text: {
-        en: "Shared callouts render inside any archetype using token-driven left rails and WCAG AA foreground contrast.",
-        es: "Los avisos compartidos se renderizan en cualquier arquetipo con bordes por tokens y contraste WCAG AA.",
+        en: "Token-driven left rails with WCAG AA foreground contrast inside any archetype.",
+        es: "Bordes guiados por tokens y contraste WCAG AA dentro de cualquier arquetipo.",
       },
     },
     {
       variant: "warning",
       title: { en: "WARNING CALLOUT", es: "AVISO DE ADVERTENCIA" },
       text: {
-        en: "Quota thresholds above 70% surface non-blocking operational notices before saturation.",
-        es: "Los umbrales de cuota sobre el 70% muestran avisos operativos no bloqueantes antes de la saturación.",
-      },
-    },
-    {
-      variant: "success",
-      title: { en: "SUCCESS CALLOUT", es: "AVISO DE ÉXITO" },
-      text: {
-        en: "Named slots isolate custom controls while preserving deterministic listener cleanup on update() and destroy().",
-        es: "Los slots nombrados aíslan controles propios y conservan limpieza determinista en update() y destroy().",
+        en: "Non-blocking operational notice for thresholds above 70% capacity.",
+        es: "Aviso operativo no bloqueante para umbrales sobre el 70% de capacidad.",
       },
     },
   ],
   note: {
     kicker: { en: "COMPACT NOTE", es: "NOTA COMPACTA" },
     text: {
-      en: "Switch the live operational state below to inspect how mountCard() transitions between ready, loading, empty, and disabled.",
-      es: "Cambia el estado operativo debajo para inspeccionar cómo mountCard() alterna entre listo, cargando, vacío y deshabilitado.",
+      en: "Toggle operational states below to inspect ready, loading, empty, and disabled modes.",
+      es: "Alterna los estados debajo para inspeccionar los modos listo, cargando, vacío y deshabilitado.",
     },
   },
   footer: {
@@ -743,7 +716,7 @@ const CALENDAR_CARD: CalendarCardSpec = {
   id: CATALOG_CARD_IDS.calendar,
   type: "calendar",
   zone: "secondary",
-  priority: "high",
+  priority: "normal",
   collapsible: true,
   expandable: true,
   collapsedSummary: {
@@ -777,8 +750,8 @@ const CALENDAR_CARD: CalendarCardSpec = {
   note: {
     kicker: { en: "MILESTONE 4", es: "HITO 4" },
     text: {
-      en: "Select any active day to inspect release milestones. Collapse this card to expand the index rail below.",
-      es: "Selecciona cualquier día activo para consultar los hitos. Colapsa esta tarjeta para ampliar el índice inferior.",
+      en: "Select an active day to inspect release milestones.",
+      es: "Selecciona un día activo para consultar los hitos.",
     },
   },
   footer: {
@@ -1000,10 +973,10 @@ const DATA_LIST_ITEMS: ListCardSpec["items"] = [
   {
     id: MEDIA_CARD.id,
     index: "04",
-    title: { en: "Signal Media", es: "Archivo Multimedia Signal" },
-    subtitle: { en: "type: media // 2x2 grid + compact list + playback", es: "type: media // rejilla 2x2 + lista compacta + audio" },
+    title: { en: "Signal Media Archive", es: "Archivo Multimedia Signal" },
+    subtitle: { en: "type: media // 2x2 grid + compact list + playback", es: "type: media // cuadrícula 2x2 + lista compacta + audio" },
     badge: { label: { en: "MEDIA", es: "MEDIOS" }, variant: "accent" },
-    meta: { en: "5 ITEMS", es: "5 ELEMENTOS" },
+    meta: { en: "4 TILES", es: "4 MÓDULOS" },
   },
   {
     id: CATALOG_CARD_IDS.map,

@@ -1,6 +1,7 @@
 const PLATE_TOKEN_NAMES = [
   "--cards-bg-inset",
   "--cards-bg-surface",
+  "--cards-bg-surface-subtle",
   "--cards-border-subtle",
   "--cards-border-default",
   "--cards-border-strong",
@@ -8,6 +9,7 @@ const PLATE_TOKEN_NAMES = [
   "--cards-accent-solid",
   "--cards-accent-border",
   "--cards-accent-text",
+  "--cards-text-primary",
   "--cards-text-muted",
   "--cards-text-secondary",
   "--cards-status-success",
@@ -154,12 +156,12 @@ export function attachThemePlates(): ThemePlatesHandle {
           continue;
         }
         if (node instanceof HTMLImageElement) {
-          if (extractPlatePath(node.getAttribute("src"))) {
+          if (node.hasAttribute("data-cards-plate-src") || extractPlatePath(node.getAttribute("src"))) {
             void applyToImage(node, tokenCss);
           }
         } else {
           for (const img of node.querySelectorAll("img")) {
-            if (extractPlatePath(img.getAttribute("src"))) {
+            if (img.hasAttribute("data-cards-plate-src") || extractPlatePath(img.getAttribute("src"))) {
               void applyToImage(img, tokenCss);
             }
           }
