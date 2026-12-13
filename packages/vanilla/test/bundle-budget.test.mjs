@@ -43,10 +43,12 @@ test("7. Minified @cards/vanilla renderer bundle stays strictly under 10 KB gzip
   assert.equal("renderStreamCard" in mod, false);
   assert.equal("mountStreamCard" in mod, false);
   assert.equal("attachComposer" in mod, false);
+  assert.equal("attachMapCooperativeZoom" in mod, false);
   assert.doesNotMatch(buf.toString(), /cards-stream__feed|cards-composer__input/);
   assert.doesNotMatch(buf.toString(), /cards-media__items/);
   assert.doesNotMatch(buf.toString(), /cards-table__bulk-bar/);
   assert.doesNotMatch(buf.toString(), /data-cards-drop-state/);
+  assert.doesNotMatch(buf.toString(), /cards-map__zoom-hint|data-cards-cooperative-zoom/);
 
   const doc = createMockDocument();
   const host = doc.createElement("div");

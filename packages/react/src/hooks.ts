@@ -2,11 +2,16 @@
 
 import {
   computeAutoCollapsePlan,
+  isApplePlatform,
+  isCooperativeZoomModifier,
+  resolveMapZoomHint,
   sanitizePlainText,
 } from "@cards/core";
 import type {
   AutoCollapseChangeEvent,
   AutoCollapseItem,
+  CooperativeZoomMapAdapter,
+  LocalizedText,
 } from "@cards/core";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type {
@@ -1017,5 +1022,262 @@ export function useCardsToast(
     clear,
     pause,
     resume,
+  };
+}
+
+/* ============================================================================
+   7. useMapCooperativeZoom
+   ============================================================================ */
+
+const DEFAULT_MAP_ZOOM_HINT_DURATION_MS = 1800;
+
+export interface UseMapCooperativeZoomOptions {
+  containerRef?: RefObject<HTMLElement | null> | undefined;
+  map?: CooperativeZoomMapAdapter | null | undefined;
+  enabled?: boolean | undefined;
+  locale?: string | undefined;
+  isMac?: boolean | undefined;
+  hintText?: LocalizedText | undefined;
+  hintDurationMs?: number | undefined;
+  preventBrowserZoom?: boolean | undefined;
+  onZoomEnabledChange?: ((enabled: boolean) => void) | undefined;
+  onWheelZoom?: ((event: WheelEvent) => void) | undefined;
+  onBlockedWheel?: ((event: WheelEvent) => void) | undefined;
+}
+
+export interface CardsMapZoomContainerProps {
+  "data-cards-cooperative-zoom": "true" | undefined;
+  "data-cards-zoom-active": "true" | "false" | undefined;
+}
+
+export interface CardsMapZoomHintProps {
+  className: string;
+  role: "status";
+  "aria-live": "polite";
+  "aria-atomic": "true";
+  "data-visible": "true" | "false";
+}
+
+export interface UseMapCooperativeZoomReturn {
+  readonly zoomEnabled: boolean;
+  readonly hintVisible: boolean;
+  readonly hintText: string;
+  readonly containerRef: RefCallback<HTMLElement>;
+  readonly containerProps: CardsMapZoomContainerProps;
+  readonly hintProps: CardsMapZoomHintProps;
+  showHint(): void;
+  hideHint(): void;
+}
+
+function setMapAdapterWheelZoom(
+  map: CooperativeZoomMapAdapter | null | undefined,
+  enabled: boolean,
+): void {
+  if (!map) {
+    return;
+  }
+  if (enabled) {
+    map.scrollWheelZoom?.enable();
+    map.scrollZoom?.enable();
+  } else {
+    map.scrollWheelZoom?.disable();
+    map.scrollZoom?.disable();
+  }
+}
+
+export function useMapCooperativeZoom(
+  options: UseMapCooperativeZoomOptions = {},
+): UseMapCooperativeZoomReturn {
+  const {
+    containerRef: externalRef,
+    map,
+    enabled = true,
+    locale,
+    isMac: explicitMac,
+    hintText: explicitHintText,
+    hintDurationMs = DEFAULT_MAP_ZOOM_HINT_DURATION_MS,
+    preventBrowserZoom: explicitPreventBrowserZoom,
+    onZoomEnabledChange,
+    onWheelZoom,
+    onBlockedWheel,
+  } = options;
+
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const [detectedMac, setDetectedMac] = useState<boolean>(false);
+  const [zoomEnabled, setZoomEnabledState] = useState<boolean>(false);
+  const [hintVisible, setHintVisible] = useState<boolean>(false);
+
+  const zoomEnabledRef = useRef<boolean>(false);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mapRef = useRef(map);
+  mapRef.current = map;
+  const onZoomEnabledChangeRef = useRef(onZoomEnabledChange);
+  onZoomEnabledChangeRef.current = onZoomEnabledChange;
+  const onWheelZoomRef = useRef(onWheelZoom);
+  onWheelZoomRef.current = onWheelZoom;
+  const onBlockedWheelRef = useRef(onBlockedWheel);
+  onBlockedWheelRef.current = onBlockedWheel;
+
+  const preventBrowserZoom =
+    explicitPreventBrowserZoom ?? onWheelZoom !== undefined;
+
+  useEffect(() => {
+    if (explicitMac === undefined && typeof window !== "undefined") {
+      setDetectedMac(isApplePlatform());
+    }
+  }, [explicitMac]);
+
+  const hintText = resolveMapZoomHint({
+    locale,
+    isMac: explicitMac ?? detectedMac,
+    hintText: explicitHintText,
+  });
+
+  const cancelHintTimer = useCallback(() => {
+    if (hintTimerRef.current !== null) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  }, []);
+
+  const hideHint = useCallback(() => {
+    cancelHintTimer();
+    setHintVisible(false);
+  }, [cancelHintTimer]);
+
+  const showHint = useCallback(() => {
+    cancelHintTimer();
+    setHintVisible(true);
+    if (Number.isFinite(hintDurationMs) && hintDurationMs > 0) {
+      hintTimerRef.current = setTimeout(() => {
+        hintTimerRef.current = null;
+        setHintVisible(false);
+      }, hintDurationMs);
+    }
+  }, [cancelHintTimer, hintDurationMs]);
+
+  const commitZoomEnabled = useCallback((next: boolean) => {
+    setMapAdapterWheelZoom(mapRef.current, next);
+    if (zoomEnabledRef.current !== next) {
+      zoomEnabledRef.current = next;
+      setZoomEnabledState(next);
+      onZoomEnabledChangeRef.current?.(next);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") {
+      cancelHintTimer();
+      setHintVisible(false);
+      zoomEnabledRef.current = false;
+      setZoomEnabledState(false);
+      return;
+    }
+
+    const target = externalRef?.current ?? node;
+    setMapAdapterWheelZoom(mapRef.current, false);
+    if (!target) {
+      return;
+    }
+
+    const doc = target.ownerDocument ?? document;
+    const win = doc.defaultView ?? window;
+
+    const handleWheel = (rawEvent: Event) => {
+      const event = rawEvent as WheelEvent;
+      if (event.deltaY === 0 && event.deltaX === 0) {
+        return;
+      }
+
+      if (isCooperativeZoomModifier(event)) {
+        commitZoomEnabled(true);
+        hideHint();
+        if (preventBrowserZoom) {
+          event.preventDefault();
+        }
+        onWheelZoomRef.current?.(event);
+        return;
+      }
+
+      commitZoomEnabled(false);
+      showHint();
+      onBlockedWheelRef.current?.(event);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        isCooperativeZoomModifier(event) ||
+        event.key === "Control" ||
+        event.key === "Meta"
+      ) {
+        commitZoomEnabled(true);
+        hideHint();
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (!isCooperativeZoomModifier(event)) {
+        commitZoomEnabled(false);
+      }
+    };
+
+    const handleReset = () => {
+      commitZoomEnabled(false);
+    };
+
+    const wheelOptions: AddEventListenerOptions = {
+      capture: true,
+      passive: !preventBrowserZoom,
+    };
+
+    target.addEventListener("wheel", handleWheel, wheelOptions);
+    win.addEventListener("keydown", handleKeyDown);
+    win.addEventListener("keyup", handleKeyUp);
+    win.addEventListener("blur", handleReset);
+    doc.addEventListener("visibilitychange", handleReset);
+
+    return () => {
+      cancelHintTimer();
+      target.removeEventListener("wheel", handleWheel, wheelOptions);
+      win.removeEventListener("keydown", handleKeyDown);
+      win.removeEventListener("keyup", handleKeyUp);
+      win.removeEventListener("blur", handleReset);
+      doc.removeEventListener("visibilitychange", handleReset);
+      setMapAdapterWheelZoom(mapRef.current, false);
+    };
+  }, [
+    enabled,
+    externalRef,
+    node,
+    map,
+    preventBrowserZoom,
+    cancelHintTimer,
+    commitZoomEnabled,
+    hideHint,
+    showHint,
+  ]);
+
+  const containerRef: RefCallback<HTMLElement> = useCallback((el) => {
+    setNode(el);
+  }, []);
+
+  return {
+    zoomEnabled: enabled ? zoomEnabled : false,
+    hintVisible: enabled ? hintVisible : false,
+    hintText,
+    containerRef,
+    containerProps: {
+      "data-cards-cooperative-zoom": enabled ? "true" : undefined,
+      "data-cards-zoom-active": enabled ? (zoomEnabled ? "true" : "false") : undefined,
+    },
+    hintProps: {
+      className: "cards-map__zoom-hint",
+      role: "status",
+      "aria-live": "polite",
+      "aria-atomic": "true",
+      "data-visible": enabled && hintVisible ? "true" : "false",
+    },
+    showHint,
+    hideHint,
   };
 }

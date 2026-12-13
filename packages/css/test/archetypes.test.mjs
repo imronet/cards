@@ -139,6 +139,9 @@ test("dist/cards.css defines shared anatomy, all 11 archetypes, 3 micro-primitiv
     ".cards-map__embed",
     '[data-cards-map-filter="adaptive"]',
     ".cards-map__slot",
+    '[data-cards-cooperative-zoom="true"]',
+    ".cards-map__zoom-hint",
+    ".cards-map__zoom-hint-label",
     ".cards-map__waypoints",
     // 8. Calendar + Day States
     ".cards-calendar",

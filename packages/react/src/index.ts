@@ -1,6 +1,17 @@
 import { CARDS_VERSION } from "@cards/core";
 
-export { CARDS_VERSION, normalizeQuery } from "@cards/core";
+export {
+  CARDS_VERSION,
+  isApplePlatform,
+  isCooperativeZoomModifier,
+  normalizeQuery,
+  resolveMapZoomHint,
+} from "@cards/core";
+export type {
+  CooperativeZoomMapAdapter,
+  CooperativeZoomModifierEvent,
+  MapZoomHintOptions,
+} from "@cards/core";
 
 export const CARDS_REACT_VERSION = CARDS_VERSION;
 
@@ -137,10 +148,13 @@ export {
   useCardsOverlay,
   useCardsToast,
   useCardsTooltip,
+  useMapCooperativeZoom,
   useScrollSpy,
   useTransientSlot,
 } from "./hooks.js";
 export type {
+  CardsMapZoomContainerProps,
+  CardsMapZoomHintProps,
   CardsOverlayState,
   CardsToastInput,
   CardsToastItem,
@@ -157,6 +171,8 @@ export type {
   UseCardsToastReturn,
   UseCardsTooltipOptions,
   UseCardsTooltipReturn,
+  UseMapCooperativeZoomOptions,
+  UseMapCooperativeZoomReturn,
   UseScrollSpyOptions,
   UseScrollSpyReturn,
   UseTransientSlotOptions,

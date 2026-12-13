@@ -1,19 +1,43 @@
 import { getStreamLabels } from "@cards/core";
 import type { CardSpec } from "@cards/core";
 import type { MountCardOptions, MountDeckOptions } from "@cards/vanilla";
-import { mountExtendedCard, mountMediaCard, mountStreamCard, mountTableCard } from "@cards/vanilla/extended";
+import {
+  attachMapCooperativeZoom,
+  mountExtendedCard,
+  mountMediaCard,
+  mountStreamCard,
+  mountTableCard,
+} from "@cards/vanilla/extended";
 
 export type DemoCardMounter = NonNullable<MountDeckOptions["mountCard"]>;
 
 export function mountDemoCard(target: HTMLElement, spec: CardSpec, options: MountCardOptions) {
   if (spec.type === "map" && spec.slots?.["map-canvas"] === "demo-map") {
-    const diagram = document.createElement("img");
-    diagram.className = "docs-map-diagram";
-    diagram.src = "/plates/route-diagram.svg";
-    diagram.alt = options.locale === "es" ? "Diagrama de la ruta simulada" : "Simulated route diagram";
     return mountExtendedCard(target, spec, {
       ...options,
-      slots: { ...options.slots, "demo-map": diagram },
+      slots: {
+        ...options.slots,
+        "demo-map": (slotHost) => {
+          const diagram = document.createElement("img");
+          diagram.className = "docs-map-diagram";
+          diagram.src = "/plates/route-diagram.svg";
+          diagram.alt = options.locale === "es" ? "Diagrama de la ruta simulada" : "Simulated route diagram";
+          let scale = 1;
+          slotHost.append(diagram);
+          const zoom = attachMapCooperativeZoom(slotHost, {
+            locale: options.locale ?? options.fallbackLocale,
+            onWheelZoom: (event) => {
+              const step = event.deltaY < 0 ? 0.15 : -0.15;
+              scale = Math.min(2.5, Math.max(1, Number((scale + step).toFixed(2))));
+              diagram.style.setProperty("--docs-map-zoom", String(scale));
+            },
+          });
+          return () => {
+            zoom.destroy();
+            diagram.remove();
+          };
+        },
+      },
     });
   }
 

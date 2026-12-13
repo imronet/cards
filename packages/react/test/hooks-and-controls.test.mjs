@@ -6,6 +6,7 @@ import {
   CardsCheckbox,
   CardsCombobox,
   CardsLightbox,
+  CardsMap,
   CardsOverlay,
   CardsSelect,
   CardsSlider,
@@ -16,15 +17,19 @@ import {
   clampSliderValue,
   filterComboboxOptions,
   getNextEnabledIndex,
+  isApplePlatform,
+  isCooperativeZoomModifier,
   normalizeQuery,
   reduceToastQueue,
   reduceTooltipInteraction,
   reduceTransientSlot,
+  resolveMapZoomHint,
   shouldDismissOutsideTarget,
   useAutoCollapse,
   useCardsOverlay,
   useCardsToast,
   useCardsTooltip,
+  useMapCooperativeZoom,
   useScrollSpy,
   useTransientSlot,
 } from "../dist/index.js";
@@ -417,4 +422,63 @@ test("SSR renderToString executes all interactive hooks safely without DOM globa
   assert.ok(html.includes('data-slot="panel-a"'));
   assert.ok(html.includes("Active Slot"));
   assert.ok(html.includes('class="cards-toast-region"'));
+});
+
+test("useMapCooperativeZoom and CardsMap cooperativeZoom render safely on SSR and resolve EN/ES copy", () => {
+  assert.equal(
+    resolveMapZoomHint({ locale: "en", isMac: false }),
+    "Use Ctrl + scroll to zoom the map",
+  );
+  assert.equal(
+    resolveMapZoomHint({ locale: "en", isMac: true }),
+    "Use Cmd + scroll to zoom the map",
+  );
+  assert.equal(
+    resolveMapZoomHint({ locale: "es", isMac: false }),
+    "Usa Ctrl + scroll para hacer zoom",
+  );
+  assert.equal(
+    resolveMapZoomHint({ locale: "es", isMac: true }),
+    "Usa Cmd + scroll para hacer zoom",
+  );
+  assert.equal(isCooperativeZoomModifier({ ctrlKey: true }), true);
+  assert.equal(isCooperativeZoomModifier({ metaKey: true }), true);
+  assert.equal(isCooperativeZoomModifier({ ctrlKey: false, metaKey: false }), false);
+  assert.equal(isApplePlatform("MacIntel"), true);
+  assert.equal(isApplePlatform("Win32"), false);
+
+  function MapHookHarness() {
+    const zoom = useMapCooperativeZoom({ locale: "es", isMac: true });
+    return h(
+      "div",
+      { ref: zoom.containerRef, ...zoom.containerProps },
+      h("div", zoom.hintProps, h("span", { className: "cards-map__zoom-hint-label" }, zoom.hintText)),
+    );
+  }
+
+  const hookHtml = renderToString(h(MapHookHarness));
+  assert.ok(hookHtml.includes('data-cards-cooperative-zoom="true"'));
+  assert.ok(hookHtml.includes('data-cards-zoom-active="false"'));
+  assert.ok(hookHtml.includes('class="cards-map__zoom-hint"'));
+  assert.ok(hookHtml.includes('role="status"'));
+  assert.ok(hookHtml.includes('aria-live="polite"'));
+  assert.ok(hookHtml.includes('aria-atomic="true"'));
+  assert.ok(hookHtml.includes('data-visible="false"'));
+  assert.ok(hookHtml.includes("Usa Cmd + scroll para hacer zoom"));
+
+  const mapHtml = renderToString(
+    h(CardsMap, {
+      cardId: "ssr-coop-map",
+      title: { en: "Signal Corridor Waypoints", es: "Puntos del corredor" },
+      place: { en: "Signal Hub", es: "Nodo Signal" },
+      lat: 0.12,
+      lng: -0.24,
+      locale: "en",
+      cooperativeZoom: true,
+    }),
+  );
+  assert.ok(mapHtml.includes('data-cards-cooperative-zoom="true"'));
+  assert.ok(mapHtml.includes('data-cards-zoom-active="false"'));
+  assert.ok(mapHtml.includes('class="cards-map__zoom-hint"'));
+  assert.ok(mapHtml.includes('class="cards-map__zoom-hint-label"'));
 });
