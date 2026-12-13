@@ -99,7 +99,6 @@ export const MEDIA_CARD: MediaCardSpec = {
   type: "media",
   zone: "primary",
   priority: "low",
-  density: "compact",
   collapsible: true,
   expandable: true,
   collapsedSummary: {
@@ -186,6 +185,7 @@ export const MEDIA_CARD: MediaCardSpec = {
 export const STREAM_CARD: StreamCardSpec = {
   id: "catalog-stream",
   type: "stream",
+  zone: "primary",
   priority: "high",
   collapsible: true,
   expandable: true,
@@ -203,8 +203,8 @@ export const STREAM_CARD: StreamCardSpec = {
       es: "Flujo del Agente",
     },
     subtitle: {
-      en: "Chronological agent turns with tool events, embedded summary card, and an anchored local composer.",
-      es: "Turnos cronológicos del agente con eventos de herramienta, tarjeta embebida y editor local anclado.",
+      en: "Release review for a simulated deployment to the staging environment.",
+      es: "Revisión de una entrega simulada en el entorno de pruebas.",
     },
     status: {
       label: { en: "LIVE ECHO", es: "ECO EN VIVO" },
@@ -221,19 +221,46 @@ export const STREAM_CARD: StreamCardSpec = {
       id: "sample-user",
       role: "user",
       timestamp: "14:20",
-      content: { en: "Summarize the simulated settlement.", es: "Resume la liquidación simulada." },
+      content: { en: "Is build RC-42 ready for the next rollout window?", es: "¿Está lista la versión RC-42 para el próximo despliegue?" },
     },
     {
       id: "sample-assistant",
       role: "assistant",
       timestamp: "14:21",
-      content: { en: "The test run produced three ledger entries.", es: "La prueba generó tres asientos." },
-      toolEvents: [{ id: "sample-tool", status: "done", label: { en: "Read sample ledger", es: "Leer el registro de prueba" } }],
-      groundedCards: [LEDGER_KPIS],
+      content: {
+        en: "RC-42 passed all 128 checks. The canary stayed within the 200 ms latency limit. Start with 5% of traffic and review errors after ten minutes.",
+        es: "RC-42 superó las 128 pruebas. La latencia del despliegue piloto se mantuvo por debajo de 200 ms. Empieza con el 5 % del tráfico y revisa los errores a los diez minutos.",
+      },
+      toolEvents: [
+        {
+          id: "checks",
+          status: "done",
+          label: { en: "Read test report", es: "Leer informe de pruebas" },
+          detail: { en: "184 ms", es: "184 ms" },
+        },
+        {
+          id: "canary",
+          status: "done",
+          label: { en: "Check canary metrics", es: "Verificar métricas del piloto" },
+          detail: { en: "326 ms", es: "326 ms" },
+        },
+      ],
+      groundedCards: [{
+        id: "release-snapshot",
+        type: "telemetry",
+        tone: "inset",
+        header: { title: { en: "RC-42 readiness", es: "Estado de RC-42" } },
+        kpis: [
+          { label: { en: "Checks passed", es: "Pruebas superadas" }, value: { en: "128/128", es: "128/128" } },
+          { label: { en: "P95 latency", es: "Latencia P95" }, value: { en: "142 ms", es: "142 ms" } },
+          { label: { en: "Errors", es: "Errores" }, value: { en: "0.02%", es: "0,02 %" } },
+          { label: { en: "Blockers", es: "Bloqueos" }, value: { en: "0", es: "0" } },
+        ],
+      }],
     },
   ],
   composer: {
-    placeholder: { en: "Write a test prompt", es: "Escribe un mensaje de prueba" },
+    placeholder: { en: "Ask about the rollout plan", es: "Pregunta por el plan de despliegue" },
     hint: {
       en: "Enter sends a local echo. Shift+Enter adds a line.",
       es: "Enter muestra un eco local. Mayús+Enter añade una línea.",

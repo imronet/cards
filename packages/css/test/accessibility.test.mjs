@@ -207,7 +207,7 @@ test("dist/cards.css defines focus-visible, prefers-reduced-motion, a11y utiliti
   );
   assert.match(
     componentsCss,
-    /\.cards-bento\s+\.cards-list__items[\s\S]*?flex\s*:\s*1 1 0\s*;/,
+    /\.cards-bento\s+\.cards-list__items[^{]*\{[^}]*flex\s*:\s*1 1 var\(--cards-fill-basis, 0\)\s*;/,
     ".cards-list__items inside .cards-bento must flex-grow cleanly with flex: 1 1 0",
   );
   assert.match(

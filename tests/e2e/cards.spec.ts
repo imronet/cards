@@ -288,7 +288,11 @@ test.describe("Extended Catalog and Playground at every viewport", () => {
       const stream = page.locator('[data-cards-card-id="catalog-stream"]');
       const input = stream.getByRole("textbox");
       const turns = stream.locator(".cards-stream__turn");
-      await expect(stream.locator(".cards-stream__tool")).toBeVisible();
+      const tools = stream.locator(".cards-stream__tool");
+      await expect(tools).toHaveCount(2);
+      await expect(tools.first()).toHaveCSS("font-variant-numeric", "tabular-nums");
+      await expect(tools.first()).toContainText("184 ms");
+      await expect(tools.last()).toContainText("326 ms");
       await expect(stream.locator(".cards-stream__grounded .cards-telemetry")).toBeVisible();
       await input.fill("Synthetic prompt");
       await input.dispatchEvent("keydown", { key: "Enter", isComposing: true });
@@ -466,7 +470,7 @@ test.describe("4. Interactive Primitives, Playground, Manual & EN/ES Parity", ()
     await expect(
       page.locator(".docs-controls-section > .cards-card__header .cards-card__title"),
     ).toHaveText("Controles de Formulario y Navegación");
-    await expect(page.getByPlaceholder("Escribe un mensaje de prueba")).toBeVisible();
+    await expect(page.getByPlaceholder("Pregunta por el plan de despliegue")).toBeVisible();
     await clickCatalogTab(page, "cqi");
     await expect(
       page.locator(".docs-cqi-section > .cards-card__header .cards-card__title"),
@@ -721,6 +725,11 @@ test.describe("6. Automated WCAG 2.1 AA Accessibility Audit (@axe-core/playwrigh
 
       const context = `#${target.view} (${target.theme} / ${target.accent})`;
       await assertWcag(page, context);
+      if (target.view === "catalog" && target.accent === "signal") {
+        await clickCatalogTab(page, "agentic");
+        await waitForLayoutSettle(page);
+        await assertWcag(page, context + " Agentic");
+      }
       if (target.view === "playground") {
         for (const preset of EXTENDED_PRESETS) {
           await openExtendedPreset(page, preset);
@@ -893,34 +902,147 @@ test.describe("7. Form & Navigation Controls Showcase (v1.1.0)", () => {
 });
 
 test.describe("8. US-026 Catalog Tabs, Collapse Reflow, Centered CQI, and Theme-Aware Gallery SVGs", () => {
-  test("collapsing cards in workspace does not leave oversized secondary void on desktop", async ({
-    page,
-  }) => {
-    const errors = attachErrorCollectors(page);
-    await page.setViewportSize({ width: 1280, height: 800 });
+  test("all eleven archetypes align title and collapse insets in both states", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
     await openView(page, "catalog");
-    await clickTopbarButton(page, "Fluid");
+    await clickTopbarButton(page, "ES");
+    const seen = new Set<string>();
+    const insets: { id: string; leading: number; trailing: number }[] = [];
+    for (const tab of ["core", "data", "agentic"] as const) {
+      await clickCatalogTab(page, tab);
+      const cards = page.locator(".cards-workspace > .cards-stack > .cards-card:visible");
+      for (const collapsed of [false, true]) {
+        if (collapsed) {
+          await cards.locator(":scope > .cards-card__header .cards-card__collapse").evaluateAll(
+            (buttons) => buttons.forEach((button) => (button as HTMLButtonElement).click()),
+          );
+        }
+        await waitForLayoutSettle(page);
+        for (const card of await cards.all()) {
+          const header = card.locator(":scope > .cards-card__header");
+          const title = header.locator(".cards-card__title");
+          const button = header.locator(".cards-card__collapse");
+          await expect(title).toBeVisible();
+          await expect(button).toHaveAttribute("aria-expanded", String(!collapsed));
+          const id = (await card.getAttribute("data-cards-card-id"))!;
+          seen.add(id);
+          const box = (await card.boundingBox())!;
+          const control = (await button.boundingBox())!;
+          insets.push({
+            id: id + (collapsed ? " closed" : " open"),
+            leading: (await title.boundingBox())!.x - box.x,
+            trailing: box.x + box.width - control.x - control.width,
+          });
+        }
+      }
+    }
+    for (const id of ARCHETYPE_CARD_IDS) expect(seen.has(id), id).toBe(true);
+    for (const edge of ["leading", "trailing"] as const) {
+      const values = insets.map((item) => item[edge]);
+      expect(Math.max(...values) - Math.min(...values), JSON.stringify(insets)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  for (const mode of ["Fluid", "Contained", "Viewport"] as const) {
+    for (const tab of ["core", "data"] as const) {
+      test(`${mode} ${tab} rail restores usable rows after a manual collapse`, async ({ page }) => {
+        const errors = attachErrorCollectors(page);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openView(page, "catalog");
+        await clickTopbarButton(page, mode);
+        await clickCatalogTab(page, tab);
+        await waitForLayoutSettle(page);
+        const rail = page.locator(".cards-workspace__secondary");
+        const list = rail.locator('[data-cards-card-id="catalog-list"]');
+        const button = list.locator(".cards-card__collapse");
+        const row = list.locator(".cards-list__row").first();
+        const assertUsable = async () => {
+          await expect(button).toHaveAttribute("aria-expanded", "true");
+          await expect(list).not.toHaveAttribute("data-cards-collapsed", "true");
+          if (mode === "Viewport") await expect(list).toHaveCSS("min-height", "224px");
+          expect((await list.boundingBox())!.height).toBeGreaterThan(140);
+          await row.scrollIntoViewIfNeeded();
+          await expect(row).toBeInViewport();
+          expect((await list.locator(".cards-list__items").boundingBox())!.height).toBeGreaterThan(30);
+        };
+        await assertUsable();
+        await button.click();
+        await waitForLayoutSettle(page);
+        await expect(list).toHaveAttribute("data-cards-collapsed", "true");
+        await expect(button).toHaveAttribute("aria-expanded", "false");
+        expect((await list.boundingBox())!.height).toBeLessThan(90);
+        await expect(row).toBeHidden();
+        await button.click();
+        await waitForLayoutSettle(page);
+        await assertUsable();
+        if (mode === "Viewport") {
+          expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900);
+        } else {
+          await expect(rail).toHaveCSS("position", "sticky");
+          for (const y of [420, 640]) {
+            await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+            await expect.poll(() => rail.evaluate((el) =>
+              Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).top)),
+            )).toBeLessThanOrEqual(1);
+            expect(await page.evaluate(() => window.scrollY)).toBe(y);
+            const tabs = await page.locator(".docs-catalog-tabs > .cards-tabs__list").boundingBox();
+            expect((await rail.boundingBox())!.y).toBeGreaterThanOrEqual(tabs!.y + tabs!.height);
+          }
+        }
+        expect(errors.consoleErrors).toEqual([]);
+        expect(errors.pageErrors).toEqual([]);
+      });
+    }
+  }
+
+  test("workspace tracks its host across 60rem on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openView(page, "catalog");
     await clickCatalogTab(page, "data");
-    await waitForLayoutSettle(page);
+    const host = page.locator(".docs-catalog-panel:visible .cards-deck");
+    const primary = host.locator(".cards-workspace__primary");
+    const rail = host.locator(".cards-workspace__secondary");
+    for (const width of [960, 959, 1144]) {
+      await host.evaluate((el, px) => { el.style.width = px + "px"; }, width);
+      const left = (await primary.boundingBox())!;
+      const right = (await rail.boundingBox())!;
+      if (width >= 960) {
+        expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+        expect(right.width).toBeGreaterThanOrEqual(320);
+        await expect(rail).toHaveCSS("position", "sticky");
+      } else {
+        expect(right.y).toBeGreaterThanOrEqual(left.y + left.height);
+        expect(right.width).toBe(left.width);
+        await expect(rail).toHaveCSS("position", "static");
+        expect((await rail.locator(".cards-list").boundingBox())!.height).toBeGreaterThan(140);
+      }
+    }
+  });
 
-    const workspace = page.locator(".cards-workspace");
-    const secondary = page.locator(".cards-workspace__secondary");
-    const secondaryBoxBefore = await secondary.boundingBox();
-    expect(secondaryBoxBefore).not.toBeNull();
-    // Secondary rail should size to its content instead of stretching to full 100dvh (~712px)
-    expect(secondaryBoxBefore!.height).toBeLessThan(650);
-
-    const listCard = secondary.locator('[data-cards-card-id="catalog-list"]');
-    await listCard.locator(".cards-card__collapse").click();
-    await expect(listCard).toHaveAttribute("data-cards-collapsed", "true");
-    await waitForLayoutSettle(page);
-
-    const secondaryBoxAfter = await secondary.boundingBox();
-    expect(secondaryBoxAfter).not.toBeNull();
-    expect(secondaryBoxAfter!.height).toBeLessThan(120);
-    await expect(workspace).toBeVisible();
-    expect(errors.consoleErrors).toEqual([]);
-    expect(errors.pageErrors).toEqual([]);
+  test("narrow and short Viewport workspaces keep the full list in flow", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openView(page, "catalog");
+    await clickTopbarButton(page, "Viewport");
+    await clickCatalogTab(page, "data");
+    const host = page.locator(".docs-catalog-panel:visible .cards-deck");
+    const primary = host.locator(".cards-workspace__primary");
+    const rail = host.locator(".cards-workspace__secondary");
+    const list = rail.locator(".cards-list");
+    for (const height of [900, 759]) {
+      await host.evaluate((el, narrow) => { el.style.width = narrow ? "959px" : ""; }, height === 900);
+      await page.setViewportSize({ width: 1440, height });
+      await waitForLayoutSettle(page);
+      await expect(list).toHaveCSS("flex", "0 0 auto");
+      await expect(rail).toHaveCSS("position", "static");
+      expect((await list.boundingBox())!.height).toBeGreaterThan(140);
+      if (height === 900) {
+        const left = (await primary.boundingBox())!;
+        expect((await rail.boundingBox())!.y).toBeGreaterThanOrEqual(left.y + left.height);
+      }
+      const last = list.locator(".cards-list__row").last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport();
+    }
   });
 
   test("CQI Lab frames and horizontally centers narrow preview surface with tabular-nums readout", async ({
@@ -996,7 +1118,7 @@ test.describe("9. v1.2.2 Unified Shell Parity, Viewport Containment, Fluid Strea
     ).toContainText("(6)");
     await expect(
       page.locator('.docs-catalog-tabs > .cards-tabs__list .cards-tabs__tab[data-cards-tab="agentic"]'),
-    ).toContainText("(2)");
+    ).toContainText("(3)");
     await expect(
       page.locator('.docs-catalog-tabs > .cards-tabs__list .cards-tabs__tab[data-cards-tab="cqi"]'),
     ).toContainText("(1)");
@@ -1026,6 +1148,7 @@ test.describe("9. v1.2.2 Unified Shell Parity, Viewport Containment, Fluid Strea
       await expandBtn.scrollIntoViewIfNeeded();
       await expandBtn.click();
       await expect(dialog).toBeVisible();
+      await expect(page.locator(".cards-deck .cards-overlay-backdrop")).toHaveCount(0);
       await expect(dialog.locator(`[data-cards-card-id="${cardId}"]`)).toBeVisible();
       const bgInert = await page.evaluate(
         () => (document.getElementById("app") as HTMLElement | null)?.inert === true,
@@ -1097,7 +1220,23 @@ test.describe("9. v1.2.2 Unified Shell Parity, Viewport Containment, Fluid Strea
 
       if (tabId === "agentic") {
         await expect(page.locator('[data-cards-card-id="catalog-stream"]')).toBeVisible();
-        await expect(page.locator("#controls-showcase")).toBeVisible();
+        const primary = page.locator(".cards-workspace__primary");
+        const controls = primary.locator(".cards-stream + #controls-showcase");
+        await expect(page.locator(".cards-workspace__secondary .cards-dossier")).toBeVisible();
+        const feed = primary.locator(".cards-stream__feed");
+        expect((await feed.boundingBox())!.height).toBeGreaterThan(140);
+        const turn = feed.locator('[data-cards-role="assistant"]');
+        await expect(feed).toHaveCSS("row-gap", "16px");
+        await expect(turn).toHaveCSS("row-gap", "12px");
+        const prose = (await turn.locator(".cards-stream__body").boundingBox())!;
+        const grounded = (await turn.locator(".cards-stream__grounded").boundingBox())!;
+        expect(prose.width).toBeLessThan(grounded.width);
+        const trigger = controls.locator("[data-controls-toast-trigger]");
+        await trigger.scrollIntoViewIfNeeded();
+        await expect(trigger).toBeInViewport();
+        expect(await primary.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900);
+        await expect(page.locator(".cards-deck .cards-toast-region")).toHaveCount(0);
       }
 
       if (tabId === "cqi") {

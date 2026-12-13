@@ -66,6 +66,7 @@ const catalogCopyMod = await importTsModule(
 
 const {
   CATALOG_DECK_SPEC,
+  CATALOG_AGENTIC_DECK_SPEC,
   createSimulatorCardSpec,
   createStatePreviewSpec,
 } = catalogDeckMod;
@@ -269,6 +270,7 @@ test("100% EN/ES key parity in catalog-copy.ts with non-empty strings", () => {
 
 test("every human-facing LocalizedText in CATALOG_DECK_SPEC has non-empty en and es values", () => {
   auditDeckTranslations(CATALOG_DECK_SPEC, "$");
+  auditDeckTranslations(CATALOG_AGENTIC_DECK_SPEC, "$.agentic");
 });
 
 test("apps/docs/src/ has zero emojis, zero replacement chars, and zero unsafe HTML sinks", () => {

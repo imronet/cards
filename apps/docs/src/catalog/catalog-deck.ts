@@ -10,7 +10,6 @@ import type {
   CardArchetype,
   CardSpec,
   CardState,
-  DeckSpec,
   DossierCardSpec,
   GalleryCardSpec,
   HeroCardSpec,
@@ -84,6 +83,8 @@ const HERO_CARD: HeroCardSpec = {
   type: "hero",
   zone: "primary",
   priority: "high",
+  collapsible: true,
+  expandable: true,
   emblem: {
     kind: "text",
     value: "02",
@@ -1013,18 +1014,40 @@ export const CATALOG_DATA_DECK_SPEC: WorkspaceDeckSpec = assertDeckSpec({
   },
 }) as WorkspaceDeckSpec;
 
-export const CATALOG_AGENTIC_DECK_SPEC: DeckSpec = assertDeckSpec({
+const AGENT_CONTEXT: DossierCardSpec = {
+  id: "catalog-agent-context",
+  type: "dossier",
+  zone: "secondary",
+  priority: "high",
+  collapsible: true,
+  expandable: true,
+  header: {
+    kicker: { en: "RUNTIME GUARDRAILS", es: "LÍMITES DE EJECUCIÓN" },
+    title: { en: "Agent Context", es: "Contexto del agente" },
+  },
+  fields: [
+    { key: { en: "Source", es: "Fuente" }, value: { en: "Synthetic RC-42 snapshot", es: "Captura sintética de RC-42" } },
+    { key: { en: "Tools", es: "Herramientas" }, value: { en: "Deterministic, read-only", es: "Deterministas, de solo lectura" } },
+    { key: { en: "Nesting", es: "Anidación" }, value: { en: "NESTED_STREAM_FORBIDDEN", es: "NESTED_STREAM_FORBIDDEN" }, mono: true },
+  ],
+  bio: {
+    en: "The agent can review a release and recommend a rollout. Only an operator can deploy it.",
+    es: "El agente puede revisar una versión y recomendar un despliegue. Solo un operador puede ejecutarlo.",
+  },
+};
+
+export const CATALOG_AGENTIC_DECK_SPEC: WorkspaceDeckSpec = assertDeckSpec({
   $schema: DECK_SCHEMA_ID,
   id: "cards-catalog-agentic",
   title: {
     en: "Agentic Stream & Controls",
     es: "Flujo de Agente y Controles",
   },
-  layout: "stack",
+  layout: "workspace-65-35",
   locale: "en",
   fallbackLocale: "en",
-  cards: [STREAM_CARD],
-});
+  zones: { primary: [STREAM_CARD], secondary: [AGENT_CONTEXT] },
+}) as WorkspaceDeckSpec;
 
 export function createStatePreviewSpec(state: CardState): TelemetryCardSpec {
   const spec: TelemetryCardSpec = {

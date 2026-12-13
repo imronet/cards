@@ -24,7 +24,7 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--cards-space-3);
+    gap: var(--cards-space-4);
     max-block-size: var(--cards-stream-feed-max-height, none);
     overflow-y: auto;
     scrollbar-gutter: stable;
@@ -35,6 +35,7 @@
     background-color: var(--cards-bg-inset);
   }
 
+  .cards-workspace__primary > .cards-stream:not(.cards-stack__fill),
   [data-cards-canvas="fluid"] .cards-stream,
   [data-cards-canvas="contained"] .cards-stream {
     flex: 0 0 auto;
@@ -46,7 +47,7 @@
     max-block-size: var(--cards-stream-feed-max-height, clamp(340px, 48vh, 480px));
   }
 
-  [data-cards-canvas="viewport"] .cards-stream:not(:only-child) {
+  [data-cards-canvas="viewport"] .cards-stream:where(:not(:only-child)) {
     flex: 0 1 auto;
   }
 
@@ -66,7 +67,7 @@
 
   .cards-stream__turn {
     display: grid;
-    gap: var(--cards-space-2);
+    gap: var(--cards-space-3);
     padding: var(--cards-space-3) var(--cards-space-4);
     border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
     border-radius: var(--cards-radius-sm);
@@ -117,6 +118,7 @@
   }
 
   .cards-stream__body {
+    max-inline-size: 68ch;
     margin: 0;
     font-size: var(--cards-text-sm);
     line-height: var(--cards-leading-relaxed);
@@ -126,12 +128,13 @@
 
   .cards-stream__tools {
     margin: 0;
-    padding: var(--cards-space-2) 0 0;
+    padding: var(--cards-space-1) 0 0;
     list-style: none;
     border-block-start: var(--cards-border-width-thin) solid var(--cards-border-default);
   }
 
   .cards-stream__tool {
+    font-variant-numeric: tabular-nums;
     padding-inline: var(--cards-space-2);
     background: var(--cards-bg-inset);
   }
@@ -170,13 +173,11 @@
     display: grid;
     gap: var(--cards-space-2);
     min-inline-size: 0;
-    padding-block-start: var(--cards-space-2);
   }
 
   @container cards-grounded (min-width: 32rem) {
     .cards-stream__grounded > * {
       margin-inline: clamp(var(--cards-space-2), 2cqi, var(--cards-space-4));
-      margin-block-start: var(--cards-space-1);
     }
   }
 
