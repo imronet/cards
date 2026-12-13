@@ -73,6 +73,7 @@ export function mountCatalogView(
   let scrollSpyHandle: ScrollSpyHandle | null = null;
   let listFilterHandle: ListFilterHandle | null = null;
   let autoCollapseHandle: AutoCollapseHandle | null = null;
+  let secondaryAutoCollapseHandle: AutoCollapseHandle | null = null;
   let controlsShowcaseHandle: ControlsShowcaseHandle | null = null;
   let cqiSimulatorHandle: CqiSimulatorHandle | null = null;
   let activeFilterInput: HTMLInputElement | null = null;
@@ -90,7 +91,7 @@ export function mountCatalogView(
   tabList.className = "cards-tabs__list";
   tabList.setAttribute("role", "tablist");
 
-  const tabButtons = new Map<CatalogTabId, HTMLButtonElement>();
+  const tabButtons = new Map<CatalogTabId, { button: HTMLButtonElement; label: HTMLSpanElement; count: HTMLSpanElement }>();
   const tabPanels = new Map<CatalogTabId, HTMLElement>();
 
   for (const tabId of CATALOG_TAB_IDS) {
@@ -98,7 +99,16 @@ export function mountCatalogView(
     tabBtn.type = "button";
     tabBtn.className = "cards-tabs__tab";
     tabBtn.setAttribute("data-cards-tab", tabId);
-    tabButtons.set(tabId, tabBtn);
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "docs-catalog-tab__label";
+
+    const countSpan = document.createElement("span");
+    countSpan.className = "docs-catalog-tab__count";
+
+    tabBtn.appendChild(labelSpan);
+    tabBtn.appendChild(countSpan);
+    tabButtons.set(tabId, { button: tabBtn, label: labelSpan, count: countSpan });
     tabList.appendChild(tabBtn);
 
     const panel = document.createElement("div");
@@ -136,6 +146,7 @@ export function mountCatalogView(
       rafId = null;
       if (!destroyed) {
         autoCollapseHandle?.evaluate();
+        secondaryAutoCollapseHandle?.evaluate();
       }
     });
   };
@@ -143,12 +154,11 @@ export function mountCatalogView(
   const resetCatalogCards = (): void => {
     opts.onResetCanvasDefaults();
     autoCollapseHandle?.resetUserPins();
+    secondaryAutoCollapseHandle?.resetUserPins();
 
-    const primaryZone = deckHandle?.element.querySelector(
-      ".cards-workspace__primary",
-    ) as HTMLElement | null;
-    if (primaryZone) {
-      for (const card of Array.from(primaryZone.querySelectorAll(".cards-card"))) {
+    const activePanel = tabPanels.get(activeTabId);
+    if (activePanel) {
+      for (const card of Array.from(activePanel.querySelectorAll(".cards-card"))) {
         card.removeAttribute("data-cards-collapsed");
         card.removeAttribute("data-cards-auto-collapsed");
         const collapsible = card.querySelector(
@@ -398,6 +408,8 @@ export function mountCatalogView(
     listFilterHandle = null;
     autoCollapseHandle?.destroy();
     autoCollapseHandle = null;
+    secondaryAutoCollapseHandle?.destroy();
+    secondaryAutoCollapseHandle = null;
 
     if (!deckHandle) {
       return;
@@ -408,9 +420,27 @@ export function mountCatalogView(
     const primaryZone = deckRoot.querySelector(
       ".cards-workspace__primary",
     ) as HTMLElement | null;
+    const secondaryZone = deckRoot.querySelector(
+      ".cards-workspace__secondary",
+    ) as HTMLElement | null;
     const listCard = deckRoot.querySelector(
       `[data-cards-card-id="${CATALOG_CARD_IDS.list}"]`,
     ) as HTMLElement | null;
+
+    // Keep the sticky archetype index rail expanded by default on desktop tab switches
+    if (listCard && window.matchMedia("(min-width: 1024px)").matches) {
+      listCard.removeAttribute("data-cards-collapsed");
+      listCard.removeAttribute("data-cards-auto-collapsed");
+      const listCollapsible = listCard.querySelector(
+        ".cards-card__collapsible",
+      ) as HTMLElement | null;
+      if (listCollapsible) {
+        listCollapsible.inert = false;
+      }
+      listCard
+        .querySelector(".cards-card__collapse")
+        ?.setAttribute("aria-expanded", "true");
+    }
 
     if (listCard && activeFilterInput) {
       const badgeEl = listCard.querySelector(
@@ -458,7 +488,46 @@ export function mountCatalogView(
         activeOnlyInViewport: true,
         gap: 16,
       });
+      if (secondaryZone && secondaryZone.querySelectorAll(".cards-card").length > 1) {
+        secondaryAutoCollapseHandle = attachAutoCollapse(secondaryZone, {
+          activeOnlyInViewport: true,
+          gap: 16,
+        });
+      }
       scheduleAutoEvaluate();
+    } else if (activeTabId === "agentic") {
+      const agenticPanel = tabPanels.get("agentic");
+      if (agenticPanel) {
+        autoCollapseHandle = attachAutoCollapse(agenticPanel, {
+          activeOnlyInViewport: true,
+          gap: 16,
+        });
+        scheduleAutoEvaluate();
+      }
+    }
+  };
+
+  const getTabItemCount = (tabId: CatalogTabId): number => {
+    switch (tabId) {
+      case "core":
+        return (
+          CATALOG_CORE_DECK_SPEC.zones.primary.length +
+          CATALOG_CORE_DECK_SPEC.zones.secondary.length
+        );
+      case "data":
+        return (
+          CATALOG_DATA_DECK_SPEC.zones.primary.length +
+          CATALOG_DATA_DECK_SPEC.zones.secondary.length
+        );
+      case "agentic":
+        return (
+          (CATALOG_AGENTIC_DECK_SPEC.layout === "workspace-65-35"
+            ? CATALOG_AGENTIC_DECK_SPEC.zones.primary.length +
+              CATALOG_AGENTIC_DECK_SPEC.zones.secondary.length
+            : CATALOG_AGENTIC_DECK_SPEC.cards.length) + 1
+        );
+      case "cqi":
+        return 1;
     }
   };
 
@@ -480,9 +549,10 @@ export function mountCatalogView(
     const copy = getCatalogCopy(locale);
     tabList.setAttribute("aria-label", copy.catalogTabsAria);
     for (const tabId of CATALOG_TAB_IDS) {
-      const btn = tabButtons.get(tabId);
-      if (btn) {
-        btn.textContent = getTabLabel(locale, tabId);
+      const entry = tabButtons.get(tabId);
+      if (entry) {
+        entry.label.textContent = getTabLabel(locale, tabId);
+        entry.count.textContent = `(${getTabItemCount(tabId)})`;
       }
     }
   };
@@ -501,6 +571,8 @@ export function mountCatalogView(
     listFilterHandle = null;
     autoCollapseHandle?.destroy();
     autoCollapseHandle = null;
+    secondaryAutoCollapseHandle?.destroy();
+    secondaryAutoCollapseHandle = null;
     controlsShowcaseHandle?.destroy();
     controlsShowcaseHandle = null;
     cqiSimulatorHandle?.destroy();
@@ -558,7 +630,9 @@ export function mountCatalogView(
       controlsShowcaseHandle = mountControlsShowcase(controlsHost, {
         locale,
         onStatusMessage: opts.onStatusMessage,
+        onExpand: (cardEl, trigger) => overlay.openCard(cardEl, trigger),
       });
+      wireDeckControllers(locale);
     }
 
     if (tabId === "cqi") {

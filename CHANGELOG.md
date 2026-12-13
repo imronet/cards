@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-12
+
+### Fixed
+
+- Unified Mythic Signal 02 card chrome across Archetype 09 (Table / Financial Ledger), Archetype 10 (Media / Signal Media Archive), Archetype 11 (Stream / Agent Stream), and the M5 Form & Navigation Controls panel with consistent EN/ES kickers, concise subtitles, status/metadata badges, collapsed summaries, and standard collapse + expand-to-overlay triggers.
+- Fixed Viewport (`100dvh`) desktop column clipping and card crushing in `@cards/css` by giving `.cards-workspace__primary` and `.cards-workspace__secondary` independent vertical scroll containment (`min-height: 0; overflow-y: auto; scrollbar-gutter: stable`) with non-shrinking card items, keeping sibling M5 Controls and CQI Lab visible in Viewport mode, and auto-collapsing lower-priority cards cleanly to single-line headers.
+- Bounded `.cards-stream__feed` height in `fluid` and `contained` modes (`clamp(340px, 48vh, 480px)`) with internal message scrolling and improved spacing between turns, tool badges, grounded summary cards, and the anchored composer.
+- Balanced `.cards-media--grid-2x2` tiles with capped cover height, compact 2-column info/action footers, framework-level `.cards-media__item[hidden] { display: none; }`, cohesive theme-aware `plate-04.svg`, and guaranteed default expansion of the desktop right sticky index rail when switching catalog tabs.
+- Elevated the `#catalog` category tab bar into an opaque sticky bordered surface directly beneath the header with localized real rendered count badges and trimmed redundant copy inside Core & Layout fixtures.
+
 ## [1.2.1] - 2026-12-12
 
 ### Added

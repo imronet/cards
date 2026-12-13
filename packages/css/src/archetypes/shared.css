@@ -359,12 +359,12 @@
   }
 
   .cards-card[data-cards-collapsed="true"] .cards-card__kicker,
-  .cards-surface[data-cards-collapsed="true"] .cards-card__kicker {
+  .cards-surface[data-cards-collapsed="true"] .cards-card__kicker,
+  .cards-card[data-cards-collapsed="true"] .cards-card__subtitle,
+  .cards-surface[data-cards-collapsed="true"] .cards-card__subtitle,
+  .cards-card[data-cards-collapsed="true"] [data-cards-slot="header-actions"],
+  .cards-surface[data-cards-collapsed="true"] [data-cards-slot="header-actions"] {
     display: none;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .cards-card[data-cards-collapsed="true"] .cards-card__title,

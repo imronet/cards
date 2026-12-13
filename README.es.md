@@ -2,7 +2,7 @@
 
 **Context-Aware Responsive Design System** — *Mythic Signal 02*
 
-`v1.2.1` | `9 949 bytes gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
+`v1.2.2` | `9 958 bytes gzip (@cards/vanilla/min)` | `Adaptador React 19 SSR` | `ES` / [English (README.md)](./README.md)
 
 [Catálogo en Vivo](https://cards.ronet.site/#catalog) | [Playground JSON](https://cards.ronet.site/#playground) | [Manual Open-Source](https://cards.ronet.site/#manual) | [Card Schema v1](https://cards.ronet.site/schemas/v1/card.schema.json) | [Deck Schema v1](https://cards.ronet.site/schemas/v1/deck.schema.json)
 
@@ -47,11 +47,11 @@ En v1.2.0, el registro financiero combina importes tabulares con selección masi
 
 | Workspace | Paquete | Versión | Rol |
 | --- | --- | --- | --- |
-| `packages/css` | `@cards/css` | `1.2.1` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 11 arquetipos y controles de formulario/navegación/PWA |
-| `packages/core` | `@cards/core` | `1.2.1` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
-| `packages/vanilla` | `@cards/vanilla` | `1.2.1` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`, `mountExtendedCard`, `attachDropzone`, `attachMapCooperativeZoom`) |
-| `packages/react` | `@cards/react` | `1.2.1` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsTable>`, `<CardsModal>`, `<CardsMediaGrid>`, `<CardsStream>`, 7 hooks incl. `useMapCooperativeZoom` y controles accesibles) |
-| `apps/docs` | `@cards/docs` | `1.2.1` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
+| `packages/css` | `@cards/css` | `1.2.2` | Tokens Mythic Signal 02, cascada de 5 `@layer`, layouts con Container Queries, 11 arquetipos y controles de formulario/navegación/PWA |
+| `packages/core` | `@cards/core` | `1.2.2` | Contratos TypeScript sin dependencias, JSON Schema v1, validador, sanitizador URL, `normalizeQuery` y planificador auto-collapse |
+| `packages/vanilla` | `@cards/vanilla` | `1.2.2` | Renderizador DOM seguro (`mountCard`/`mountDeck`) + 6 primitivas (`< 10 KB` gz) + subruta `@cards/vanilla/extended` (`attachTabs`, `attachCombobox`, `createToastManager`, `mountExtendedCard`, `attachDropzone`, `attachMapCooperativeZoom`) |
+| `packages/react` | `@cards/react` | `1.2.2` | Adaptador React 19 / Next.js 16 seguro para SSR (`@cards/react/ssr`, primitivas componibles, `<CardView>`/`<DeckView>`, `<CardsTable>`, `<CardsModal>`, `<CardsMediaGrid>`, `<CardsStream>`, 7 hooks incl. `useMapCooperativeZoom` y controles accesibles) |
+| `apps/docs` | `@cards/docs` | `1.2.2` | Catálogo bilingüe + Laboratorio de Controles, Playground JSON en vivo y Manual de 7 capítulos (`cards.ronet.site`) |
 
 ## Los 11 Arquetipos, Micro-Primitivas y Controles
 
@@ -184,7 +184,7 @@ Ejecutar el sitio local de documentación (Catálogo, Playground y Manual):
 pnpm --filter @cards/docs dev
 ```
 
-`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.2.1`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
+`pnpm check` verifica higiene UTF-8 sin emojis, paridad SemVer sincronizada (`1.2.2`), tipado estricto TypeScript, pruebas unitarias y de paridad, presupuesto de paquete de 10 KB gzip y compilación de producción en todos los workspaces.
 
 ## Licencia
 

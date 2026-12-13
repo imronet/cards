@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Signal Waveform Plate 04">
   <rect width="640" height="360" fill="var(--cards-bg-inset)"/>
-  <path d="M0 180h640M320 0v360" fill="none" stroke="var(--cards-border-default)"/>
-  <circle cx="320" cy="180" r="108" fill="none" stroke="var(--cards-border-strong)" stroke-width="2"/>
-  <path d="M0 180h80q60-140 120 0t120 0 120 0 120 0h80" fill="none" stroke="var(--cards-status-success)" stroke-width="6"/>
-  <path d="M0 180h140q60-100 120 0t120 0 120 0h140" fill="none" stroke="var(--cards-status-warning)" stroke-width="4"/>
+  <g stroke="var(--cards-border-subtle)" stroke-width="1">
+    <path d="M64 0v360M128 0v360M192 0v360M256 0v360M320 0v360M384 0v360M448 0v360M512 0v360M576 0v360"/>
+    <path d="M0 60h640M0 120h640M0 180h640M0 240h640M0 300h640"/>
+  </g>
+  <rect x="28" y="24" width="584" height="312" fill="none" stroke="var(--cards-border-default)" stroke-width="2"/>
+  <path d="M28 180h584M320 24v312" fill="none" stroke="var(--cards-border-default)" stroke-width="1.5"/>
+  <circle cx="320" cy="180" r="96" fill="var(--cards-accent-bg)" stroke="var(--cards-accent-border)" stroke-width="2"/>
+  <path d="M56 180h44q55-112 110 0t110 0 110 0 110 0h44" fill="none" stroke="var(--cards-status-success)" stroke-width="4"/>
+  <path d="M56 180h88q55-76 110 0t110 0 110 0h110" fill="none" stroke="var(--cards-accent-solid)" stroke-width="3"/>
+  <text x="48" y="50" fill="var(--cards-text-muted)" font-family="monospace" font-size="16" letter-spacing="2">PL-04 // SIGNAL WAVEFORM // 16:9</text>
 </svg>

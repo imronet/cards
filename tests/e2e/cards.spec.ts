@@ -976,3 +976,136 @@ test.describe("8. US-026 Catalog Tabs, Collapse Reflow, Centered CQI, and Theme-
     expect(errors.pageErrors).toEqual([]);
   });
 });
+
+test.describe("9. v1.2.2 Unified Shell Parity, Viewport Containment, Fluid Stream & Media Balance", () => {
+  test("Archetypes 09-11 and M5 Controls share unified card chrome and Table/Media expand overlays cleanly", async ({
+    page,
+  }) => {
+    const errors = attachErrorCollectors(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openView(page, "catalog");
+    await clickTopbarButton(page, "Fluid");
+    await waitForLayoutSettle(page);
+
+    // Sticky catalog tabs render real localized count badges
+    await expect(
+      page.locator('.docs-catalog-tabs > .cards-tabs__list .cards-tabs__tab[data-cards-tab="core"]'),
+    ).toContainText("(6)");
+    await expect(
+      page.locator('.docs-catalog-tabs > .cards-tabs__list .cards-tabs__tab[data-cards-tab="data"]'),
+    ).toContainText("(6)");
+    await expect(
+      page.locator('.docs-catalog-tabs > .cards-tabs__list .cards-tabs__tab[data-cards-tab="agentic"]'),
+    ).toContainText("(2)");
+    await expect(
+      page.locator('.docs-catalog-tabs > .cards-tabs__list .cards-tabs__tab[data-cards-tab="cqi"]'),
+    ).toContainText("(1)");
+
+    // Data & Media tab: unified chrome + expand overlay on Table (09) & Media (10)
+    await clickCatalogTab(page, "data");
+    await waitForLayoutSettle(page);
+
+    // Right rail stays expanded by default on desktop
+    const listCard = page.locator('.cards-workspace__secondary [data-cards-card-id="catalog-list"]');
+    await expect(listCard).toBeVisible();
+    await expect(listCard).not.toHaveAttribute("data-cards-collapsed", "true");
+
+    const dialog = page.locator('.cards-overlay-dialog[role="dialog"]');
+    for (const [cardId, expectedKicker] of [
+      ["catalog-ledger", "ARCHETYPE 09 // TABLE"],
+      ["catalog-media", "ARCHETYPE 10 // MEDIA"],
+    ] as const) {
+      const card = page.locator(`[data-cards-card-id="${cardId}"]`);
+      await expect(card.locator(".cards-card__kicker")).toHaveText(expectedKicker);
+      await expect(card.locator(".cards-card__subtitle")).toBeVisible();
+      await expect(card.locator(".cards-card__status")).toBeVisible();
+      await expect(card.locator(".cards-card__collapse")).toBeVisible();
+      const expandBtn = card.locator(".cards-card__expand");
+      await expect(expandBtn).toBeVisible();
+
+      await expandBtn.scrollIntoViewIfNeeded();
+      await expandBtn.click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(`[data-cards-card-id="${cardId}"]`)).toBeVisible();
+      const bgInert = await page.evaluate(
+        () => (document.getElementById("app") as HTMLElement | null)?.inert === true,
+      );
+      expect(bgInert).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(expandBtn).toBeFocused();
+    }
+
+    // Balanced 2x2 media tiles with capped cover height
+    const mediaCovers = page.locator('[data-cards-card-id="catalog-media"] .cards-media__item:visible .cards-media__cover');
+    await expect(mediaCovers).toHaveCount(4);
+    for (const cover of await mediaCovers.all()) {
+      const box = await cover.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.height).toBeLessThanOrEqual(180);
+    }
+
+    // Agentic & Forms tab: unified chrome on Stream (11) & M5 Controls + bounded Fluid feed height
+    await clickCatalogTab(page, "agentic");
+    await waitForLayoutSettle(page);
+
+    const stream = page.locator('[data-cards-card-id="catalog-stream"]');
+    await expect(stream.locator(".cards-card__kicker").first()).toHaveText("ARCHETYPE 11 // STREAM");
+    await expect(stream.locator(".cards-card__subtitle").first()).toBeVisible();
+    await expect(stream.locator(".cards-card__status").first()).toBeVisible();
+    const feedBox = await stream.locator(".cards-stream__feed").boundingBox();
+    expect(feedBox).not.toBeNull();
+    expect(feedBox!.height).toBeLessThanOrEqual(490);
+
+    const controls = page.locator("#controls-showcase");
+    await expect(controls).toHaveClass(/cards-card/);
+    await expect(controls.locator(".cards-card__status")).toBeVisible();
+    await expect(controls.locator(".cards-card__collapse")).toBeVisible();
+    await expect(controls.locator(".cards-card__expand")).toBeVisible();
+
+    expect(errors.consoleErrors).toEqual([]);
+    expect(errors.pageErrors).toEqual([]);
+  });
+
+  test("Viewport mode keeps 100dvh lock without hiding sibling M5 Controls or clipping collapsed headers", async ({
+    page,
+  }) => {
+    const errors = attachErrorCollectors(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openView(page, "catalog");
+    await clickTopbarButton(page, "Viewport");
+    await expect(page.locator("html")).toHaveAttribute("data-cards-canvas", "viewport");
+
+    for (const tabId of ["core", "data", "agentic", "cqi"] as const) {
+      await clickCatalogTab(page, tabId);
+      await waitForLayoutSettle(page);
+
+      const dims = await page.evaluate(() => ({
+        scrollHeight: document.documentElement.scrollHeight,
+        innerHeight: window.innerHeight,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(dims.scrollHeight, `Viewport ${tabId} vertical overflow`).toBeLessThanOrEqual(dims.innerHeight);
+      expect(dims.scrollWidth, `Viewport ${tabId} horizontal overflow`).toBeLessThanOrEqual(dims.clientWidth);
+
+      if (tabId === "data") {
+        const listCard = page.locator('.cards-workspace__secondary [data-cards-card-id="catalog-list"]');
+        await expect(listCard).toBeVisible();
+        await expect(listCard).not.toHaveAttribute("data-cards-collapsed", "true");
+      }
+
+      if (tabId === "agentic") {
+        await expect(page.locator('[data-cards-card-id="catalog-stream"]')).toBeVisible();
+        await expect(page.locator("#controls-showcase")).toBeVisible();
+      }
+
+      if (tabId === "cqi") {
+        await expect(page.locator("#cqi-simulator")).toBeVisible();
+      }
+    }
+
+    expect(errors.consoleErrors).toEqual([]);
+    expect(errors.pageErrors).toEqual([]);
+  });
+});

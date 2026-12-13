@@ -129,7 +129,23 @@
       height: 100%;
       max-height: 100%;
       min-height: 0;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cards-border-strong) transparent;
+    }
+
+    [data-cards-canvas="viewport"] .cards-workspace__primary > .cards-card:not(.cards-stack__fill),
+    [data-cards-canvas="viewport"] .cards-workspace__primary > .cards-surface:not(.cards-stack__fill),
+    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-card:not(.cards-stack__fill),
+    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-surface:not(.cards-stack__fill) {
+      flex: 0 0 auto;
+    }
+
+    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-stack__fill:not([data-cards-collapsed="true"]) {
+      flex: 1 1 14rem;
+      min-height: 14rem;
     }
 
     [data-cards-canvas="viewport"] > .cards-bento,
@@ -137,11 +153,12 @@
       grid-auto-rows: minmax(min-content, auto);
     }
 
-    [data-cards-canvas="viewport"] .cards-bento > .cards-stack,
-    [data-cards-canvas="viewport"] .cards-workspace .cards-stack {
+    [data-cards-canvas="viewport"] .cards-bento > .cards-stack {
       height: 100%;
       min-height: 0;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
     }
 
     [data-cards-canvas="viewport"] .cards-bento > .cards-card,
@@ -507,7 +524,11 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cards-border-strong) transparent;
     }
   }
 

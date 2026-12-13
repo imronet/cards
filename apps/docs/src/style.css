@@ -104,7 +104,52 @@
   min-height: 0;
 }
 
+.docs-catalog-tabs > .cards-tabs__list {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--cards-z-sticky) + 10);
+  padding: var(--cards-space-2);
+  gap: var(--cards-space-2);
+  background-color: var(--cards-bg-surface-elevated);
+  border: var(--cards-border-width-thin) solid var(--cards-border-default);
+  border-radius: var(--cards-radius-md);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--cards-bg-canvas) 68%, transparent);
+}
+
+.docs-catalog-tabs > .cards-tabs__list > .cards-tabs__tab {
+  border: var(--cards-border-width-thin) solid var(--cards-border-subtle);
+  border-bottom-width: var(--cards-border-width-thick);
+  border-radius: var(--cards-radius-sm);
+  background-color: var(--cards-bg-inset);
+  color: var(--cards-text-secondary);
+  padding: var(--cards-space-2) var(--cards-space-3);
+}
+
+.docs-catalog-tabs > .cards-tabs__list > .cards-tabs__tab:hover {
+  border-color: var(--cards-border-strong);
+  background-color: var(--cards-bg-surface-subtle);
+  color: var(--cards-text-primary);
+}
+
+.docs-catalog-tabs > .cards-tabs__list > .cards-tabs__tab[aria-selected="true"] {
+  border-color: var(--cards-accent-border);
+  border-bottom-color: var(--cards-accent-solid);
+  background-color: var(--cards-accent-bg);
+  color: var(--cards-accent-text);
+}
+
+.docs-catalog-tab__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--cards-text-secondary);
+}
+
+.docs-catalog-tabs > .cards-tabs__list > .cards-tabs__tab[aria-selected="true"] .docs-catalog-tab__count {
+  color: var(--cards-accent-text);
+}
+
 .docs-catalog-panel {
+  --cards-workspace-sticky-top: 4.5rem;
+  --cards-workspace-sticky-offset: 6rem;
   display: flex;
   flex-direction: column;
   gap: var(--cards-density-gap);
@@ -335,8 +380,7 @@
   overflow: hidden;
 }
 
-.docs-import-dialog:not([open]),
-.docs-view-shell .cards-media__item[hidden] {
+.docs-import-dialog:not([open]) {
   display: none;
 }
 
@@ -745,10 +789,27 @@
     min-height: 10rem;
   }
 
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-controls-host,
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-controls-section,
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-cqi-host,
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-cqi-section,
+  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-tabs > .cards-tabs__list {
+    position: static;
+    box-shadow: none;
+  }
+
+  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"]:not([hidden]),
+  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="cqi"]:not([hidden]) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cards-border-strong) transparent;
+  }
+
+  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"] > .docs-view-shell,
+  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"] > .docs-view-shell > .cards-deck,
+  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"] > .docs-controls-host {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
   html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-footer {
     display: none;
   }

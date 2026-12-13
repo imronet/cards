@@ -76,6 +76,7 @@ const TOOLBAR_IDS: readonly ToolbarItemId[] = [
 export interface ControlsShowcaseOptions {
   locale: CatalogLocale;
   onStatusMessage?: (message: string) => void;
+  onExpand?: (cardEl: HTMLElement, trigger: HTMLElement) => void;
 }
 
 export interface ControlsShowcaseHandle {
@@ -84,18 +85,21 @@ export interface ControlsShowcaseHandle {
   destroy(): void;
 }
 
-function createChevronSvg(): SVGSVGElement {
+function createIconSvg(pathD: string, size?: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("width", "14");
-  svg.setAttribute("height", "14");
+  if (size) {
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+  }
   svg.setAttribute("fill", "none");
   svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
 
   const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", "M4 6l4 4 4-4");
+  path.setAttribute("d", pathD);
   path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "1.75");
+  path.setAttribute("stroke-width", "1.5");
   path.setAttribute("stroke-linecap", "square");
 
   svg.appendChild(path);
@@ -128,10 +132,12 @@ export function mountControlsShowcase(
     cleanups.push(() => node.removeEventListener(type, listener));
   };
 
-  // --- Section Root ---
+  // --- Section Root (Unified Mythic Signal 02 Card Shell) ---
   const section = document.createElement("section");
-  section.className = "cards-surface docs-controls-section";
+  section.className = "cards-surface cards-card docs-controls-section";
   section.id = "controls-showcase";
+  section.setAttribute("data-cards-card-id", "catalog-controls");
+  section.setAttribute("data-cards-priority", "low");
 
   // --- Header ---
   const header = document.createElement("header");
@@ -153,16 +159,58 @@ export function mountControlsShowcase(
   heading.appendChild(title);
   heading.appendChild(subtitle);
 
+  const collapsedSummary = document.createElement("span");
+  collapsedSummary.className = "cards-card__summary";
+
   const headerTools = document.createElement("div");
   headerTools.className = "cards-card__header-tools";
+
+  const statusPill = document.createElement("span");
+  statusPill.className = "cards-card__status";
+  statusPill.setAttribute("data-cards-status", "success");
+  const statusDot = document.createElement("span");
+  statusDot.className = "cards-status-dot";
+  statusDot.setAttribute("aria-hidden", "true");
+  const statusLabel = document.createElement("span");
+  statusPill.appendChild(statusDot);
+  statusPill.appendChild(statusLabel);
 
   const badge = document.createElement("span");
   badge.className = "cards-card__badge";
   badge.setAttribute("data-cards-status", "accent");
 
+  const headerActions = document.createElement("div");
+  headerActions.className = "cards-card__actions";
+
+  const collapseBtn = document.createElement("button");
+  collapseBtn.type = "button";
+  collapseBtn.className = "cards-card__collapse";
+  collapseBtn.setAttribute("aria-expanded", "true");
+  collapseBtn.appendChild(createIconSvg("M4 6l4 4 4-4"));
+
+  const expandBtn = document.createElement("button");
+  expandBtn.type = "button";
+  expandBtn.className = "cards-card__expand";
+  expandBtn.appendChild(createIconSvg("M3 8h10M8 3v10"));
+
+  headerActions.appendChild(collapseBtn);
+  if (opts.onExpand) {
+    headerActions.appendChild(expandBtn);
+  }
+
+  headerTools.appendChild(statusPill);
   headerTools.appendChild(badge);
+  headerTools.appendChild(headerActions);
   header.appendChild(heading);
+  header.appendChild(collapsedSummary);
   header.appendChild(headerTools);
+
+  const collapsible = document.createElement("div");
+  collapsible.className = "cards-card__collapsible";
+  const collapsibleInner = document.createElement("div");
+  collapsibleInner.className = "cards-card__collapsible-inner";
+  const cardBody = document.createElement("div");
+  cardBody.className = "cards-card__body";
 
   // --- Grid of 4 Interactive Panels ---
   const grid = document.createElement("div");
@@ -260,7 +308,7 @@ export function mountControlsShowcase(
   const comboboxTrigger = document.createElement("button");
   comboboxTrigger.type = "button";
   comboboxTrigger.className = "cards-combobox__trigger";
-  comboboxTrigger.appendChild(createChevronSvg());
+  comboboxTrigger.appendChild(createIconSvg("M4 6l4 4 4-4", "14"));
 
   comboboxControl.appendChild(comboboxInput);
   comboboxControl.appendChild(comboboxTrigger);
@@ -498,9 +546,40 @@ export function mountControlsShowcase(
   footer.appendChild(footerLeft);
   footer.appendChild(footerRight);
 
+  cardBody.appendChild(grid);
+  collapsibleInner.appendChild(cardBody);
+  collapsibleInner.appendChild(footer);
+  collapsible.appendChild(collapsibleInner);
+
   section.appendChild(header);
-  section.appendChild(grid);
-  section.appendChild(footer);
+  section.appendChild(collapsible);
+
+  const syncCollapseLabel = (): void => {
+    const collapsed = section.getAttribute("data-cards-collapsed") === "true";
+    const cardTitle = getCatalogCopy(locale).controlsTitle;
+    const label = `${collapsed ? "Expand" : "Collapse"} ${cardTitle}`;
+    collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+    collapseBtn.setAttribute("aria-label", label);
+    collapseBtn.setAttribute("title", label);
+  };
+
+  on(collapseBtn, "click", () => {
+    const nextCollapsed = section.getAttribute("data-cards-collapsed") !== "true";
+    if (nextCollapsed) {
+      section.setAttribute("data-cards-collapsed", "true");
+    } else {
+      section.removeAttribute("data-cards-collapsed");
+    }
+    section.removeAttribute("data-cards-auto-collapsed");
+    collapsible.inert = nextCollapsed;
+    syncCollapseLabel();
+  });
+
+  if (opts.onExpand) {
+    on(expandBtn, "click", () => {
+      opts.onExpand?.(section, expandBtn);
+    });
+  }
 
   // --- Helpers ---
   const updateComboboxReadout = (): void => {
@@ -669,7 +748,13 @@ export function mountControlsShowcase(
     kicker.textContent = copy.controlsKicker;
     title.textContent = copy.controlsTitle;
     subtitle.textContent = copy.controlsSubtitle;
+    statusLabel.textContent = copy.controlsStatus;
     badge.textContent = copy.controlsBadge;
+    collapsedSummary.textContent = copy.controlsSummary;
+    syncCollapseLabel();
+    const expandLabel = `Expand ${copy.controlsTitle}`;
+    expandBtn.setAttribute("aria-label", expandLabel);
+    expandBtn.setAttribute("title", expandLabel);
 
     tabsHeading.textContent = copy.controlsTabsHeading;
     tabsList.setAttribute("aria-label", copy.controlsTabsAria);
