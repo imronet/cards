@@ -118,34 +118,11 @@
       overflow: hidden;
     }
 
+    /* A narrow host scrolls as one stack inside the locked canvas. */
     [data-cards-canvas="viewport"] .cards-workspace {
-      grid-template-rows: minmax(0, 1fr);
-      align-items: stretch;
+      grid-auto-rows: max-content;
       height: 100%;
-    }
-
-    [data-cards-canvas="viewport"] .cards-workspace__primary,
-    [data-cards-canvas="viewport"] .cards-workspace__secondary {
-      height: 100%;
-      max-height: 100%;
-      min-height: 0;
-      overflow-x: hidden;
       overflow-y: auto;
-      scrollbar-gutter: stable;
-      scrollbar-width: thin;
-      scrollbar-color: var(--cards-border-strong) transparent;
-    }
-
-    [data-cards-canvas="viewport"] .cards-workspace__primary > .cards-card:not(.cards-stack__fill),
-    [data-cards-canvas="viewport"] .cards-workspace__primary > .cards-surface:not(.cards-stack__fill),
-    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-card:not(.cards-stack__fill),
-    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-surface:not(.cards-stack__fill) {
-      flex: 0 0 auto;
-    }
-
-    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-stack__fill:not([data-cards-collapsed="true"]) {
-      flex: 1 1 14rem;
-      min-height: 14rem;
     }
 
     [data-cards-canvas="viewport"] > .cards-bento,
@@ -461,6 +438,13 @@
      3B. Compartmentalized 65/35 Workspace (.cards-workspace)
      ========================================================================== */
 
+  .cards-deck,
+  .cards-workspace-host {
+    container-type: inline-size;
+    container-name: cards-workspace-host;
+    min-width: 0;
+  }
+
   .cards-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -493,42 +477,57 @@
     flex: 0 0 auto;
   }
 
-  @media (max-width: 1023px) {
-    .cards-workspace__primary > .cards-stack__fill,
-    .cards-workspace__secondary > .cards-stack__fill {
-      flex: 0 0 auto;
-      height: auto;
-    }
+  :is(.cards-workspace__primary, .cards-workspace__secondary) > :is(.cards-list, .cards-stack__fill) {
+    --cards-fill-basis: auto;
   }
 
-  @media (max-height: 759px) {
-    [data-cards-canvas="viewport"] .cards-workspace__primary > .cards-stack__fill,
-    [data-cards-canvas="viewport"] .cards-workspace__secondary > .cards-stack__fill {
-      flex: 0 0 auto;
-      height: auto;
-    }
+  /* Natural rails scroll as a unit. Only a bounded column can distribute free space. */
+  :is(.cards-workspace__primary, .cards-workspace__secondary) > .cards-stack__fill {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
   }
 
-  @media (min-width: 1024px) {
+  @container cards-workspace-host (min-width: 60rem) {
     .cards-workspace {
       grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-      align-items: start;
     }
 
     [data-cards-canvas="fluid"] .cards-workspace__secondary,
     [data-cards-canvas="contained"] .cards-workspace__secondary {
       position: sticky;
       top: var(--cards-workspace-sticky-top, var(--cards-space-4));
-      height: auto;
       max-height: calc(100dvh - var(--cards-workspace-sticky-offset, 5.5rem));
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
       overflow-x: hidden;
       overflow-y: auto;
       scrollbar-gutter: stable;
-      scrollbar-width: thin;
-      scrollbar-color: var(--cards-border-strong) transparent;
+    }
+
+    @media (min-width: 1024px) and (min-height: 760px) {
+      [data-cards-canvas="viewport"] .cards-workspace {
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        overflow: hidden;
+      }
+
+      [data-cards-canvas="viewport"] :is(.cards-workspace__primary, .cards-workspace__secondary) {
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+      }
+
+      [data-cards-canvas="viewport"] :is(.cards-workspace__primary, .cards-workspace__secondary)
+        > :is(.cards-card, .cards-surface):not(.cards-stack__fill) {
+        flex: 0 0 auto;
+      }
+
+      [data-cards-canvas="viewport"] :is(.cards-workspace__primary, .cards-workspace__secondary)
+        > .cards-stack__fill:not([data-cards-collapsed="true"]) {
+        flex: 1 1 14rem;
+        min-height: 14rem;
+        --cards-fill-basis: 0;
+      }
     }
   }
 

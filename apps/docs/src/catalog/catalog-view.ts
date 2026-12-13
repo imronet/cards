@@ -129,9 +129,6 @@ export function mountCatalogView(
   const deckHost = document.createElement("div");
   deckHost.className = "docs-view-shell";
 
-  const controlsHost = document.createElement("div");
-  controlsHost.className = "docs-controls-host";
-
   const cqiHost = document.createElement("div");
   cqiHost.className = "docs-cqi-host";
 
@@ -427,19 +424,19 @@ export function mountCatalogView(
       `[data-cards-card-id="${CATALOG_CARD_IDS.list}"]`,
     ) as HTMLElement | null;
 
-    // Keep the sticky archetype index rail expanded by default on desktop tab switches
-    if (listCard && window.matchMedia("(min-width: 1024px)").matches) {
-      listCard.removeAttribute("data-cards-collapsed");
-      listCard.removeAttribute("data-cards-auto-collapsed");
-      const listCollapsible = listCard.querySelector(
-        ".cards-card__collapsible",
-      ) as HTMLElement | null;
-      if (listCollapsible) {
-        listCollapsible.inert = false;
+    if (activeTabId === "agentic" && primaryZone) {
+      // The stream contains nested cards. Let the primary column scroll the two showcases together.
+      if (controlsShowcaseHandle) {
+        primaryZone.appendChild(controlsShowcaseHandle.element);
+        controlsShowcaseHandle.setLocale(locale);
+      } else {
+        controlsShowcaseHandle = mountControlsShowcase(primaryZone, {
+          locale,
+          onStatusMessage: opts.onStatusMessage,
+          onExpand: (cardEl, trigger) => overlay.openCard(cardEl, trigger),
+        });
       }
-      listCard
-        .querySelector(".cards-card__collapse")
-        ?.setAttribute("aria-expanded", "true");
+      return;
     }
 
     if (listCard && activeFilterInput) {
@@ -486,24 +483,13 @@ export function mountCatalogView(
     if (primaryZone) {
       autoCollapseHandle = attachAutoCollapse(primaryZone, {
         activeOnlyInViewport: true,
-        gap: 16,
       });
       if (secondaryZone && secondaryZone.querySelectorAll(".cards-card").length > 1) {
         secondaryAutoCollapseHandle = attachAutoCollapse(secondaryZone, {
           activeOnlyInViewport: true,
-          gap: 16,
         });
       }
       scheduleAutoEvaluate();
-    } else if (activeTabId === "agentic") {
-      const agenticPanel = tabPanels.get("agentic");
-      if (agenticPanel) {
-        autoCollapseHandle = attachAutoCollapse(agenticPanel, {
-          activeOnlyInViewport: true,
-          gap: 16,
-        });
-        scheduleAutoEvaluate();
-      }
     }
   };
 
@@ -521,10 +507,9 @@ export function mountCatalogView(
         );
       case "agentic":
         return (
-          (CATALOG_AGENTIC_DECK_SPEC.layout === "workspace-65-35"
-            ? CATALOG_AGENTIC_DECK_SPEC.zones.primary.length +
-              CATALOG_AGENTIC_DECK_SPEC.zones.secondary.length
-            : CATALOG_AGENTIC_DECK_SPEC.cards.length) + 1
+          CATALOG_AGENTIC_DECK_SPEC.zones.primary.length +
+          CATALOG_AGENTIC_DECK_SPEC.zones.secondary.length +
+          1 // M5 controls
         );
       case "cqi":
         return 1;
@@ -581,7 +566,6 @@ export function mountCatalogView(
     deckHandle = null;
     activeFilterInput = null;
     deckHost.replaceChildren();
-    controlsHost.replaceChildren();
     cqiHost.replaceChildren();
     for (const panel of tabPanels.values()) {
       panel.replaceChildren();
@@ -625,16 +609,6 @@ export function mountCatalogView(
       wireDeckControllers(locale);
     }
 
-    if (tabId === "agentic") {
-      panel.appendChild(controlsHost);
-      controlsShowcaseHandle = mountControlsShowcase(controlsHost, {
-        locale,
-        onStatusMessage: opts.onStatusMessage,
-        onExpand: (cardEl, trigger) => overlay.openCard(cardEl, trigger),
-      });
-      wireDeckControllers(locale);
-    }
-
     if (tabId === "cqi") {
       panel.appendChild(cqiHost);
       cqiSimulatorHandle = mountCqiSimulator(cqiHost, {
@@ -661,7 +635,6 @@ export function mountCatalogView(
       wireDeckControllers(locale);
     }
 
-    controlsShowcaseHandle?.setLocale(locale);
     cqiSimulatorHandle?.setLocale(locale);
 
     opts.onStatusMessage(getCatalogCopy(locale).footerLiveStatus);
@@ -704,7 +677,6 @@ export function mountCatalogView(
       tabsHandle = null;
       overlay.destroy();
       deckHost.remove();
-      controlsHost.remove();
       cqiHost.remove();
       tabsRoot.remove();
     },

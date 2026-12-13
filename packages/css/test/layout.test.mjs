@@ -10,8 +10,11 @@ const distCardsPath = resolve(pkgRoot, "dist", "cards.css");
 const srcLayoutPath = resolve(pkgRoot, "src", "layout.css");
 
 function extractLayerBlocks(css, layerName) {
+  return extractBlocks(css, new RegExp(`@layer\\s+${layerName.replace(".", "\\.")}\\s*\\{`, "g"));
+}
+
+function extractBlocks(css, headerRe) {
   const blocks = [];
-  const headerRe = new RegExp(`@layer\\s+${layerName.replace(".", "\\.")}\\s*\\{`, "g");
   let match;
 
   while ((match = headerRe.exec(css)) !== null) {
@@ -29,7 +32,7 @@ function extractLayerBlocks(css, layerName) {
       index += 1;
     }
 
-    assert.equal(depth, 0, `Unbalanced braces in @layer ${layerName}`);
+    assert.equal(depth, 0, `Unbalanced braces after ${match[0]}`);
     blocks.push(css.slice(start, index - 1));
     headerRe.lastIndex = index;
   }
@@ -190,16 +193,16 @@ test("dist/cards.css declares dense tile packing, container queries, inline-size
     /overflow\s*:\s*hidden\s*;/,
     "@layer cards.layout must lock desktop Viewport mode to overflow: hidden",
   );
-  assert.match(
+  assert.match(layoutCss, /\.cards-deck,\s*\.cards-workspace-host\s*\{[^}]*container-type: inline-size;[^}]*container-name: cards-workspace-host;/);
+  assert.match(layoutCss, /\.cards-workspace\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
+  const [workspace] = extractBlocks(
     layoutCss,
-    /\.cards-workspace\s*\{[\s\S]*?grid-template-columns\s*:\s*minmax\(0,\s*1\.85fr\)\s+minmax\(0,\s*1fr\)\s*;/,
-    "@layer cards.layout must define 65/35 asymmetric desktop grid (1.85fr / 1fr) on .cards-workspace",
+    /@container cards-workspace-host \(min-width: 60rem\)\s*\{/g,
   );
-  assert.match(
-    layoutCss,
-    /\[data-cards-canvas="fluid"\]\s+\.cards-workspace__secondary[\s\S]*?position\s*:\s*sticky\s*;/,
-    "@layer cards.layout must make .cards-workspace__secondary a sticky rail in Fluid and Contained modes",
-  );
+  assert.ok(workspace, "The workspace split requires a 60rem host");
+  assert.match(workspace, /\.cards-workspace\s*\{[^}]*grid-template-columns: minmax\(0, 1\.85fr\) minmax\(0, 1fr\);/);
+  assert.match(workspace, /\[data-cards-canvas="fluid"\] \.cards-workspace__secondary,\s*\[data-cards-canvas="contained"\] \.cards-workspace__secondary\s*\{[^}]*position: sticky;[^}]*overflow-y: auto;/);
+  assert.match(workspace, /@media [^{]*\(min-height: 760px\)[\s\S]*?\.cards-stack__fill:not\(\[data-cards-collapsed="true"\]\)\s*\{[^}]*flex: 1 1 14rem;[^}]*min-height: 14rem;/);
   assert.match(
     layoutCss,
     /calc\(100dvh\s*-\s*var\(--cards-workspace-sticky-offset,\s*5\.5rem\)\)/,

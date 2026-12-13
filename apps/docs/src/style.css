@@ -157,6 +157,15 @@
   min-height: 0;
 }
 
+/* Keep titles ahead of decorative markers and actions at the trailing edge on wrapped rows. */
+.docs-catalog-panel .cards-workspace .cards-card__header :is(.cards-card__heading, .cards-card__kicker, .cards-card__title) {
+  order: -1;
+}
+
+.docs-catalog-panel .cards-workspace .cards-card__header-tools {
+  margin-inline-start: auto;
+}
+
 .docs-catalog-panel[hidden] {
   display: none;
 }
@@ -794,20 +803,12 @@
     box-shadow: none;
   }
 
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"]:not([hidden]),
   html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="cqi"]:not([hidden]) {
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: var(--cards-border-strong) transparent;
-  }
-
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"] > .docs-view-shell,
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"] > .docs-view-shell > .cards-deck,
-  html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-catalog-panel[data-cards-panel="agentic"] > .docs-controls-host {
-    flex: 0 0 auto;
-    overflow: visible;
   }
 
   html[data-cards-canvas="viewport"]:not([data-docs-view="manual"]) .docs-footer {
