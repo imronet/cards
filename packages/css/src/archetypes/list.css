@@ -55,6 +55,18 @@
     overflow-y: auto;
   }
 
+  [data-cards-canvas="fluid"] .cards-workspace .cards-list,
+  [data-cards-canvas="contained"] .cards-workspace .cards-list {
+    height: auto;
+  }
+
+  [data-cards-canvas="fluid"] .cards-workspace .cards-list .cards-card__body,
+  [data-cards-canvas="contained"] .cards-workspace .cards-list .cards-card__body,
+  [data-cards-canvas="fluid"] .cards-workspace .cards-list__items,
+  [data-cards-canvas="contained"] .cards-workspace .cards-list__items {
+    flex: 0 1 auto;
+  }
+
   .cards-overlay-dialog .cards-list .cards-card__body {
     flex: 1 1 auto;
     min-height: 0;

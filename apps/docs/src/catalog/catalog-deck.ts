@@ -10,6 +10,7 @@ import type {
   CardArchetype,
   CardSpec,
   CardState,
+  DeckSpec,
   DossierCardSpec,
   GalleryCardSpec,
   HeroCardSpec,
@@ -915,6 +916,142 @@ const RAW_CATALOG_DECK_SPEC: WorkspaceDeckSpec = {
 export const CATALOG_DECK_SPEC: WorkspaceDeckSpec = assertDeckSpec(
   RAW_CATALOG_DECK_SPEC,
 ) as WorkspaceDeckSpec;
+
+export const CATALOG_TAB_IDS = ["core", "data", "agentic", "cqi"] as const;
+export type CatalogTabId = (typeof CATALOG_TAB_IDS)[number];
+
+function createFilteredListCard(
+  itemIds: readonly string[],
+  countEn: string,
+  countEs: string,
+): ListCardSpec {
+  const idSet = new Set(itemIds);
+  const items = LIST_CARD.items
+    .filter((item) => idSet.has(item.id))
+    .map((item, idx) => ({
+      ...item,
+      index: String(idx + 1).padStart(2, "0"),
+      active: idx === 0,
+    }));
+  return {
+    ...LIST_CARD,
+    collapsedSummary: {
+      en: `${countEn} // SCROLL-SPY + FILTER`,
+      es: `${countEs} // SCROLL-SPY + FILTRO`,
+    },
+    header: {
+      ...LIST_CARD.header,
+      badge: {
+        label: { en: countEn, es: countEs },
+        variant: "info",
+      },
+    },
+    items,
+  };
+}
+
+export const CATALOG_CORE_DECK_SPEC: WorkspaceDeckSpec = assertDeckSpec({
+  ...RAW_CATALOG_DECK_SPEC,
+  id: "cards-catalog-core",
+  zones: {
+    primary: [HERO_CARD, DOSSIER_CARD, STEP_CARD, STATES_CARD],
+    secondary: [
+      CALENDAR_CARD,
+      createFilteredListCard(
+        [
+          CATALOG_CARD_IDS.hero,
+          CATALOG_CARD_IDS.dossier,
+          CATALOG_CARD_IDS.step,
+          CATALOG_CARD_IDS.states,
+        ],
+        "4 ITEMS",
+        "4 ELEMENTOS",
+      ),
+    ],
+  },
+}) as WorkspaceDeckSpec;
+
+const DATA_LIST_ITEMS: ListCardSpec["items"] = [
+  {
+    id: CATALOG_CARD_IDS.telemetry,
+    index: "01",
+    title: { en: "Host Node Telemetry", es: "Telemetría de Nodo Anfitrión" },
+    subtitle: { en: "type: telemetry // KPIs + meter + 2x2 nodes", es: "type: telemetry // KPIs + medidor + nodos 2x2" },
+    badge: { label: { en: "LIVE", es: "ACTIVO" }, variant: "success" },
+    meta: { en: "34.2% CPU", es: "34.2% CPU" },
+    active: true,
+  },
+  {
+    id: LEDGER_CARD.id,
+    index: "02",
+    title: { en: "Financial Ledger", es: "Registro Financiero" },
+    subtitle: { en: "type: table // selection + bulk actions + modal", es: "type: table // selección + acciones en lote + modal" },
+    badge: { label: { en: "TABLE", es: "TABLA" }, variant: "info" },
+    meta: { en: "3 ROWS", es: "3 FILAS" },
+  },
+  {
+    id: CATALOG_CARD_IDS.gallery,
+    index: "03",
+    title: { en: "Architecture Plates Gallery", es: "Galería de Láminas de Arquitectura" },
+    subtitle: { en: "type: gallery // themed SVG plates + lightbox", es: "type: gallery // láminas SVG + visor" },
+    badge: { label: { en: "3 SVG", es: "3 SVG" }, variant: "accent" },
+    meta: { en: "16:10", es: "16:10" },
+  },
+  {
+    id: MEDIA_CARD.id,
+    index: "04",
+    title: { en: "Signal Media", es: "Archivo Multimedia Signal" },
+    subtitle: { en: "type: media // 2x2 grid + compact list + playback", es: "type: media // rejilla 2x2 + lista compacta + audio" },
+    badge: { label: { en: "MEDIA", es: "MEDIOS" }, variant: "accent" },
+    meta: { en: "5 ITEMS", es: "5 ELEMENTOS" },
+  },
+  {
+    id: CATALOG_CARD_IDS.map,
+    index: "05",
+    title: { en: "Signal Corridor Map", es: "Mapa del corredor Signal" },
+    subtitle: { en: "type: map // cooperative zoom + waypoints", es: "type: map // zoom cooperativo + puntos" },
+    badge: { label: { en: "GEO", es: "GEO" }, variant: "info" },
+    meta: { en: "0.1200 N", es: "0.1200 N" },
+  },
+];
+
+export const CATALOG_DATA_DECK_SPEC: WorkspaceDeckSpec = assertDeckSpec({
+  ...RAW_CATALOG_DECK_SPEC,
+  id: "cards-catalog-data",
+  zones: {
+    primary: [TELEMETRY_CARD, LEDGER_CARD, GALLERY_CARD, MEDIA_CARD, MAP_CARD],
+    secondary: [
+      {
+        ...LIST_CARD,
+        collapsedSummary: {
+          en: "5 ITEMS // SCROLL-SPY + FILTER",
+          es: "5 ELEMENTOS // SCROLL-SPY + FILTRO",
+        },
+        header: {
+          ...LIST_CARD.header,
+          badge: {
+            label: { en: "5 ITEMS", es: "5 ELEMENTOS" },
+            variant: "info",
+          },
+        },
+        items: DATA_LIST_ITEMS,
+      },
+    ],
+  },
+}) as WorkspaceDeckSpec;
+
+export const CATALOG_AGENTIC_DECK_SPEC: DeckSpec = assertDeckSpec({
+  $schema: DECK_SCHEMA_ID,
+  id: "cards-catalog-agentic",
+  title: {
+    en: "Agentic Stream & Controls",
+    es: "Flujo de Agente y Controles",
+  },
+  layout: "stack",
+  locale: "en",
+  fallbackLocale: "en",
+  cards: [STREAM_CARD],
+});
 
 export function createStatePreviewSpec(state: CardState): TelemetryCardSpec {
   const spec: TelemetryCardSpec = {

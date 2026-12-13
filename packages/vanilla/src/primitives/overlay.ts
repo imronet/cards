@@ -245,7 +245,7 @@ export function createOverlayController(
     const items = qsa(card, ".cards-gallery__item").map((fig): LightboxItem => {
       const img = qs(fig, "img");
       return {
-        src: img ? attr(img, "src") ?? "" : "",
+        src: img ? attr(img, "data-cards-plate-src") ?? attr(img, "src") ?? "" : "",
         alt: img ? attr(img, "alt") ?? "" : "",
         title: qs(fig, ".cards-gallery__title")?.textContent ?? "",
         meta: qs(fig, ".cards-gallery__meta")?.textContent ?? "",

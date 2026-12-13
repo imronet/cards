@@ -8,6 +8,7 @@ import {
   mountCard,
   mountDeck,
 } from "@cards/vanilla";
+import { attachTabs, type TabsHandle } from "@cards/vanilla/extended";
 import type {
   AutoCollapseHandle,
   CardActionEvent,
@@ -27,9 +28,13 @@ import {
 import { LEDGER_CARD } from "../extended-specs.js";
 import {
   CATALOG_ACTION_IDS,
+  CATALOG_AGENTIC_DECK_SPEC,
   CATALOG_CARD_IDS,
-  CATALOG_DECK_SPEC,
+  CATALOG_CORE_DECK_SPEC,
+  CATALOG_DATA_DECK_SPEC,
+  CATALOG_TAB_IDS,
   createStatePreviewSpec,
+  type CatalogTabId,
 } from "./catalog-deck.js";
 import {
   mountControlsShowcase,
@@ -61,7 +66,9 @@ export function mountCatalogView(
   opts: CatalogViewOptions,
 ): CatalogViewHandle {
   let activeLocale: CatalogLocale = opts.locale;
+  let activeTabId: CatalogTabId = "core";
   let activePreviewState: CardState = "ready";
+  let tabsHandle: TabsHandle | null = null;
   let deckHandle: MountedDeckHandle | null = null;
   let scrollSpyHandle: ScrollSpyHandle | null = null;
   let listFilterHandle: ListFilterHandle | null = null;
@@ -76,6 +83,39 @@ export function mountCatalogView(
     backgroundRoot: opts.overlayBackgroundRoot,
   });
 
+  const tabsRoot = document.createElement("div");
+  tabsRoot.className = "cards-tabs docs-catalog-tabs";
+
+  const tabList = document.createElement("div");
+  tabList.className = "cards-tabs__list";
+  tabList.setAttribute("role", "tablist");
+
+  const tabButtons = new Map<CatalogTabId, HTMLButtonElement>();
+  const tabPanels = new Map<CatalogTabId, HTMLElement>();
+
+  for (const tabId of CATALOG_TAB_IDS) {
+    const tabBtn = document.createElement("button");
+    tabBtn.type = "button";
+    tabBtn.className = "cards-tabs__tab";
+    tabBtn.setAttribute("data-cards-tab", tabId);
+    tabButtons.set(tabId, tabBtn);
+    tabList.appendChild(tabBtn);
+
+    const panel = document.createElement("div");
+    panel.className = "cards-tabs__panel docs-catalog-panel";
+    panel.setAttribute("data-cards-panel", tabId);
+    tabPanels.set(tabId, panel);
+  }
+
+  tabsRoot.appendChild(tabList);
+  for (const tabId of CATALOG_TAB_IDS) {
+    const panel = tabPanels.get(tabId);
+    if (panel) {
+      tabsRoot.appendChild(panel);
+    }
+  }
+  target.appendChild(tabsRoot);
+
   const deckHost = document.createElement("div");
   deckHost.className = "docs-view-shell";
 
@@ -84,10 +124,6 @@ export function mountCatalogView(
 
   const cqiHost = document.createElement("div");
   cqiHost.className = "docs-cqi-host";
-
-  target.appendChild(deckHost);
-  target.appendChild(controlsHost);
-  target.appendChild(cqiHost);
 
   const scheduleAutoEvaluate = (): void => {
     if (destroyed) {
@@ -426,46 +462,156 @@ export function mountCatalogView(
     }
   };
 
-  const renderForLocale = (locale: CatalogLocale): void => {
-    activeLocale = locale;
-    const deckOptions = {
-      mountCard: mountCatalogCard,
-      locale,
-      fallbackLocale: "en",
-      slots: createDeckSlots(locale),
-      onAction: handleDeckAction,
-    };
-
-    if (deckHandle) {
-      deckHandle.update(CATALOG_DECK_SPEC, deckOptions);
-    } else {
-      deckHandle = mountDeck(deckHost, CATALOG_DECK_SPEC, deckOptions);
+  const getTabLabel = (locale: CatalogLocale, tabId: CatalogTabId): string => {
+    const copy = getCatalogCopy(locale);
+    switch (tabId) {
+      case "core":
+        return copy.catalogTabCore;
+      case "data":
+        return copy.catalogTabData;
+      case "agentic":
+        return copy.catalogTabAgentic;
+      case "cqi":
+        return copy.catalogTabCqi;
     }
-    wireDeckControllers(locale);
+  };
 
-    if (controlsShowcaseHandle) {
-      controlsShowcaseHandle.setLocale(locale);
-    } else {
+  const syncTabCopy = (locale: CatalogLocale): void => {
+    const copy = getCatalogCopy(locale);
+    tabList.setAttribute("aria-label", copy.catalogTabsAria);
+    for (const tabId of CATALOG_TAB_IDS) {
+      const btn = tabButtons.get(tabId);
+      if (btn) {
+        btn.textContent = getTabLabel(locale, tabId);
+      }
+    }
+  };
+
+  const unmountActiveTab = (): void => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (overlay.isOpen()) {
+      overlay.close();
+    }
+    scrollSpyHandle?.destroy();
+    scrollSpyHandle = null;
+    listFilterHandle?.destroy();
+    listFilterHandle = null;
+    autoCollapseHandle?.destroy();
+    autoCollapseHandle = null;
+    controlsShowcaseHandle?.destroy();
+    controlsShowcaseHandle = null;
+    cqiSimulatorHandle?.destroy();
+    cqiSimulatorHandle = null;
+    deckHandle?.destroy();
+    deckHandle = null;
+    activeFilterInput = null;
+    deckHost.replaceChildren();
+    controlsHost.replaceChildren();
+    cqiHost.replaceChildren();
+    for (const panel of tabPanels.values()) {
+      panel.replaceChildren();
+    }
+  };
+
+  const getDeckSpecForTab = (tabId: CatalogTabId) => {
+    switch (tabId) {
+      case "core":
+        return CATALOG_CORE_DECK_SPEC;
+      case "data":
+        return CATALOG_DATA_DECK_SPEC;
+      case "agentic":
+        return CATALOG_AGENTIC_DECK_SPEC;
+      case "cqi":
+        return null;
+    }
+  };
+
+  const mountActiveTab = (tabId: CatalogTabId, locale: CatalogLocale): void => {
+    if (destroyed) {
+      return;
+    }
+    unmountActiveTab();
+    activeTabId = tabId;
+    const panel = tabPanels.get(tabId);
+    if (!panel) {
+      return;
+    }
+
+    const deckSpec = getDeckSpecForTab(tabId);
+    if (deckSpec) {
+      panel.appendChild(deckHost);
+      deckHandle = mountDeck(deckHost, deckSpec, {
+        mountCard: mountCatalogCard,
+        locale,
+        fallbackLocale: "en",
+        slots: createDeckSlots(locale),
+        onAction: handleDeckAction,
+      });
+      wireDeckControllers(locale);
+    }
+
+    if (tabId === "agentic") {
+      panel.appendChild(controlsHost);
       controlsShowcaseHandle = mountControlsShowcase(controlsHost, {
         locale,
         onStatusMessage: opts.onStatusMessage,
       });
     }
 
-    if (cqiSimulatorHandle) {
-      cqiSimulatorHandle.setLocale(locale);
-    } else {
+    if (tabId === "cqi") {
+      panel.appendChild(cqiHost);
       cqiSimulatorHandle = mountCqiSimulator(cqiHost, {
         locale,
         overlay,
         onCardAction: handleDeckAction,
       });
     }
+  };
+
+  const renderForLocale = (locale: CatalogLocale): void => {
+    activeLocale = locale;
+    syncTabCopy(locale);
+
+    const deckSpec = getDeckSpecForTab(activeTabId);
+    if (deckSpec && deckHandle) {
+      deckHandle.update(deckSpec, {
+        mountCard: mountCatalogCard,
+        locale,
+        fallbackLocale: "en",
+        slots: createDeckSlots(locale),
+        onAction: handleDeckAction,
+      });
+      wireDeckControllers(locale);
+    }
+
+    controlsShowcaseHandle?.setLocale(locale);
+    cqiSimulatorHandle?.setLocale(locale);
 
     opts.onStatusMessage(getCatalogCopy(locale).footerLiveStatus);
   };
 
-  renderForLocale(activeLocale);
+  syncTabCopy(activeLocale);
+  tabsHandle = attachTabs(tabsRoot, {
+    initialId: activeTabId,
+    onChange: (nextTabId) => {
+      if (destroyed) {
+        return;
+      }
+      const resolvedId = CATALOG_TAB_IDS.includes(nextTabId as CatalogTabId)
+        ? (nextTabId as CatalogTabId)
+        : "core";
+      mountActiveTab(resolvedId, activeLocale);
+      opts.onStatusMessage(
+        formatTemplate(getCatalogCopy(activeLocale).liveActionCatalogTab, {
+          value: getTabLabel(activeLocale, resolvedId),
+        }),
+      );
+    },
+  });
+  mountActiveTab(activeTabId, activeLocale);
 
   return {
     setLocale(nextLocale: CatalogLocale) {
@@ -479,27 +625,14 @@ export function mountCatalogView(
     },
     destroy() {
       destroyed = true;
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      scrollSpyHandle?.destroy();
-      scrollSpyHandle = null;
-      listFilterHandle?.destroy();
-      listFilterHandle = null;
-      autoCollapseHandle?.destroy();
-      autoCollapseHandle = null;
-      controlsShowcaseHandle?.destroy();
-      controlsShowcaseHandle = null;
-      cqiSimulatorHandle?.destroy();
-      cqiSimulatorHandle = null;
-      deckHandle?.destroy();
-      deckHandle = null;
-      activeFilterInput = null;
+      unmountActiveTab();
+      tabsHandle?.destroy();
+      tabsHandle = null;
       overlay.destroy();
       deckHost.remove();
       controlsHost.remove();
       cqiHost.remove();
+      tabsRoot.remove();
     },
   };
 }

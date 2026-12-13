@@ -14,6 +14,7 @@ import {
 } from "./i18n/catalog-copy.js";
 import { mountManualView } from "./manual/manual-view.js";
 import { mountPlaygroundView } from "./playground/playground-view.js";
+import { attachThemePlates } from "./theme-plates.js";
 
 export type DocsViewId = "catalog" | "playground" | "manual";
 type CanvasMode = CardsPreferences["canvas"];
@@ -464,7 +465,8 @@ function bootDocsApp(root: HTMLElement): void {
     mountView(resolveDocsView(window.location.hash));
   });
 
-  // Boot active route view
+  // Boot theme-aware SVG plate hydration and active route view
+  attachThemePlates();
   mountView(resolveDocsView(window.location.hash));
 }
 
